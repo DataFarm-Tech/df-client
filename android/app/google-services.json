@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "729677975895",
+    "project_id": "datafarm-client",
+    "storage_bucket": "datafarm-client.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:729677975895:android:fad2c56c95a82c6045ae12",
+        "android_client_info": {
+          "package_name": "com.example.datafarm_client"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "729677975895-2dv8ik31qtgfb84lj10145n8atgho6oj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFHu--UrZEBYJpn-YE3vWLkcbeGIW4O3Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "729677975895-2dv8ik31qtgfb84lj10145n8atgho6oj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "729677975895-9ptla04d4shra58crhs9d5o3ts9k2s46.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.datafarmClient"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

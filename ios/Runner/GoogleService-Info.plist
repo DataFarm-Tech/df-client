@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>729677975895-9ptla04d4shra58crhs9d5o3ts9k2s46.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.729677975895-9ptla04d4shra58crhs9d5o3ts9k2s46</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBAqeO1nONW1SdSaeFj_Jiz_hRZeW4ihTA</string>
+	<key>GCM_SENDER_ID</key>
+	<string>729677975895</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.datafarmClient</string>
+	<key>PROJECT_ID</key>
+	<string>datafarm-client</string>
+	<key>STORAGE_BUCKET</key>
+	<string>datafarm-client.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:729677975895:ios:ab1cc1a828a796e045ae12</string>
+</dict>
+</plist>
