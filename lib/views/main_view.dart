@@ -1,8 +1,6 @@
 import 'package:datafarm_client/constants/routes.dart';
 import 'package:datafarm_client/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm_client/sql/sql_service.dart';
 import 'package:datafarm_client/utils/dialogs/logout_dialog.dart';
-import 'package:datafarm_client/views/devices_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -16,26 +14,13 @@ class MainView extends StatefulWidget {
 }
 
 class _MainViewState extends State<MainView> {
-  var userId = 'lucasaponso123';
-  SqlService sqlService = SqlService();
-
-  @override
-  void initState() async {
-    await sqlService.connect(userId: userId);
-    super.initState();
-  }
-
-  @override
-  void dispose() async {
-    await sqlService.close();
-    super.dispose();
-  }
+  final List myTiles = ['A', 'B', 'C', 'D'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your Notes'),
+        title: const Text('Your Devices'),
         actions: [
           IconButton(
             onPressed: () async {
@@ -46,22 +31,31 @@ class _MainViewState extends State<MainView> {
             },
             icon: const Icon(Icons.logout),
           ),
-          // action button, that takes MenuAction as input
         ],
       ),
-      body: StreamBuilder(
-        // asks the sql service to grab data with configured user id
-        stream: sqlService.getUserData(),
-        builder: (context, snapshot) {
-          switch (snapshot.connectionState) {
-            // once data is received, render the device list
-            case ConnectionState.waiting:
-            case ConnectionState.active:
-              return const DevicesListView();
-            // return progress indicator for other states
-            default:
-              return const Center(child: CircularProgressIndicator());
-          }
+      body: ReorderableListView(
+        children: [
+          for (final tile in myTiles)
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.0),
+              ),
+              key: ValueKey(tile),
+              child: ListTile(
+                onTap: () {
+                  Navigator.of(context).pushNamed(deviceViewRoute);
+                },
+                title: Text(tile),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded),
+              ),
+            )
+        ],
+        onReorder: (oldIndex, newIndex) {
+          setState(() {
+            if (oldIndex < newIndex) newIndex--;
+            final curTile = myTiles.removeAt(oldIndex);
+            myTiles.insert(newIndex, curTile);
+          });
         },
       ),
       floatingActionButton: FloatingActionButton(
