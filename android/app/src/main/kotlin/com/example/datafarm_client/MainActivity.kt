@@ -1,4 +1,4 @@
-package com.example.datafarm_client
+package com.example.datafarm
 
 import io.flutter.embedding.android.FlutterActivity
 

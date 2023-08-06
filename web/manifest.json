@@ -1,6 +1,6 @@
 {
-    "name": "datafarm_client",
-    "short_name": "datafarm_client",
+    "name": "datafarm",
+    "short_name": "datafarm",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

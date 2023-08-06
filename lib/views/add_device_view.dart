@@ -1,4 +1,4 @@
-import 'package:datafarm_client/themes/theme.dart';
+import 'package:datafarm/themes/theme.dart';
 import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {

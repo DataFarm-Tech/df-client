@@ -1,19 +1,19 @@
-import 'package:datafarm_client/views/add_device_view.dart';
-import 'package:datafarm_client/views/device_view.dart';
-import 'package:datafarm_client/views/main_view.dart';
+import 'package:datafarm/views/add_device_view.dart';
+import 'package:datafarm/views/device_view.dart';
+import 'package:datafarm/views/main_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:datafarm_client/constants/routes.dart';
-import 'package:datafarm_client/helpers/loading/loading_screen.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_event.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_state.dart';
-import 'package:datafarm_client/services/auth/firebase_auth_provider.dart';
-import 'package:datafarm_client/themes/theme.dart';
-import 'package:datafarm_client/views/forgot_password_view.dart';
-import 'package:datafarm_client/views/login_view.dart';
-import 'package:datafarm_client/views/register_view.dart';
-import 'package:datafarm_client/views/verify_email_view.dart';
+import 'package:datafarm/constants/routes.dart';
+import 'package:datafarm/helpers/loading/loading_screen.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/views/forgot_password_view.dart';
+import 'package:datafarm/views/login_view.dart';
+import 'package:datafarm/views/register_view.dart';
+import 'package:datafarm/views/verify_email_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

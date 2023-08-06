@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
-import 'package:datafarm_client/services/auth/auth_user.dart';
+import 'package:datafarm/services/auth/auth_user.dart';
 
 @immutable
 abstract class AuthState {

@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:729677975895:android:fad2c56c95a82c6045ae12",
         "android_client_info": {
-          "package_name": "com.example.datafarm_client"
+          "package_name": "com.example.datafarm"
         }
       },
       "oauth_client": [

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:datafarm_client/helpers/loading/loading_screen_controller.dart';
+import 'package:datafarm/helpers/loading/loading_screen_controller.dart';
 
 class LoadingScreen {
   // singleton pattern

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:datafarm_client/constants/routes.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm_client/utils/dialogs/logout_dialog.dart';
+import 'package:datafarm/constants/routes.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;

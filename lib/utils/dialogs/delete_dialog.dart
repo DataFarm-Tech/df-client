@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:datafarm_client/utils/dialogs/generic_dialog.dart';
+import 'package:datafarm/utils/dialogs/generic_dialog.dart';
 
 Future<bool> showDeleteDialog(BuildContext context) {
   return showGenericDialog<bool>(

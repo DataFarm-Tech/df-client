@@ -1,4 +1,4 @@
-import 'package:datafarm_client/services/auth/auth_user.dart';
+import 'package:datafarm/services/auth/auth_user.dart';
 
 // interface for all authentication functionalities
 abstract class AuthProvider {

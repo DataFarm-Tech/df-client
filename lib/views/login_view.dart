@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:datafarm_client/constants/routes.dart';
-import 'package:datafarm_client/services/auth/auth_exceptions.dart';
+import 'package:datafarm/constants/routes.dart';
+import 'package:datafarm/services/auth/auth_exceptions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_event.dart';
-import 'package:datafarm_client/services/auth/bloc/auth_state.dart';
-import 'package:datafarm_client/themes/theme.dart';
-import 'package:datafarm_client/utils/dialogs/error_dialog.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
