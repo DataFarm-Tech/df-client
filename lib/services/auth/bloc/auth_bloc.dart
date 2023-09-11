@@ -2,6 +2,8 @@ import 'package:bloc/bloc.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   // passing auth provider to bloc, default state loading
@@ -95,5 +97,33 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(const AuthStateRegistering(exception: null, isLoading: false));
       },
     );
+
+    on<AuthEventGetUserData>(((event, emit) {}));
+  }
+}
+
+class UserData {
+  // final List<Device> devices;
+  final List<dynamic> devices;
+  const UserData({required this.devices});
+}
+
+Future<UserData> getUserData() async {
+  // const host = '107.187.244.138';
+  const host = '172.105.254.229';
+  const port = 8000;
+  const endPoint = '/get-user-data';
+  const userId = 'lucasaponso2023';
+
+  final http.Client client = http.Client();
+
+  final response = await client.get(Uri.http('$host:$port', '$endPoint/$userId'));
+
+  // if successful
+  if (response.statusCode == 200) {
+    final receivedData = jsonDecode(response.body) as List<dynamic>;
+    return UserData(devices: receivedData);
+  } else {
+    throw Exception('Failed to fetch data');
   }
 }

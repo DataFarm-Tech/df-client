@@ -1,11 +1,8 @@
-import 'dart:convert';
-
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:http/http.dart' as http;
 
 import '../services/auth/bloc/auth_event.dart';
 
@@ -23,26 +20,6 @@ class _MainViewState extends State<MainView> {
   void initState() {
     _userData = getUserData();
     super.initState();
-  }
-
-  Future<UserData> getUserData() async {
-    // const host = '107.187.244.138';
-    const host = '172.105.254.229';
-    const port = 8000;
-    const endPoint = '/get-user-data';
-    const userId = 'lucasaponso2023';
-
-    final http.Client client = http.Client();
-
-    final response = await client.get(Uri.http('$host:$port', '$endPoint/$userId'));
-
-    // if successful
-    if (response.statusCode == 200) {
-      final receivedData = jsonDecode(response.body) as List<dynamic>;
-      return UserData(devices: receivedData);
-    } else {
-      throw Exception('Failed to fetch data');
-    }
   }
 
   @override
@@ -115,10 +92,4 @@ class _MainViewState extends State<MainView> {
       ),
     );
   }
-}
-
-class UserData {
-  // final List<Device> devices;
-  final List<dynamic> devices;
-  const UserData({required this.devices});
 }
