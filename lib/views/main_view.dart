@@ -26,10 +26,11 @@ class _MainViewState extends State<MainView> {
   }
 
   Future<UserData> getUserData() async {
-    const host = '172.105.191.145';
+    // const host = '107.187.244.138';
+    const host = '172.105.254.229';
     const port = 8000;
     const endPoint = '/get-user-data';
-    const userId = 'lucasaponso123';
+    const userId = 'lucasaponso2023';
 
     final http.Client client = http.Client();
 
@@ -68,22 +69,22 @@ class _MainViewState extends State<MainView> {
             if (snapshot.hasData) {
               // extracting the user data
               UserData userData = snapshot.data!;
-              List myTiles = userData.devices;
+              List devices = userData.devices;
 
               // rendering data as a list view
               return ReorderableListView(
                 children: [
-                  for (final tile in myTiles)
+                  for (final device in devices)
                     Card(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16.0),
                       ),
-                      key: ValueKey(tile),
+                      key: ValueKey(device),
                       child: ListTile(
                         onTap: () {
-                          Navigator.of(context).pushNamed(deviceViewRoute);
+                          // Navigator.of(context).pushNamed(deviceViewRoute);
                         },
-                        title: Text(tile.toString()),
+                        title: Text(device.toString()),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded),
                       ),
                     )
@@ -92,8 +93,8 @@ class _MainViewState extends State<MainView> {
                   setState(
                     () {
                       if (oldIndex < newIndex) newIndex--;
-                      final curTile = myTiles.removeAt(oldIndex);
-                      myTiles.insert(newIndex, curTile);
+                      final curTile = devices.removeAt(oldIndex);
+                      devices.insert(newIndex, curTile);
                     },
                   );
                 },
@@ -120,13 +121,4 @@ class UserData {
   // final List<Device> devices;
   final List<dynamic> devices;
   const UserData({required this.devices});
-}
-
-class Device {
-  // final String macAddr;
-  // final String nodeId;
-  // const Device({required this.macAddr, required this.nodeId});
-
-  final dynamic value;
-  Device(this.value);
 }

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
 class DeviceView extends StatelessWidget {
-  const DeviceView({super.key});
+  final List<dynamic> nodes; //data type that can be changed to other data type
+  const DeviceView({super.key, required this.nodes}); //constructor
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Device XYZ')),
       body: const Center(
-        child: Text('Device stats here'),
+        child: Text("Hello"),
       ),
     );
   }

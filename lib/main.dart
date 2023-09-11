@@ -18,7 +18,6 @@ import 'package:datafarm/views/verify_email_view.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Color themeColor = Color.fromRGBO();
   Color themeColor = Colors.greenAccent;
 
   runApp(
@@ -47,7 +46,6 @@ void main() {
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),
         addDeviceRoute: (context) => const AddDeviceView(),
-        deviceViewRoute: (context) => const DeviceView(),
       },
     ),
   );
