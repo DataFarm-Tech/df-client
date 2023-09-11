@@ -33,11 +33,6 @@ class AuthEventShouldRegister extends AuthEvent {
   const AuthEventShouldRegister();
 }
 
-class AuthEventGetUserData extends AuthEvent {
-  final String userId;
-  const AuthEventGetUserData({required this.userId});
-}
-
 class AuthEventGetDeviceData extends AuthEvent {
   final String nodeId;
   const AuthEventGetDeviceData({required this.nodeId});

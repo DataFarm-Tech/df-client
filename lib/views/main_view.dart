@@ -1,5 +1,6 @@
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +19,7 @@ class _MainViewState extends State<MainView> {
 
   @override
   void initState() {
-    _userData = getUserData();
+    _userData = getUserData(FirebaseAuthProvider().currentUser!.email);
     super.initState();
   }
 

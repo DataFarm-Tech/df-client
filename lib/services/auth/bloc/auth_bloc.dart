@@ -98,7 +98,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       },
     );
 
-    on<AuthEventGetUserData>(((event, emit) {}));
+    on<AuthEventGetDeviceData>(
+      (event, emit) async {
+        final nodeId = event.nodeId;
+        DeviceData deviceData = await getDeviceData(nodeId);
+
+        emit(state);
+      },
+    );
   }
 }
 
@@ -108,21 +115,46 @@ class UserData {
   const UserData({required this.devices});
 }
 
-Future<UserData> getUserData() async {
-  // const host = '107.187.244.138';
-  const host = '172.105.254.229';
+class DeviceData {
+  final List<List<dynamic>> deviceData;
+  const DeviceData({required this.deviceData});
+}
+
+Future<UserData> getUserData(String userId) async {
+  // const host = '172.105.254.229';
+  const host = '172.17.0.1';
   const port = 8000;
-  const endPoint = '/get-user-data';
-  const userId = 'lucasaponso2023';
+  const endPoint = 'get-user-data';
+  userId = 'lucasaponso2023';
 
   final http.Client client = http.Client();
 
-  final response = await client.get(Uri.http('$host:$port', '$endPoint/$userId'));
+  final response = await client.get(Uri.http('$host:$port', '/$endPoint/$userId'));
 
   // if successful
   if (response.statusCode == 200) {
     final receivedData = jsonDecode(response.body) as List<dynamic>;
     return UserData(devices: receivedData);
+  } else {
+    throw Exception('Failed to fetch data');
+  }
+}
+
+Future<DeviceData> getDeviceData(String nodeId) async {
+  // const host = '172.105.254.229';
+  const host = '172.17.0.1';
+  const port = 8000;
+  const endPoint = 'get-user-data';
+  nodeId = 'lucasaponso2023';
+
+  final http.Client client = http.Client();
+
+  final response = await client.get(Uri.http('$host:$port', '/$endPoint/$nodeId'));
+
+  // if successful
+  if (response.statusCode == 200) {
+    final deviceData = jsonDecode(response.body) as List<List<dynamic>>;
+    return DeviceData(deviceData: deviceData);
   } else {
     throw Exception('Failed to fetch data');
   }
