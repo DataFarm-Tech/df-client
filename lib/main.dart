@@ -1,3 +1,4 @@
+import 'package:datafarm/services/data/bloc/data_bloc.dart';
 import 'package:datafarm/views/add_device_view.dart';
 import 'package:datafarm/views/device_view.dart';
 import 'package:datafarm/views/main_view.dart';
@@ -38,9 +39,16 @@ void main() {
           ),
         ),
       ),
-      home: BlocProvider(
-        // creating the bloc instance
-        create: (context) => AuthBloc(FirebaseAuthProvider()),
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            // creating the bloc instance
+            create: (context) => AuthBloc(FirebaseAuthProvider()),
+          ),
+          BlocProvider(
+            create: (context) => DataBloc(),
+          ),
+        ],
         child: const HomePage(),
       ),
       routes: {

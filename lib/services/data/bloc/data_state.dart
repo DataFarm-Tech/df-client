@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
 @immutable
-abstract class DataState {}
+abstract class DataState {
+  const DataState();
+}
+
+class DataStateUninitialised extends DataState {
+  const DataStateUninitialised();
+}
 
 class DataStateMain extends DataState {
   final String username;
-  DataStateMain({required this.username});
+  const DataStateMain({required this.username});
 }
 
 class DataStateDevice extends DataState {
   final String nodeId;
-  DataStateDevice({required this.nodeId});
+  const DataStateDevice({required this.nodeId});
 }
