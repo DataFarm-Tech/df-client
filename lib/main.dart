@@ -1,5 +1,5 @@
-import 'package:datafarm/views/add_device_view.dart';
-import 'package:datafarm/views/main_view.dart';
+import 'package:datafarm/views/data/add_device_view.dart';
+import 'package:datafarm/views/data/devices_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/constants/routes.dart';
@@ -9,10 +9,10 @@ import 'package:datafarm/services/bloc/df_event.dart';
 import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/themes/theme.dart';
-import 'package:datafarm/views/forgot_password_view.dart';
-import 'package:datafarm/views/login_view.dart';
-import 'package:datafarm/views/register_view.dart';
-import 'package:datafarm/views/verify_email_view.dart';
+import 'package:datafarm/views/auth/forgot_password_view.dart';
+import 'package:datafarm/views/auth/login_view.dart';
+import 'package:datafarm/views/auth/register_view.dart';
+import 'package:datafarm/views/auth/verify_email_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

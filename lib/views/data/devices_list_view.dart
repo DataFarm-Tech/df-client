@@ -5,7 +5,7 @@ import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../services/bloc/df_event.dart';
+import '../../services/bloc/df_event.dart';
 
 class MainView extends StatefulWidget {
   const MainView({super.key});
@@ -17,6 +17,7 @@ class MainView extends StatefulWidget {
 class _MainViewState extends State<MainView> {
   late Future<UserData> _userData;
 
+  // MUST BE BLOCed
   @override
   void initState() {
     _userData = getUserData(FirebaseAuthProvider().currentUser!.email);
