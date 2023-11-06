@@ -12,30 +12,30 @@ abstract class AuthState {
   });
 }
 
-class AuthStateUninitialised extends AuthState {
-  const AuthStateUninitialised({required super.isLoading});
+class Uninitialised extends AuthState {
+  const Uninitialised({required super.isLoading});
 }
 
-class AuthStateRegistering extends AuthState {
+class Registering extends AuthState {
   final Exception? exception;
-  const AuthStateRegistering({
+  const Registering({
     required super.isLoading,
     required this.exception,
   });
 }
 
-class AuthStateLoggedIn extends AuthState {
+class LoggedIn extends AuthState {
   final AuthUser user;
-  const AuthStateLoggedIn({required super.isLoading, required this.user});
+  const LoggedIn({required super.isLoading, required this.user});
 }
 
-class AuthStateNeedsVerification extends AuthState {
-  const AuthStateNeedsVerification({required super.isLoading});
+class NeedsVerification extends AuthState {
+  const NeedsVerification({required super.isLoading});
 }
 
-class AuthStateLoggedOut extends AuthState with EquatableMixin {
+class LoggedOut extends AuthState with EquatableMixin {
   final Exception? exception;
-  const AuthStateLoggedOut({
+  const LoggedOut({
     required super.isLoading,
     required this.exception,
     super.loadingText,
@@ -44,3 +44,9 @@ class AuthStateLoggedOut extends AuthState with EquatableMixin {
   @override
   List<Object?> get props => [exception, isLoading];
 }
+
+// class DataStateListView extends AuthState {
+// }
+
+// class DataStateDeviceView extends AuthState {
+// }

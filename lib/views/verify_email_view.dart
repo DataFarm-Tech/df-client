@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/bloc/df_bloc.dart';
+import 'package:datafarm/services/bloc/df_event.dart';
 
 class VerifyEmailView extends StatefulWidget {
   const VerifyEmailView({super.key});
@@ -33,14 +33,14 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                     ElevatedButton(
                       onPressed: () {
                         // send verification email
-                        context.read<AuthBloc>().add(const AuthEventSendEmailVerification());
+                        context.read<AuthBloc>().add(const SendEmailVerification());
                       },
                       child: const Text('Send again'),
                     ),
                     const Spacer(),
                     ElevatedButton(
                       onPressed: () async {
-                        context.read<AuthBloc>().add(const AuthEventLogOut());
+                        context.read<AuthBloc>().add(const LogOut());
                       },
                       child: const Text('Back to Login'),
                     )

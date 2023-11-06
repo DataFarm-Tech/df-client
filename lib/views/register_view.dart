@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/services/auth/auth_exceptions.dart';
-import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm/services/auth/bloc/auth_event.dart';
-import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/services/bloc/df_bloc.dart';
+import 'package:datafarm/services/bloc/df_event.dart';
+import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
@@ -38,7 +38,7 @@ class _RegisterViewState extends State<RegisterView> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) async {
-        if (state is AuthStateRegistering) {
+        if (state is Registering) {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
@@ -93,7 +93,7 @@ class _RegisterViewState extends State<RegisterView> {
                     TextButton(
                       onPressed: () {
                         // feed the log out event in order to send user to the login
-                        context.read<AuthBloc>().add(const AuthEventLogOut());
+                        context.read<AuthBloc>().add(const LogOut());
                       },
                       child: const Text('Already Registered? Login'),
                     ),
@@ -108,7 +108,7 @@ class _RegisterViewState extends State<RegisterView> {
                         //extracting text from the controllers
                         final email = _email.text;
                         final password = _password.text;
-                        context.read<AuthBloc>().add(AuthEventRegister(email, password));
+                        context.read<AuthBloc>().add(Register(email, password));
                       },
                     ),
                   ]),

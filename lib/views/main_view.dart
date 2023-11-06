@@ -1,11 +1,11 @@
 import 'package:datafarm/constants/routes.dart';
-import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/bloc/df_bloc.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../services/auth/bloc/auth_event.dart';
+import '../services/bloc/df_event.dart';
 
 class MainView extends StatefulWidget {
   const MainView({super.key});
@@ -33,7 +33,7 @@ class _MainViewState extends State<MainView> {
             onPressed: () async {
               final shouldLogout = await showLogOutDialog(context);
               if (shouldLogout && context.mounted) {
-                context.read<AuthBloc>().add(const AuthEventLogOut());
+                context.read<AuthBloc>().add(const LogOut());
               }
             },
             icon: const Icon(Icons.logout),

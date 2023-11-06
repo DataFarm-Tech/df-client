@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/helpers/loading/loading_screen.dart';
-import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
-import 'package:datafarm/services/auth/bloc/auth_event.dart';
-import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/services/bloc/df_bloc.dart';
+import 'package:datafarm/services/bloc/df_event.dart';
+import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/views/forgot_password_view.dart';
@@ -56,7 +56,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     // at this point, the authbloc is injected in the 'context'
     // syntax to feed event to auth bloc
-    context.read<AuthBloc>().add(const AuthEventInitialise());
+    context.read<AuthBloc>().add(const Initialise());
 
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
@@ -71,13 +71,13 @@ class HomePage extends StatelessWidget {
       },
       // bloc styled routing
       builder: (context, state) {
-        if (state is AuthStateLoggedIn) {
+        if (state is LoggedIn) {
           return const MainView();
-        } else if (state is AuthStateNeedsVerification) {
+        } else if (state is NeedsVerification) {
           return const VerifyEmailView();
-        } else if (state is AuthStateLoggedOut) {
+        } else if (state is LoggedOut) {
           return const LoginView();
-        } else if (state is AuthStateRegistering) {
+        } else if (state is Registering) {
           return const RegisterView();
         } else {
           return const Scaffold(

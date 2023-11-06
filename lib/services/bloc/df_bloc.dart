@@ -1,34 +1,34 @@
 import 'package:bloc/bloc.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
-import 'package:datafarm/services/auth/bloc/auth_event.dart';
-import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/services/bloc/df_event.dart';
+import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
-class AuthBloc extends Bloc<AuthEvent, AuthState> {
+class AuthBloc extends Bloc<Event, AuthState> {
   // passing auth provider to bloc, default state loading
-  AuthBloc(AuthProvider provider) : super(const AuthStateUninitialised(isLoading: true)) {
+  AuthBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
     // here we handle the events and produce states
 
     // initialise
-    on<AuthEventInitialise>(
+    on<Initialise>(
       (event, emit) async {
         await provider.initialise();
         final user = provider.currentUser;
         if (user == null) {
-          emit(const AuthStateLoggedOut(exception: null, isLoading: false));
+          emit(const LoggedOut(exception: null, isLoading: false));
         } else if (!user.emailVerified) {
-          emit(const AuthStateNeedsVerification(isLoading: false));
+          emit(const NeedsVerification(isLoading: false));
         } else {
-          emit(AuthStateLoggedIn(user: user, isLoading: false));
+          emit(LoggedIn(user: user, isLoading: false));
         }
       },
     );
 
     // log in
-    on<AuthEventLogIn>(
+    on<LogIn>(
       (event, emit) async {
-        emit(const AuthStateLoggedOut(
+        emit(const LoggedOut(
           exception: null,
           isLoading: true,
           loadingText: 'Loggin in...',
@@ -42,35 +42,35 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           );
 
           if (!user.emailVerified) {
-            emit(const AuthStateLoggedOut(exception: null, isLoading: false));
-            emit(const AuthStateNeedsVerification(isLoading: false));
+            emit(const LoggedOut(exception: null, isLoading: false));
+            emit(const NeedsVerification(isLoading: false));
           } else {
             // diable loading screen
-            emit(const AuthStateLoggedOut(exception: null, isLoading: false));
-            emit(AuthStateLoggedIn(user: user, isLoading: false));
+            emit(const LoggedOut(exception: null, isLoading: false));
+            emit(LoggedIn(user: user, isLoading: false));
           }
 
-          emit(AuthStateLoggedIn(user: user, isLoading: false));
+          emit(LoggedIn(user: user, isLoading: false));
         } on Exception catch (e) {
-          emit(AuthStateLoggedOut(exception: e, isLoading: false));
+          emit(LoggedOut(exception: e, isLoading: false));
         }
       },
     );
 
     // log out
-    on<AuthEventLogOut>(
+    on<LogOut>(
       (event, emit) async {
         try {
           await provider.logOut();
-          emit(const AuthStateLoggedOut(exception: null, isLoading: false));
+          emit(const LoggedOut(exception: null, isLoading: false));
         } on Exception catch (e) {
-          emit(AuthStateLoggedOut(exception: e, isLoading: false));
+          emit(LoggedOut(exception: e, isLoading: false));
         }
       },
     );
 
     // email verification
-    on<AuthEventSendEmailVerification>(
+    on<SendEmailVerification>(
       (event, emit) async {
         await provider.sendEmailVerification();
         emit(state);
@@ -78,27 +78,27 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
 
     //register
-    on<AuthEventRegister>(
+    on<Register>(
       (event, emit) async {
         final email = event.email;
         final password = event.password;
         try {
           await provider.createUser(email: email, password: password);
           await provider.sendEmailVerification();
-          emit(const AuthStateNeedsVerification(isLoading: false));
+          emit(const NeedsVerification(isLoading: false));
         } on Exception catch (e) {
-          emit(AuthStateRegistering(exception: e, isLoading: false));
+          emit(Registering(exception: e, isLoading: false));
         }
       },
     );
 
-    on<AuthEventShouldRegister>(
+    on<ShouldRegister>(
       (event, emit) {
-        emit(const AuthStateRegistering(exception: null, isLoading: false));
+        emit(const Registering(exception: null, isLoading: false));
       },
     );
 
-    on<AuthEventGetDeviceData>(
+    on<GetDeviceData>(
       (event, emit) async {
         final nodeId = event.nodeId;
         DeviceData deviceData = await getDeviceData(nodeId);
