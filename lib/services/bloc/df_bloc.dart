@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:datafarm/constants/api_constants.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/bloc/df_event.dart';
 import 'package:datafarm/services/bloc/df_state.dart';
@@ -121,11 +122,7 @@ class DeviceData {
 }
 
 Future<UserData> getUserData(String userId) async {
-  // const host = '172.105.254.229';
-  const host = '172.17.0.1';
-  const port = 8000;
-  const endPoint = 'get-user-data';
-  userId = 'lucasaponso2023';
+  userId = defaultUserId;
 
   final http.Client client = http.Client();
 
@@ -141,11 +138,7 @@ Future<UserData> getUserData(String userId) async {
 }
 
 Future<DeviceData> getDeviceData(String nodeId) async {
-  // const host = '172.105.254.229';
-  const host = '172.17.0.1';
-  const port = 8000;
-  const endPoint = 'get-user-data';
-  nodeId = 'lucasaponso2023';
+  nodeId = defaultNodeId;
 
   final http.Client client = http.Client();
 
