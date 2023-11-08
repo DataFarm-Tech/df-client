@@ -1,4 +1,5 @@
 import 'package:datafarm/views/data/add_device_view.dart';
+import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/data/devices_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,6 +45,7 @@ void main() {
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),
         addDeviceRoute: (context) => const AddDeviceView(),
+        deviceViewRoute: (context) => const DeviceView(),
       },
     ),
   );

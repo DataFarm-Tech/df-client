@@ -61,7 +61,7 @@ class _MainViewState extends State<MainView> {
                       key: ValueKey(device),
                       child: ListTile(
                         onTap: () {
-                          // Navigator.of(context).pushNamed(deviceViewRoute);
+                          Navigator.of(context).pushNamed(deviceViewRoute);
                         },
                         title: Text(device.toString()),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded),

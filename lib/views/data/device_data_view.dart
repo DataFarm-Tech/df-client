@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 class DeviceView extends StatelessWidget {
-  final List<dynamic> nodes; //data type that can be changed to other data type
-  const DeviceView({super.key, required this.nodes}); //constructor
+  // final List<dynamic> nodes; //data type that can be changed to other data type
+  // const DeviceView({super.key, required this.nodes}); //constructor
+  const DeviceView({super.key}); //constructor
 
   @override
   Widget build(BuildContext context) {
