@@ -86,10 +86,12 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                         _textController.clear();
                         // reset process
                         bool linkSent = await sendResetLink(email);
-                        if (linkSent && context.mounted) {
-                          await showPasswordResetEmailSentDialog(context);
-                        } else {
-                          await showErrorDialog(context, 'Unable to process');
+                        if (context.mounted) {
+                          if (linkSent) {
+                            await showPasswordResetEmailSentDialog(context);
+                          } else {
+                            await showErrorDialog(context, 'Unable to process');
+                          }
                         }
                       },
                       child: const Text('Send reset link'),

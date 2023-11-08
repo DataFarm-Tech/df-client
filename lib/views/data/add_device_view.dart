@@ -70,9 +70,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               ),
               Center(
                 child: ElevatedButton(
-                  onPressed: () {
-                    // TODO
-                  },
+                  onPressed: () {},
                   child: const Text('Add'),
                 ),
               )
