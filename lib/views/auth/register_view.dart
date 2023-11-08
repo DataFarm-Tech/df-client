@@ -36,7 +36,7 @@ class _RegisterViewState extends State<RegisterView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
+    return BlocListener<DFBloc, DFState>(
       listener: (context, state) async {
         if (state is Registering) {
           if (state.exception is WeakPasswordAuthException) {
@@ -93,7 +93,7 @@ class _RegisterViewState extends State<RegisterView> {
                     TextButton(
                       onPressed: () {
                         // feed the log out event in order to send user to the login
-                        context.read<AuthBloc>().add(const LogOut());
+                        context.read<DFBloc>().add(const LogOut());
                       },
                       child: const Text('Already Registered? Login'),
                     ),
@@ -108,7 +108,7 @@ class _RegisterViewState extends State<RegisterView> {
                         //extracting text from the controllers
                         final email = _email.text;
                         final password = _password.text;
-                        context.read<AuthBloc>().add(Register(email, password));
+                        context.read<DFBloc>().add(Register(email, password));
                       },
                     ),
                   ]),

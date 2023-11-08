@@ -6,9 +6,9 @@ import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
-class AuthBloc extends Bloc<Event, AuthState> {
+class DFBloc extends Bloc<DFEvent, DFState> {
   // passing auth provider to bloc, default state loading
-  AuthBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
+  DFBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
     // here we handle the events and produce states
 
     // initialise
@@ -32,7 +32,7 @@ class AuthBloc extends Bloc<Event, AuthState> {
         emit(const LoggedOut(
           exception: null,
           isLoading: true,
-          loadingText: 'Loggin in...',
+          loadingText: 'Logging in...',
         ));
         final email = event.email;
         final password = event.password;
@@ -42,16 +42,13 @@ class AuthBloc extends Bloc<Event, AuthState> {
             password: password,
           );
 
-          if (!user.emailVerified) {
-            emit(const LoggedOut(exception: null, isLoading: false));
-            emit(const NeedsVerification(isLoading: false));
-          } else {
-            // diable loading screen
+          if (user.emailVerified) {
             emit(const LoggedOut(exception: null, isLoading: false));
             emit(LoggedIn(user: user, isLoading: false));
+          } else {
+            emit(const LoggedOut(exception: null, isLoading: false));
+            emit(const NeedsVerification(isLoading: false));
           }
-
-          emit(LoggedIn(user: user, isLoading: false));
         } on Exception catch (e) {
           emit(LoggedOut(exception: e, isLoading: false));
         }
@@ -101,8 +98,8 @@ class AuthBloc extends Bloc<Event, AuthState> {
 
     on<GetDeviceData>(
       (event, emit) async {
-        final nodeId = event.nodeId;
-        DeviceData deviceData = await getDeviceData(nodeId);
+        // final nodeId = event.nodeId;
+        // DeviceData deviceData = await getDeviceData(nodeId);
 
         emit(state);
       },

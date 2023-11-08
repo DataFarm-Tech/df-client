@@ -7,14 +7,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../services/bloc/df_event.dart';
 
-class MainView extends StatefulWidget {
-  const MainView({super.key});
+class UserDevicesView extends StatefulWidget {
+  const UserDevicesView({super.key});
 
   @override
-  State<MainView> createState() => _MainViewState();
+  State<UserDevicesView> createState() => _UserDevicesViewState();
 }
 
-class _MainViewState extends State<MainView> {
+class _UserDevicesViewState extends State<UserDevicesView> {
   late Future<UserData> _userData;
 
   // MUST BE BLOCed
@@ -34,7 +34,7 @@ class _MainViewState extends State<MainView> {
             onPressed: () async {
               final shouldLogout = await showLogOutDialog(context);
               if (shouldLogout && context.mounted) {
-                context.read<AuthBloc>().add(const LogOut());
+                context.read<DFBloc>().add(const LogOut());
               }
             },
             icon: const Icon(Icons.logout),

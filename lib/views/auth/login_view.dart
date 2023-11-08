@@ -37,7 +37,7 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
+    return BlocListener<DFBloc, DFState>(
       listener: (context, state) async {
         if (state is LoggedOut) {
           if (state.exception is UserNotFoundAuthException) {
@@ -96,7 +96,7 @@ class _LoginViewState extends State<LoginView> {
                     const Spacer(),
                     TextButton(
                       onPressed: () {
-                        context.read<AuthBloc>().add(const ShouldRegister());
+                        context.read<DFBloc>().add(const ShouldRegister());
                       },
                       child: const Text('Register here'),
                     ),
@@ -105,7 +105,7 @@ class _LoginViewState extends State<LoginView> {
                 Center(
                   child: ElevatedButton(
                     onPressed: () {
-                      context.read<AuthBloc>().add(LogIn(
+                      context.read<DFBloc>().add(LogIn(
                             _email.text,
                             _password.text,
                           ));
