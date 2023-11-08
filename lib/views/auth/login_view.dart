@@ -37,7 +37,7 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
+    return BlocListener<AuthBloc, DFState>(
       listener: (context, state) async {
         if (state is LoggedOut) {
           if (state.exception is UserNotFoundAuthException) {

@@ -6,7 +6,7 @@ import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
-class AuthBloc extends Bloc<Event, AuthState> {
+class AuthBloc extends Bloc<DFEvent, DFState> {
   // passing auth provider to bloc, default state loading
   AuthBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
     // here we handle the events and produce states

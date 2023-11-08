@@ -60,7 +60,7 @@ class HomePage extends StatelessWidget {
     // syntax to feed event to auth bloc
     context.read<AuthBloc>().add(const Initialise());
 
-    return BlocConsumer<AuthBloc, AuthState>(
+    return BlocConsumer<AuthBloc, DFState>(
       listener: (context, state) {
         if (state.isLoading) {
           LoadingScreen().show(

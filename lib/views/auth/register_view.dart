@@ -36,7 +36,7 @@ class _RegisterViewState extends State<RegisterView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
+    return BlocListener<AuthBloc, DFState>(
       listener: (context, state) async {
         if (state is Registering) {
           if (state.exception is WeakPasswordAuthException) {
