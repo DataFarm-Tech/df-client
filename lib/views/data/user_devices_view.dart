@@ -1,6 +1,7 @@
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/bloc/df_bloc.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/data_tmp.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,12 +16,12 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<UserData> _userData;
+  late Future<UserDevices> _userData;
 
   // MUST BE BLOCed
   @override
   void initState() {
-    _userData = getUserData(FirebaseAuthProvider().currentUser!.email);
+    _userData = getUserDevices(FirebaseAuthProvider().currentUser!.email);
     super.initState();
   }
 
@@ -42,12 +43,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ],
       ),
       body: Center(
-        child: FutureBuilder<UserData>(
+        child: FutureBuilder<UserDevices>(
           future: _userData,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               // extracting the user data
-              UserData userData = snapshot.data!;
+              UserDevices userData = snapshot.data!;
               List devices = userData.devices;
 
               // rendering data as a list view

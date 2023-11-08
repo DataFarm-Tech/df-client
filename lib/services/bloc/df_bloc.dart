@@ -1,10 +1,7 @@
 import 'package:bloc/bloc.dart';
-import 'package:datafarm/constants/api_constants.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/bloc/df_event.dart';
 import 'package:datafarm/services/bloc/df_state.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 class DFBloc extends Bloc<DFEvent, DFState> {
   // passing auth provider to bloc, default state loading
@@ -96,56 +93,16 @@ class DFBloc extends Bloc<DFEvent, DFState> {
       },
     );
 
-    on<GetDeviceData>(
-      (event, emit) async {
-        // final nodeId = event.nodeId;
-        // DeviceData deviceData = await getDeviceData(nodeId);
-
+    on<GetUserDevices>(
+      (event, emit) {
         emit(state);
       },
     );
-  }
-}
 
-class UserData {
-  // final List<Device> devices;
-  final List<dynamic> devices;
-  const UserData({required this.devices});
-}
-
-class DeviceData {
-  final List<List<dynamic>> deviceData;
-  const DeviceData({required this.deviceData});
-}
-
-Future<UserData> getUserData(String userId) async {
-  userId = defaultUserId;
-
-  final http.Client client = http.Client();
-
-  final response = await client.get(Uri.http('$host:$port', '/$endPoint/$userId'));
-
-  // if successful
-  if (response.statusCode == 200) {
-    final receivedData = jsonDecode(response.body) as List<dynamic>;
-    return UserData(devices: receivedData);
-  } else {
-    throw Exception('Failed to fetch data');
-  }
-}
-
-Future<DeviceData> getDeviceData(String nodeId) async {
-  nodeId = defaultNodeId;
-
-  final http.Client client = http.Client();
-
-  final response = await client.get(Uri.http('$host:$port', '/$endPoint/$nodeId'));
-
-  // if successful
-  if (response.statusCode == 200) {
-    final deviceData = jsonDecode(response.body) as List<List<dynamic>>;
-    return DeviceData(deviceData: deviceData);
-  } else {
-    throw Exception('Failed to fetch data');
+    on<GetDeviceData>(
+      (event, emit) async {
+        emit(state);
+      },
+    );
   }
 }
