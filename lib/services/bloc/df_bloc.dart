@@ -42,16 +42,13 @@ class DFBloc extends Bloc<DFEvent, DFState> {
             password: password,
           );
 
-          if (!user.emailVerified) {
-            emit(const LoggedOut(exception: null, isLoading: false));
-            emit(const NeedsVerification(isLoading: false));
-          } else {
-            // disable loading screen
+          if (user.emailVerified) {
             emit(const LoggedOut(exception: null, isLoading: false));
             emit(LoggedIn(user: user, isLoading: false));
+          } else {
+            emit(const LoggedOut(exception: null, isLoading: false));
+            emit(const NeedsVerification(isLoading: false));
           }
-
-          emit(LoggedIn(user: user, isLoading: false));
         } on Exception catch (e) {
           emit(LoggedOut(exception: e, isLoading: false));
         }
@@ -101,8 +98,8 @@ class DFBloc extends Bloc<DFEvent, DFState> {
 
     on<GetDeviceData>(
       (event, emit) async {
-        final nodeId = event.nodeId;
-        DeviceData deviceData = await getDeviceData(nodeId);
+        // final nodeId = event.nodeId;
+        // DeviceData deviceData = await getDeviceData(nodeId);
 
         emit(state);
       },
