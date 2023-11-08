@@ -32,7 +32,7 @@ class AuthBloc extends Bloc<DFEvent, DFState> {
         emit(const LoggedOut(
           exception: null,
           isLoading: true,
-          loadingText: 'Loggin in...',
+          loadingText: 'Logging in...',
         ));
         final email = event.email;
         final password = event.password;
