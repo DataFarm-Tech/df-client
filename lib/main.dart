@@ -1,6 +1,6 @@
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
-import 'package:datafarm/views/data/devices_list_view.dart';
+import 'package:datafarm/views/data/user_devices_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/constants/routes.dart';
@@ -39,13 +39,13 @@ void main() {
         ),
       ),
       home: BlocProvider(
-        create: (context) => AuthBloc(FirebaseAuthProvider()),
+        create: (context) => DFBloc(FirebaseAuthProvider()),
         child: const HomePage(),
       ),
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),
         addDeviceRoute: (context) => const AddDeviceView(),
-        deviceViewRoute: (context) => const DeviceView(),
+        deviceViewRoute: (context) => const DeviceDataView(),
       },
     ),
   );
@@ -58,9 +58,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     // at this point, the authbloc is injected in the 'context'
     // syntax to feed event to auth bloc
-    context.read<AuthBloc>().add(const Initialise());
+    context.read<DFBloc>().add(const Initialise());
 
-    return BlocConsumer<AuthBloc, DFState>(
+    return BlocConsumer<DFBloc, DFState>(
       listener: (context, state) {
         if (state.isLoading) {
           LoadingScreen().show(
@@ -74,13 +74,15 @@ class HomePage extends StatelessWidget {
       // bloc styled routing
       builder: (context, state) {
         if (state is LoggedIn) {
-          return const MainView();
+          return const UserDevicesView();
         } else if (state is NeedsVerification) {
           return const VerifyEmailView();
         } else if (state is LoggedOut) {
           return const LoginView();
         } else if (state is Registering) {
           return const RegisterView();
+        } else if (state is DisplayDeviceData) {
+          return const DeviceDataView();
         } else {
           return const Scaffold(
             body: CircularProgressIndicator(),

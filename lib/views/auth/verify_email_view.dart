@@ -33,14 +33,14 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                     ElevatedButton(
                       onPressed: () {
                         // send verification email
-                        context.read<AuthBloc>().add(const SendEmailVerification());
+                        context.read<DFBloc>().add(const SendEmailVerification());
                       },
                       child: const Text('Send again'),
                     ),
                     const Spacer(),
                     ElevatedButton(
                       onPressed: () async {
-                        context.read<AuthBloc>().add(const LogOut());
+                        context.read<DFBloc>().add(const LogOut());
                       },
                       child: const Text('Back to Login'),
                     )

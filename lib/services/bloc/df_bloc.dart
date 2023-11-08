@@ -6,9 +6,9 @@ import 'package:datafarm/services/bloc/df_state.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
-class AuthBloc extends Bloc<DFEvent, DFState> {
+class DFBloc extends Bloc<DFEvent, DFState> {
   // passing auth provider to bloc, default state loading
-  AuthBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
+  DFBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
     // here we handle the events and produce states
 
     // initialise
@@ -46,7 +46,7 @@ class AuthBloc extends Bloc<DFEvent, DFState> {
             emit(const LoggedOut(exception: null, isLoading: false));
             emit(const NeedsVerification(isLoading: false));
           } else {
-            // diable loading screen
+            // disable loading screen
             emit(const LoggedOut(exception: null, isLoading: false));
             emit(LoggedIn(user: user, isLoading: false));
           }
