@@ -33,11 +33,6 @@ class ShouldRegister extends DFEvent {
   const ShouldRegister();
 }
 
-class GetUserDevices extends DFEvent {
-  final String userId;
-  const GetUserDevices({required this.userId});
-}
-
 class GetDeviceData extends DFEvent {
   final String nodeId;
   const GetDeviceData({required this.nodeId});

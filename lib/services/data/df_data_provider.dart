@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
-import 'package:datafarm/services/data/data_tmp.dart';
+import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/api_constants.dart';
 import 'package:http/http.dart' as http;
 
@@ -20,21 +20,29 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<DeviceData> getDeviceData(String nodeId) async {
-    final response = await httpClient.get(Uri.http('$host:$port', '/$endPoint/$nodeId'));
+    DeviceData? deviceData;
 
-    // if successful
+    var response = await httpClient.get(Uri.http('$host:$port', '/$getPHEndPoint/$nodeId'));
     if (response.statusCode == 200) {
-      final deviceData = jsonDecode(response.body) as List<List<dynamic>>;
-      return DeviceData(deviceData: deviceData);
+      deviceData?.ph = jsonDecode(response.body) as List<dynamic>;
     } else {
       throw Exception('Failed to fetch data');
     }
+
+    response = await httpClient.get(Uri.http('$host:$port', '/$getMoistureEndPoint/$nodeId'));
+    if (response.statusCode == 200) {
+      deviceData?.moisture = jsonDecode(response.body) as List<dynamic>;
+    } else {
+      throw Exception('Failed to fetch data');
+    }
+
+    return deviceData!;
   }
 
   @override
   Future<UserDevices> getUserDevices() async {
     const userId = defaultUserId;
-    final response = await httpClient.get(Uri.http('$host:$port', '/$endPoint/$userId'));
+    final response = await httpClient.get(Uri.http('$host:$port', '/$getUserDataEndPoint/$userId'));
 
     // if successful
     if (response.statusCode == 200) {

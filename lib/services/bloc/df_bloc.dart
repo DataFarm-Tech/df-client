@@ -95,12 +95,6 @@ class DFBloc extends Bloc<DFEvent, DFState> {
       },
     );
 
-    on<GetUserDevices>(
-      (event, emit) {
-        emit(state);
-      },
-    );
-
     on<GetDeviceData>(
       (event, emit) async {
         emit(state);

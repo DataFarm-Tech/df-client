@@ -44,11 +44,6 @@ class LoggedOut extends DFState with EquatableMixin {
   List<Object?> get props => [exception, isLoading];
 }
 
-class DisplayUserDevices extends DFState {
-  final String userId;
-  const DisplayUserDevices({required super.isLoading, required this.userId});
-}
-
 class DisplayDeviceData extends DFState {
   final String nodeId;
   const DisplayDeviceData({required super.isLoading, required this.nodeId});
