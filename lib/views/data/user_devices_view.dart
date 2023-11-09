@@ -3,6 +3,7 @@ import 'package:datafarm/services/bloc/df_bloc.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_tmp.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
+import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -62,7 +63,11 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                       key: ValueKey(device),
                       child: ListTile(
                         onTap: () {
-                          Navigator.of(context).pushNamed(deviceViewRoute);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const DeviceDataView(),
+                            ),
+                          );
                         },
                         title: Text(device.toString()),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded),
