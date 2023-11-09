@@ -2,17 +2,19 @@ import 'package:bloc/bloc.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/bloc/df_event.dart';
 import 'package:datafarm/services/bloc/df_state.dart';
+import 'package:datafarm/services/data/data_provider.dart';
 
 class DFBloc extends Bloc<DFEvent, DFState> {
   // passing auth provider to bloc, default state loading
-  DFBloc(AuthProvider provider) : super(const Uninitialised(isLoading: true)) {
+  DFBloc(AuthProvider authProvider, DataProvider dataProvider)
+      : super(const Uninitialised(isLoading: true)) {
     // here we handle the events and produce states
 
     // initialise
     on<Initialise>(
       (event, emit) async {
-        await provider.initialise();
-        final user = provider.currentUser;
+        await authProvider.initialise();
+        final user = authProvider.currentUser;
         if (user == null) {
           emit(const LoggedOut(exception: null, isLoading: false));
         } else if (!user.emailVerified) {
@@ -34,7 +36,7 @@ class DFBloc extends Bloc<DFEvent, DFState> {
         final email = event.email;
         final password = event.password;
         try {
-          final user = await provider.logIn(
+          final user = await authProvider.logIn(
             email: email,
             password: password,
           );
@@ -56,7 +58,7 @@ class DFBloc extends Bloc<DFEvent, DFState> {
     on<LogOut>(
       (event, emit) async {
         try {
-          await provider.logOut();
+          await authProvider.logOut();
           emit(const LoggedOut(exception: null, isLoading: false));
         } on Exception catch (e) {
           emit(LoggedOut(exception: e, isLoading: false));
@@ -67,7 +69,7 @@ class DFBloc extends Bloc<DFEvent, DFState> {
     // email verification
     on<SendEmailVerification>(
       (event, emit) async {
-        await provider.sendEmailVerification();
+        await authProvider.sendEmailVerification();
         emit(state);
       },
     );
@@ -78,8 +80,8 @@ class DFBloc extends Bloc<DFEvent, DFState> {
         final email = event.email;
         final password = event.password;
         try {
-          await provider.createUser(email: email, password: password);
-          await provider.sendEmailVerification();
+          await authProvider.createUser(email: email, password: password);
+          await authProvider.sendEmailVerification();
           emit(const NeedsVerification(isLoading: false));
         } on Exception catch (e) {
           emit(Registering(exception: e, isLoading: false));
