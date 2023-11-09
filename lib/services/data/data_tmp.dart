@@ -4,7 +4,6 @@ import 'package:datafarm/constants/api_constants.dart';
 import 'package:http/http.dart' as http;
 
 class UserDevices {
-  // final List<Device> devices;
   final List<dynamic> devices;
   const UserDevices({required this.devices});
 }
