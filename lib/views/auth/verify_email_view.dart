@@ -3,6 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/services/bloc/df_bloc.dart';
 import 'package:datafarm/services/bloc/df_event.dart';
 
+// Define the custom IconData
+const IconData mark_email_read_outlined =
+    IconData(0xf1b5, fontFamily: 'MaterialIcons');
+
 class VerifyEmailView extends StatefulWidget {
   final String userEmail;
 
@@ -27,8 +31,37 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text(
+                'Welcome to DataFarm!',
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Icon(
+                mark_email_read_outlined,
+                color: Color.fromARGB(255, 155, 211, 156),
+                size: 100.0,
+              ),
+              const Text(
+                '\nVerification email has been sent your email address: ',
+                style: TextStyle(
+                  fontSize: 18,
+                ),
+              ),
               Text(
-                  'Verification email has been sent your email address - ${widget.userEmail} . Please verify.'),
+                widget.userEmail,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),
+              ),
+              const Text(
+                '\nPlease verify to continue.',
+                style: TextStyle(
+                  fontSize: 18,
+                ),
+              ),
               const SizedBox(height: 20),
               Center(
                 child: Row(
@@ -36,7 +69,9 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                     ElevatedButton(
                       onPressed: () {
                         // send verification email
-                        context.read<DFBloc>().add(const SendEmailVerification());
+                        context
+                            .read<DFBloc>()
+                            .add(const SendEmailVerification());
                       },
                       child: const Text('Send again'),
                     ),
