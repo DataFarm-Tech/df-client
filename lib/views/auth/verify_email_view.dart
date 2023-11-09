@@ -4,7 +4,9 @@ import 'package:datafarm/services/bloc/df_bloc.dart';
 import 'package:datafarm/services/bloc/df_event.dart';
 
 class VerifyEmailView extends StatefulWidget {
-  const VerifyEmailView({super.key});
+  final String userEmail;
+
+  const VerifyEmailView({super.key, required this.userEmail});
 
   @override
   State<VerifyEmailView> createState() => _VerifyEmailViewState();
@@ -25,7 +27,8 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Verification email has been sent your email address. Please verify.'),
+              Text(
+                  'Verification email has been sent your email address - ${widget.userEmail} . Please verify.'),
               const SizedBox(height: 20),
               Center(
                 child: Row(

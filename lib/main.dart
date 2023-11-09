@@ -76,7 +76,9 @@ class HomePage extends StatelessWidget {
         if (state is LoggedIn) {
           return const UserDevicesView();
         } else if (state is NeedsVerification) {
-          return const VerifyEmailView();
+          return VerifyEmailView(
+            userEmail: state.email,
+          );
         } else if (state is LoggedOut) {
           return const LoginView();
         } else if (state is Registering) {

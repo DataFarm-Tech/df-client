@@ -18,7 +18,7 @@ class DFBloc extends Bloc<DFEvent, DFState> {
         if (user == null) {
           emit(const LoggedOut(exception: null, isLoading: false));
         } else if (!user.emailVerified) {
-          emit(const NeedsVerification(isLoading: false));
+          emit(NeedsVerification(isLoading: false, email: user.email));
         } else {
           emit(LoggedIn(user: user, isLoading: false));
         }
@@ -46,7 +46,7 @@ class DFBloc extends Bloc<DFEvent, DFState> {
             emit(LoggedIn(user: user, isLoading: false));
           } else {
             emit(const LoggedOut(exception: null, isLoading: false));
-            emit(const NeedsVerification(isLoading: false));
+            emit(NeedsVerification(isLoading: false, email: email));
           }
         } on Exception catch (e) {
           emit(LoggedOut(exception: e, isLoading: false));
@@ -82,7 +82,7 @@ class DFBloc extends Bloc<DFEvent, DFState> {
         try {
           await authProvider.createUser(email: email, password: password);
           await authProvider.sendEmailVerification();
-          emit(const NeedsVerification(isLoading: false));
+          emit(NeedsVerification(isLoading: false, email: email));
         } on Exception catch (e) {
           emit(Registering(exception: e, isLoading: false));
         }
