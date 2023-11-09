@@ -29,26 +29,34 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
         padding: const EdgeInsets.all(20.0),
         child: SingleChildScrollView(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                'Welcome to DataFarm!',
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
+              const SizedBox(height: 100),
+              const Center(
+                child: Text(
+                  'Welcome to DataFarm!',
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Icon(
-                mark_email_read_outlined,
-                color: Color.fromARGB(255, 155, 211, 156),
-                size: 100.0,
-              ),
-              const Text(
-                '\nVerification email has been sent your email address: ',
-                style: TextStyle(
-                  fontSize: 18,
+              const SizedBox(height: 20),
+              const Center(
+                child: Icon(
+                  mark_email_read_outlined,
+                  color: Color.fromARGB(255, 105, 240, 175),
+                  size: 100.0,
                 ),
               ),
+              const Text(
+                '\nVerification email has been sent your email address:',
+                style: TextStyle(
+                  fontSize: 20,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
               Text(
                 widget.userEmail,
                 style: const TextStyle(
@@ -56,13 +64,14 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                   fontSize: 20,
                 ),
               ),
+              const SizedBox(height: 20),
               const Text(
-                '\nPlease verify to continue.',
+                'Please verify to continue.',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 20,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 30),
               Center(
                 child: Row(
                   children: [
@@ -73,14 +82,33 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                             .read<DFBloc>()
                             .add(const SendEmailVerification());
                       },
-                      child: const Text('Send again'),
+                      style: ButtonStyle(
+                        // Modify the button size
+                        // minimumSize: MaterialStateProperty.all(Size(150, 40)),
+                        // Modify the button's text style
+                        textStyle: MaterialStateProperty.all(
+                          const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      child: const Text('Resend'),
                     ),
                     const Spacer(),
                     ElevatedButton(
                       onPressed: () async {
                         context.read<DFBloc>().add(const LogOut());
                       },
-                      child: const Text('Back to Login'),
+                      style: ButtonStyle(
+                        textStyle: MaterialStateProperty.all(
+                          const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      child: const Text('Login'),
                     )
                   ],
                 ),
