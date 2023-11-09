@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:datafarm/services/auth/auth_user.dart';
 
-@immutable
 abstract class DFState {
   final bool isLoading;
   final String? loadingText;
@@ -30,7 +28,8 @@ class LoggedIn extends DFState {
 }
 
 class NeedsVerification extends DFState {
-  const NeedsVerification({required super.isLoading});
+  final String email;
+  NeedsVerification({required super.isLoading, required this.email});
 }
 
 class LoggedOut extends DFState with EquatableMixin {
@@ -43,11 +42,6 @@ class LoggedOut extends DFState with EquatableMixin {
 
   @override
   List<Object?> get props => [exception, isLoading];
-}
-
-class DisplayUserDevices extends DFState {
-  final String userId;
-  const DisplayUserDevices({required super.isLoading, required this.userId});
 }
 
 class DisplayDeviceData extends DFState {

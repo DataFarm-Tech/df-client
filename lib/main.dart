@@ -1,3 +1,4 @@
+import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/data/user_devices_view.dart';
@@ -39,13 +40,12 @@ void main() {
         ),
       ),
       home: BlocProvider(
-        create: (context) => DFBloc(FirebaseAuthProvider()),
+        create: (context) => DFBloc(FirebaseAuthProvider(), DFDataProvider()),
         child: const HomePage(),
       ),
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),
         addDeviceRoute: (context) => const AddDeviceView(),
-        deviceViewRoute: (context) => const DeviceDataView(),
       },
     ),
   );
@@ -76,7 +76,9 @@ class HomePage extends StatelessWidget {
         if (state is LoggedIn) {
           return const UserDevicesView();
         } else if (state is NeedsVerification) {
-          return const VerifyEmailView();
+          return VerifyEmailView(
+            userEmail: state.email,
+          );
         } else if (state is LoggedOut) {
           return const LoginView();
         } else if (state is Registering) {
