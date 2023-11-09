@@ -10,11 +10,6 @@ class DataService implements DataProvider {
   String? get currentUser => provider.currentUser;
 
   @override
-  Future<void> initialise() {
-    return provider.initialise();
-  }
-
-  @override
   Future<UserDevices> getUserDevices() {
     return provider.getUserDevices();
   }

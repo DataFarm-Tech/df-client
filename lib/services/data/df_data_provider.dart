@@ -44,10 +44,4 @@ class DFDataProvider implements DataProvider {
       throw Exception('Failed to fetch data');
     }
   }
-
-  @override
-  Future<void> initialise() {
-    // TODO: implement initialise
-    throw UnimplementedError();
-  }
 }
