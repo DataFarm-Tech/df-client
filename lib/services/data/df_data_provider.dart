@@ -32,9 +32,17 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<UserDevices> getUserDevices() {
-    // TODO: implement getUserDevices
-    throw UnimplementedError();
+  Future<UserDevices> getUserDevices() async {
+    const userId = defaultUserId;
+    final response = await httpClient.get(Uri.http('$host:$port', '/$endPoint/$userId'));
+
+    // if successful
+    if (response.statusCode == 200) {
+      final receivedData = jsonDecode(response.body) as List<dynamic>;
+      return UserDevices(devices: receivedData);
+    } else {
+      throw Exception('Failed to fetch data');
+    }
   }
 
   @override
