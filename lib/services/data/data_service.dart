@@ -20,7 +20,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceData() {
-    return provider.getDeviceData();
+  Future<DeviceData> getDeviceData(String nodeId) {
+    return provider.getDeviceData(nodeId);
   }
 }

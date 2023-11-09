@@ -7,5 +7,5 @@ abstract class DataProvider {
 
   Future<UserDevices> getUserDevices();
 
-  Future<DeviceData> getDeviceData();
+  Future<DeviceData> getDeviceData(String nodeId);
 }
