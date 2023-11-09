@@ -1,6 +1,5 @@
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
-import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/data/user_devices_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -83,8 +82,6 @@ class HomePage extends StatelessWidget {
           return const LoginView();
         } else if (state is Registering) {
           return const RegisterView();
-        } else if (state is DisplayDeviceData) {
-          return const DeviceDataView();
         } else {
           return const Scaffold(
             body: CircularProgressIndicator(),

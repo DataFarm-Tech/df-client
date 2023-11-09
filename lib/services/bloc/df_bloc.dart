@@ -97,7 +97,10 @@ class DFBloc extends Bloc<DFEvent, DFState> {
 
     on<GetDeviceData>(
       (event, emit) async {
-        emit(state);
+        final nodeId = event.nodeId;
+        emit(DisplayDeviceData(isLoading: true, nodeId: nodeId));
+        // final deviceData = await dataProvider.getDeviceData(nodeId);
+        emit(DisplayDeviceData(isLoading: false, nodeId: nodeId));
       },
     );
   }

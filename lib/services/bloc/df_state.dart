@@ -46,5 +46,7 @@ class LoggedOut extends DFState with EquatableMixin {
 
 class DisplayDeviceData extends DFState {
   final String nodeId;
-  const DisplayDeviceData({required super.isLoading, required this.nodeId});
+  // final DeviceData? deviceData;
+
+  DisplayDeviceData({required super.isLoading, required this.nodeId});
 }
