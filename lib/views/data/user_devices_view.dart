@@ -1,12 +1,12 @@
 import 'package:datafarm/constants/routes.dart';
-import 'package:datafarm/services/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../services/bloc/auth_event.dart';
+import '../../services/auth/bloc/auth_event.dart';
 
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});

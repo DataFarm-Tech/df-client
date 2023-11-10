@@ -22,18 +22,22 @@ class DFDataProvider implements DataProvider {
   Future<DeviceData> getDeviceData(String nodeId) async {
     DeviceData? deviceData;
 
-    var response = await httpClient.get(Uri.http('$host:$port', '/$getPHEndPoint/$nodeId'));
-    if (response.statusCode == 200) {
-      deviceData?.ph = jsonDecode(response.body) as List<dynamic>;
-    } else {
-      throw Exception('Failed to fetch data');
-    }
+    try {
+      var response = await httpClient.get(Uri.http('$host:$port', '/$getPHEndPoint/$nodeId'));
+      if (response.statusCode == 200) {
+        deviceData?.ph = jsonDecode(response.body) as List<dynamic>;
+      } else {
+        throw Exception('Failed to fetch data');
+      }
 
-    response = await httpClient.get(Uri.http('$host:$port', '/$getMoistureEndPoint/$nodeId'));
-    if (response.statusCode == 200) {
-      deviceData?.moisture = jsonDecode(response.body) as List<dynamic>;
-    } else {
-      throw Exception('Failed to fetch data');
+      response = await httpClient.get(Uri.http('$host:$port', '/$getMoistureEndPoint/$nodeId'));
+      if (response.statusCode == 200) {
+        deviceData?.moisture = jsonDecode(response.body) as List<dynamic>;
+      } else {
+        throw Exception('Failed to fetch data');
+      }
+    } catch (e) {
+      rethrow;
     }
 
     return deviceData!;
@@ -42,14 +46,17 @@ class DFDataProvider implements DataProvider {
   @override
   Future<UserDevices> getUserDevices() async {
     const userId = defaultUserId;
-    final response = await httpClient.get(Uri.http('$host:$port', '/$getUserDataEndPoint/$userId'));
 
-    // if successful
-    if (response.statusCode == 200) {
-      final receivedData = jsonDecode(response.body) as List<dynamic>;
-      return UserDevices(devices: receivedData);
-    } else {
-      throw Exception('Failed to fetch data');
+    try {
+      var response = await httpClient.get(Uri.http('$host:$port', '/$getUserDataEndPoint/$userId'));
+      if (response.statusCode == 200) {
+        final receivedData = jsonDecode(response.body) as List<dynamic>;
+        return UserDevices(devices: receivedData);
+      } else {
+        throw Exception('Failed to fetch data');
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 }
