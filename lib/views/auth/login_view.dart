@@ -50,70 +50,87 @@ class _LoginViewState extends State<LoginView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Login'),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Enter your credentials to login.',
-                  style: MyTheme.myTextStyle(),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: _email,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  autofocus: true,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: _password,
-                  obscureText: true,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                  ),
-                ),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        // navigate to forgot password view
-                        Navigator.of(context).pushNamed(forgotPasswordRoute);
-                      },
-                      child: const Text('Forgot Password'),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Welcome to DataFarm!',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
                     ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        context.read<DFBloc>().add(const ShouldRegister());
-                      },
-                      child: const Text('Register here'),
-                    ),
-                  ],
-                ),
-                Center(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      context.read<DFBloc>().add(LogIn(
-                            _email.text,
-                            _password.text,
-                          ));
-                    },
-                    child: const Text('Login'),
                   ),
-                )
-              ],
+                  const SizedBox(height: 20),
+                  Text(
+                    'Enter your credentials to login.',
+                    style: MyTheme.myTextStyle(),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _email,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    autofocus: true,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'Email',
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: const BorderSide(color: Color(0xFF99abff)),
+                        borderRadius: BorderRadius.circular(
+                            25.0), // Set the border radius here
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _password,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: const BorderSide(color: Color(0xFF99abff)),
+                        borderRadius: BorderRadius.circular(
+                            25.0), // Set the border radius here
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          // navigate to forgot password view
+                          Navigator.of(context).pushNamed(forgotPasswordRoute);
+                        },
+                        child: const Text('Forgot Password'),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {
+                          context.read<DFBloc>().add(const ShouldRegister());
+                        },
+                        child: const Text('Register here'),
+                      ),
+                    ],
+                  ),
+                  Center(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        context.read<DFBloc>().add(LogIn(
+                              _email.text,
+                              _password.text,
+                            ));
+                      },
+                      child: const Text('Login'),
+                    ),
+                  )
+                ],
+              ),
             ),
           ),
         ),

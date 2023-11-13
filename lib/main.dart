@@ -19,7 +19,7 @@ import 'package:datafarm/views/auth/verify_email_view.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  Color themeColor = Colors.greenAccent;
+  Color themeColor = const Color(0xFFff7779);
 
   runApp(
     MaterialApp(

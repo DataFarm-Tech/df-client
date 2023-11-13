@@ -45,7 +45,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               const Center(
                 child: Icon(
                   mark_email_read_outlined,
-                  color: Color.fromARGB(255, 105, 240, 175),
+                  color: Color.fromARGB(255, 153, 171, 255),
                   size: 100.0,
                 ),
               ),
