@@ -76,13 +76,8 @@ class _LoginViewState extends State<LoginView> {
                     autocorrect: false,
                     autofocus: true,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Email',
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: const BorderSide(color: Color(0xFF99abff)),
-                        borderRadius: BorderRadius.circular(
-                            25.0), // Set the border radius here
-                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -91,13 +86,8 @@ class _LoginViewState extends State<LoginView> {
                     obscureText: true,
                     enableSuggestions: false,
                     autocorrect: false,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Password',
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: const BorderSide(color: Color(0xFF99abff)),
-                        borderRadius: BorderRadius.circular(
-                            25.0), // Set the border radius here
-                      ),
                     ),
                   ),
                   Row(

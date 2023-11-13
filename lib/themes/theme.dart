@@ -14,7 +14,7 @@ class MyTheme {
       // borders
       enabledBorder: buildBorder(Colors.grey[600]!),
       disabledBorder: buildBorder(Colors.grey[300]!),
-      focusedBorder: buildBorder(Colors.greenAccent),
+      focusedBorder: buildBorder(const Color(0xFF99abff)),
       errorBorder: buildBorder(Colors.red),
     );
   }
