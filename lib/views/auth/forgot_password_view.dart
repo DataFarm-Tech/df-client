@@ -42,70 +42,78 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Forgot Password'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Enter email to send password reset link',
-                style: MyTheme.myTextStyle(),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _textController,
-                enableSuggestions: false,
-                autocorrect: false,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  // helperText: '',
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Forgot Password',
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              Row(
-                children: [
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text('Back to Login'),
-                  )
-                ],
-              ),
-              Center(
-                child: Column(
+                const SizedBox(height: 20),
+                Text(
+                  'Enter email to send password reset link',
+                  style: MyTheme.myTextStyle(),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _textController,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    // helperText: '',
+                  ),
+                ),
+                Row(
                   children: [
-                    ElevatedButton(
-                      onPressed: () async {
-                        final email = _textController.text;
-                        _textController.clear();
-                        // reset process
-                        bool linkSent = await sendResetLink(email);
-                        if (context.mounted) {
-                          if (linkSent) {
-                            await showPasswordResetEmailSentDialog(context);
-                          } else {
-                            await showErrorDialog(context, 'Unable to process');
-                          }
-                        }
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
                       },
-                      child: const Text('Send reset link'),
-                    ),
-                    // ElevatedButton(
-                    //   onPressed: () {
-
-                    //   },
-                    //   child: const Text('Back to Login'),
-                    // ),
+                      child: const Text('Back to Login'),
+                    )
                   ],
                 ),
-              )
-            ],
+                Center(
+                  child: Column(
+                    children: [
+                      ElevatedButton(
+                        onPressed: () async {
+                          final email = _textController.text;
+                          _textController.clear();
+                          // reset process
+                          bool linkSent = await sendResetLink(email);
+                          if (context.mounted) {
+                            if (linkSent) {
+                              await showPasswordResetEmailSentDialog(context);
+                            } else {
+                              await showErrorDialog(
+                                  context, 'Unable to process');
+                            }
+                          }
+                        },
+                        child: const Text('Send reset link'),
+                      ),
+                      // ElevatedButton(
+                      //   onPressed: () {
+
+                      //   },
+                      //   child: const Text('Back to Login'),
+                      // ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),
