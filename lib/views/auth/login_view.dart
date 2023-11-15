@@ -1,3 +1,4 @@
+import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/auth_exceptions.dart';
@@ -19,6 +20,23 @@ class _LoginViewState extends State<LoginView> {
   // text fields controller
   late final TextEditingController _email;
   late final TextEditingController _password;
+
+  //form key
+  final _loginFormkey = GlobalKey<FormState>();
+
+  //handle login
+  void loginUser() {
+    if (_loginFormkey.currentState != null &&
+        _loginFormkey.currentState!.validate()) {
+      context.read<DFBloc>().add(LogIn(
+            _email.text,
+            _password.text,
+          ));
+      print('login successful!');
+    } else {
+      print('not successful!');
+    }
+  }
 
   @override
   void initState() {
@@ -70,24 +88,38 @@ class _LoginViewState extends State<LoginView> {
                     style: MyTheme.myTextStyle(),
                   ),
                   const SizedBox(height: 20),
-                  TextField(
-                    controller: _email,
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    autofocus: true,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
+                  Form(
+                    key: _loginFormkey,
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          controller: _email,
+                          validator: validateEmail,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          autofocus: true,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email',
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _password,
+                          validator: (value) {
+                            if (value != null && value.isEmpty) {
+                              return "Please type your password";
+                            }
+                            return null;
+                          },
+                          obscureText: true,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          decoration: const InputDecoration(
+                            labelText: 'Password',
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Row(
@@ -110,12 +142,7 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   Center(
                     child: ElevatedButton(
-                      onPressed: () {
-                        context.read<DFBloc>().add(LogIn(
-                              _email.text,
-                              _password.text,
-                            ));
-                      },
+                      onPressed: loginUser,
                       child: const Text('Login'),
                     ),
                   )

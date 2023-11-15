@@ -1,3 +1,4 @@
+import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
@@ -15,6 +16,9 @@ class ForgotPasswordView extends StatefulWidget {
 class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   late final TextEditingController _textController;
   AuthProvider provider = FirebaseAuthProvider();
+
+  //form key for forgot password
+  final _forgotPassFormkey = GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -62,14 +66,18 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                   style: MyTheme.myTextStyle(),
                 ),
                 const SizedBox(height: 20),
-                TextField(
-                  controller: _textController,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    // helperText: '',
+                Form(
+                  key: _forgotPassFormkey,
+                  child: TextFormField(
+                    controller: _textController,
+                    validator: validateEmail,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Email',
+                      // helperText: '',
+                    ),
                   ),
                 ),
                 Row(
@@ -88,16 +96,20 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     children: [
                       ElevatedButton(
                         onPressed: () async {
-                          final email = _textController.text;
-                          _textController.clear();
-                          // reset process
-                          bool linkSent = await sendResetLink(email);
-                          if (context.mounted) {
-                            if (linkSent) {
-                              await showPasswordResetEmailSentDialog(context);
-                            } else {
-                              await showErrorDialog(
-                                  context, 'Unable to process');
+                          //first validate if email is correct format
+                          if (_forgotPassFormkey.currentState != null &&
+                              _forgotPassFormkey.currentState!.validate()) {
+                            final email = _textController.text;
+                            _textController.clear();
+                            // reset process
+                            bool linkSent = await sendResetLink(email);
+                            if (context.mounted) {
+                              if (linkSent) {
+                                await showPasswordResetEmailSentDialog(context);
+                              } else {
+                                await showErrorDialog(
+                                    context, 'Unable to process');
+                              }
                             }
                           }
                         },
