@@ -59,6 +59,10 @@ class _RegisterViewState extends State<RegisterView> {
         }
       },
       child: Scaffold(
+        // appBar: AppBar(
+        //   backgroundColor: Colors.transparent,
+        //   elevation: 0.0,
+        // ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(20.0),
