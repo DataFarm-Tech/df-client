@@ -1,3 +1,4 @@
+import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/services/auth/auth_exceptions.dart';
@@ -18,12 +19,17 @@ class _RegisterViewState extends State<RegisterView> {
   // text fields controller
   late final TextEditingController _email;
   late final TextEditingController _password;
+  late final TextEditingController _confirmPassword;
+
+  //form key for registration form
+  final _registrationFormkey = GlobalKey<FormState>();
 
   @override
   void initState() {
     // assigning the controllers as promised
     _email = TextEditingController();
     _password = TextEditingController();
+    _confirmPassword = TextEditingController();
     super.initState();
   }
 
@@ -31,6 +37,7 @@ class _RegisterViewState extends State<RegisterView> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _confirmPassword.dispose();
     super.dispose();
   }
 
@@ -42,7 +49,8 @@ class _RegisterViewState extends State<RegisterView> {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
-            await showErrorDialog(context, 'Email already in use');
+            await showErrorDialog(context,
+                'Verification email already sent. Please check your email.');
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {
@@ -51,69 +59,117 @@ class _RegisterViewState extends State<RegisterView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Register'),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Enter your email address and a password',
-                  style: MyTheme.myTextStyle(),
-                ),
-                const SizedBox(height: 20),
-                // email text field
-                TextField(
-                  controller: _email,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  autofocus: true,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    helperText: '',
-                  ),
-                ),
-                // password text field
-                TextField(
-                  controller: _password,
-                  obscureText: true,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                  ),
-                ),
-                Row(
-                  children: [
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        // feed the log out event in order to send user to the login
-                        context.read<AuthBloc>().add(const LogOut());
-                      },
-                      child: const Text('Already Registered? Login'),
+        // appBar: AppBar(
+        //   backgroundColor: Colors.transparent,
+        //   elevation: 0.0,
+        // ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Register',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
                     ),
-                  ],
-                ),
-                // register button
-                Center(
-                  child: Column(children: [
-                    ElevatedButton(
-                      child: const Text('Register'),
-                      onPressed: () async {
-                        //extracting text from the controllers
-                        final email = _email.text;
-                        final password = _password.text;
-                        context.read<AuthBloc>().add(Register(email, password));
-                      },
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Enter your email address and a password',
+                    style: MyTheme.myTextStyle(),
+                  ),
+                  const SizedBox(height: 20),
+                  Form(
+                    key: _registrationFormkey,
+                    child: Column(
+                      children: [
+                        // email text field
+                        TextFormField(
+                          controller: _email,
+                          validator: validateEmail,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          autofocus: true,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email',
+                            // helperText: 'asd',
+                          ),
+                        ),
+                        // password text field
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _password,
+                          validator: validatePassword,
+                          obscureText: true,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          decoration: const InputDecoration(
+                            labelText: 'Password',
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        //confirm password text field
+                        TextFormField(
+                          controller: _confirmPassword,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please confirm password';
+                            } else if (value != _password.text) {
+                              return 'Password is not matching';
+                            } else {
+                              return null;
+                            }
+                          },
+                          obscureText: true,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          decoration: const InputDecoration(
+                            labelText: 'Confirm Password',
+                          ),
+                        ),
+                      ],
                     ),
-                  ]),
-                )
-              ],
+                  ),
+                  Row(
+                    children: [
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {
+                          // feed the log out event in order to send user to the login
+                          context.read<DFBloc>().add(const LogOut());
+                        },
+                        child: const Text('Already Registered? Login'),
+                      ),
+                    ],
+                  ),
+                  // register button
+                  Center(
+                    child: Column(children: [
+                      ElevatedButton(
+                        child: const Text('Register'),
+                        onPressed: () async {
+                          //first validate email and passwords
+                          if (_registrationFormkey.currentState != null &&
+                              _registrationFormkey.currentState!.validate()) {
+                            //extracting text from the controllers
+                            final email = _email.text;
+                            final password = _password.text;
+                            context
+                                .read<DFBloc>()
+                                .add(Register(email, password));
+                          }
+                        },
+                      ),
+                    ]),
+                  )
+                ],
+              ),
             ),
           ),
         ),
