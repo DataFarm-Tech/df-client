@@ -26,9 +26,8 @@ class _LoginViewState extends State<LoginView> {
 
   //handle login
   void loginUser() {
-    if (_loginFormkey.currentState != null &&
-        _loginFormkey.currentState!.validate()) {
-      context.read<DFBloc>().add(LogIn(
+    if (_loginFormkey.currentState != null && _loginFormkey.currentState!.validate()) {
+      context.read<AuthBloc>().add(LogIn(
             _email.text,
             _password.text,
           ));
@@ -134,7 +133,7 @@ class _LoginViewState extends State<LoginView> {
                       const Spacer(),
                       TextButton(
                         onPressed: () {
-                          context.read<DFBloc>().add(const ShouldRegister());
+                          context.read<AuthBloc>().add(const ShouldRegister());
                         },
                         child: const Text('Register here'),
                       ),

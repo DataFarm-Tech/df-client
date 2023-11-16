@@ -4,8 +4,7 @@ import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 
 // Define the custom IconData
-const IconData mark_email_read_outlined =
-    IconData(0xf1b5, fontFamily: 'MaterialIcons');
+const IconData mark_email_read_outlined = IconData(0xf1b5, fontFamily: 'MaterialIcons');
 
 class VerifyEmailView extends StatefulWidget {
   final String userEmail;
@@ -63,7 +62,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                 InkWell(
                   onTap: () {
                     // Navigate to the registration page here
-                    context.read<DFBloc>().add(const ShouldRegister());
+                    context.read<AuthBloc>().add(const ShouldRegister());
                   },
                   child: const Text(
                     'Incorrect email?',
@@ -71,8 +70,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                       decoration: TextDecoration.underline,
                       fontWeight: FontWeight.w300,
                       fontSize: 18,
-                      color:
-                          Color.fromARGB(255, 34, 49, 61), // Set the link color
+                      color: Color.fromARGB(255, 34, 49, 61), // Set the link color
                     ),
                   ),
                 ),
@@ -108,15 +106,11 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                       ElevatedButton(
                         onPressed: () {
                           // send verification email
-                          context
-                              .read<DFBloc>()
-                              .add(const SendEmailVerification());
+                          context.read<AuthBloc>().add(const SendEmailVerification());
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
-                                  'Verification email has been sent again.'),
-                              duration: Duration(
-                                  seconds: 2), // Adjust the duration as needed
+                              content: Text('Verification email has been sent again.'),
+                              duration: Duration(seconds: 2), // Adjust the duration as needed
                             ),
                           );
                         },
@@ -136,7 +130,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                       const Spacer(),
                       ElevatedButton(
                         onPressed: () async {
-                          context.read<DFBloc>().add(const LogOut());
+                          context.read<AuthBloc>().add(const LogOut());
                         },
                         style: ButtonStyle(
                           textStyle: MaterialStateProperty.all(

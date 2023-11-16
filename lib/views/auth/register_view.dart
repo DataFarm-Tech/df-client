@@ -49,8 +49,8 @@ class _RegisterViewState extends State<RegisterView> {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
-            await showErrorDialog(context,
-                'Verification email already sent. Please check your email.');
+            await showErrorDialog(
+                context, 'Verification email already sent. Please check your email.');
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {
@@ -142,7 +142,7 @@ class _RegisterViewState extends State<RegisterView> {
                       TextButton(
                         onPressed: () {
                           // feed the log out event in order to send user to the login
-                          context.read<DFBloc>().add(const LogOut());
+                          context.read<AuthBloc>().add(const LogOut());
                         },
                         child: const Text('Already Registered? Login'),
                       ),
@@ -160,9 +160,7 @@ class _RegisterViewState extends State<RegisterView> {
                             //extracting text from the controllers
                             final email = _email.text;
                             final password = _password.text;
-                            context
-                                .read<DFBloc>()
-                                .add(Register(email, password));
+                            context.read<AuthBloc>().add(Register(email, password));
                           }
                         },
                       ),
