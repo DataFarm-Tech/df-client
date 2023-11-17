@@ -64,7 +64,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => DeviceDataView(nodeId: devices[index]),
+                              builder: (context) =>
+                                  DeviceDataView(nodeId: devices[index].toString()),
                             ));
                       },
                       title: Text(devices[index].toString()),
