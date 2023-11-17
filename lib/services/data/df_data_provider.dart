@@ -29,16 +29,18 @@ class DFDataProvider implements DataProvider {
     try {
       var response = await makeRequest('$host:$port/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
-        deviceData.ph = jsonDecode(response.body) as List<dynamic>;
+        var payload = jsonDecode(response.body) as Map<String, dynamic>;
+        deviceData.ph = payload['ph'];
       } else {
-        throw Exception('Failed to fetch data');
+        throw Exception('Failed to fetch device data');
       }
 
       response = await makeRequest('$host:$port/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
-        deviceData.moisture = jsonDecode(response.body) as List<dynamic>;
+        var payload = jsonDecode(response.body) as Map<String, dynamic>;
+        deviceData.moisture = payload['moisture'];
       } else {
-        throw Exception('Failed to fetch data');
+        throw Exception('Failed to fetch device data');
       }
     } catch (e) {
       rethrow;
@@ -57,7 +59,7 @@ class DFDataProvider implements DataProvider {
         final receivedData = jsonDecode(response.body) as List<dynamic>;
         return UserDevices(devices: receivedData);
       } else {
-        throw Exception('Failed to fetch data');
+        throw Exception('Failed to fetch user devices');
       }
     } catch (e) {
       rethrow;
