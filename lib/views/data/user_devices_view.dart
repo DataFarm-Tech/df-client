@@ -51,21 +51,21 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               UserDevices userData = snapshot.data!;
               List devices = userData.devices;
 
-              return ReorderableListView(
-                children: [
-                  for (final device in devices)
-                    Card(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      key: ValueKey(device),
-                      child: ListTile(
-                        onTap: () {},
-                        title: Text(device.toString()),
-                        trailing: const Icon(Icons.arrow_forward_ios_rounded),
-                      ),
-                    )
-                ],
+              return ReorderableListView.builder(
+                itemBuilder: (context, index) {
+                  return Card(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    key: ValueKey(devices[index]),
+                    child: ListTile(
+                      onTap: () {},
+                      title: Text(devices[index].toString()),
+                      trailing: const Icon(Icons.arrow_forward_ios_rounded),
+                    ),
+                  );
+                },
+                itemCount: devices.length,
                 onReorder: (oldIndex, newIndex) {
                   setState(
                     () {
