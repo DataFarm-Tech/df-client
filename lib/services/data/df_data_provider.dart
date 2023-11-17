@@ -12,35 +12,41 @@ class DFDataProvider implements DataProvider {
   factory DFDataProvider() => _shared;
   DFDataProvider._internal();
 
-  // member vars
-  final httpClient = http.Client();
+  Future<http.Response> makeRequest(String url) async {
+    return await http.get(
+      Uri.parse(url),
+      headers: {'X-API-Key': apiKey},
+    );
+  }
 
   @override
   String? get currentUser => FirebaseAuthProvider().currentUser?.email;
 
   @override
   Future<DeviceData> getDeviceData(String nodeId) async {
-    DeviceData? deviceData;
+    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
-      var response = await httpClient.get(Uri.http('$host:$port', '/$getPHEndPoint/$nodeId'));
+      var response = await makeRequest('$host:$port/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
-        deviceData?.ph = jsonDecode(response.body) as List<dynamic>;
+        var payload = jsonDecode(response.body) as Map<String, dynamic>;
+        deviceData.ph = payload['ph'];
       } else {
-        throw Exception('Failed to fetch data');
+        throw Exception('Failed to fetch device data');
       }
 
-      response = await httpClient.get(Uri.http('$host:$port', '/$getMoistureEndPoint/$nodeId'));
+      response = await makeRequest('$host:$port/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
-        deviceData?.moisture = jsonDecode(response.body) as List<dynamic>;
+        var payload = jsonDecode(response.body) as Map<String, dynamic>;
+        deviceData.moisture = payload['moisture'];
       } else {
-        throw Exception('Failed to fetch data');
+        throw Exception('Failed to fetch device data');
       }
     } catch (e) {
       rethrow;
     }
 
-    return deviceData!;
+    return deviceData;
   }
 
   @override
@@ -48,12 +54,12 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await httpClient.get(Uri.http('$host:$port', '/$getUserDataEndPoint/$userId'));
+      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
         final receivedData = jsonDecode(response.body) as List<dynamic>;
         return UserDevices(devices: receivedData);
       } else {
-        throw Exception('Failed to fetch data');
+        throw Exception('Failed to fetch user devices');
       }
     } catch (e) {
       rethrow;

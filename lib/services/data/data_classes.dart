@@ -4,8 +4,9 @@ class UserDevices {
 }
 
 class DeviceData {
+  String nodeId;
   List<dynamic> ph;
   List<dynamic> moisture;
 
-  DeviceData(this.ph, this.moisture);
+  DeviceData(this.nodeId, this.ph, this.moisture);
 }

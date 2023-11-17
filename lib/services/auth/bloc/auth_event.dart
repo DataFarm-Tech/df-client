@@ -32,3 +32,8 @@ class Register extends AuthEvent {
 class ShouldRegister extends AuthEvent {
   const ShouldRegister();
 }
+
+class DisplayData extends AuthEvent {
+  final String nodeId;
+  const DisplayData(this.nodeId);
+}

@@ -4,7 +4,7 @@ import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 
 // Define the custom IconData
-const IconData mark_email_read_outlined = IconData(0xf1b5, fontFamily: 'MaterialIcons');
+const IconData markEmailReadOutlined = IconData(0xf1b5, fontFamily: 'MaterialIcons');
 
 class VerifyEmailView extends StatefulWidget {
   final String userEmail;
@@ -39,7 +39,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                 const SizedBox(height: 20),
                 const Center(
                   child: Icon(
-                    mark_email_read_outlined,
+                    markEmailReadOutlined,
                     color: Color.fromARGB(255, 153, 171, 255),
                     size: 100.0,
                   ),
