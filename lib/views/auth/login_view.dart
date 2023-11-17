@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/auth_exceptions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:datafarm/services/bloc/df_bloc.dart';
-import 'package:datafarm/services/bloc/df_event.dart';
-import 'package:datafarm/services/bloc/df_state.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/auth/bloc/auth_state.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
@@ -26,9 +26,8 @@ class _LoginViewState extends State<LoginView> {
 
   //handle login
   void loginUser() {
-    if (_loginFormkey.currentState != null &&
-        _loginFormkey.currentState!.validate()) {
-      context.read<DFBloc>().add(LogIn(
+    if (_loginFormkey.currentState != null && _loginFormkey.currentState!.validate()) {
+      context.read<AuthBloc>().add(LogIn(
             _email.text,
             _password.text,
           ));
@@ -55,7 +54,7 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<DFBloc, DFState>(
+    return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) async {
         if (state is LoggedOut) {
           if (state.exception is UserNotFoundAuthException) {
@@ -134,7 +133,7 @@ class _LoginViewState extends State<LoginView> {
                       const Spacer(),
                       TextButton(
                         onPressed: () {
-                          context.read<DFBloc>().add(const ShouldRegister());
+                          context.read<AuthBloc>().add(const ShouldRegister());
                         },
                         child: const Text('Register here'),
                       ),

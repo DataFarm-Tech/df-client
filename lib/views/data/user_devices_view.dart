@@ -1,13 +1,12 @@
 import 'package:datafarm/constants/routes.dart';
-import 'package:datafarm/services/bloc/df_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
-import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../services/bloc/df_event.dart';
+import '../../services/auth/bloc/auth_event.dart';
 
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});
@@ -36,7 +35,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             onPressed: () async {
               final shouldLogout = await showLogOutDialog(context);
               if (shouldLogout && context.mounted) {
-                context.read<DFBloc>().add(const LogOut());
+                context.read<AuthBloc>().add(const LogOut());
               }
             },
             icon: const Icon(Icons.logout),
@@ -52,7 +51,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               UserDevices userData = snapshot.data!;
               List devices = userData.devices;
 
-              // rendering data as a list view
               return ReorderableListView(
                 children: [
                   for (final device in devices)
@@ -62,13 +60,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                       ),
                       key: ValueKey(device),
                       child: ListTile(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const DeviceDataView(),
-                            ),
-                          );
-                        },
+                        onTap: () {},
                         title: Text(device.toString()),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded),
                       ),

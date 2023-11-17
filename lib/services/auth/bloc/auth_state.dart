@@ -1,20 +1,20 @@
 import 'package:equatable/equatable.dart';
 import 'package:datafarm/services/auth/auth_user.dart';
 
-abstract class DFState {
+abstract class AuthState {
   final bool isLoading;
   final String? loadingText;
-  const DFState({
+  const AuthState({
     required this.isLoading,
     this.loadingText = 'Please wait a moment',
   });
 }
 
-class Uninitialised extends DFState {
+class Uninitialised extends AuthState {
   const Uninitialised({required super.isLoading});
 }
 
-class Registering extends DFState {
+class Registering extends AuthState {
   final Exception? exception;
   const Registering({
     required super.isLoading,
@@ -22,17 +22,17 @@ class Registering extends DFState {
   });
 }
 
-class LoggedIn extends DFState {
+class LoggedIn extends AuthState {
   final AuthUser user;
   const LoggedIn({required super.isLoading, required this.user});
 }
 
-class NeedsVerification extends DFState {
+class NeedsVerification extends AuthState {
   final String email;
   NeedsVerification({required super.isLoading, required this.email});
 }
 
-class LoggedOut extends DFState with EquatableMixin {
+class LoggedOut extends AuthState with EquatableMixin {
   final Exception? exception;
   const LoggedOut({
     required super.isLoading,
@@ -42,9 +42,4 @@ class LoggedOut extends DFState with EquatableMixin {
 
   @override
   List<Object?> get props => [exception, isLoading];
-}
-
-class DisplayDeviceData extends DFState {
-  final String nodeId;
-  const DisplayDeviceData({required super.isLoading, required this.nodeId});
 }

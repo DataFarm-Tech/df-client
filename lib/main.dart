@@ -1,14 +1,12 @@
-import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
-import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/data/user_devices_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/helpers/loading/loading_screen.dart';
-import 'package:datafarm/services/bloc/df_bloc.dart';
-import 'package:datafarm/services/bloc/df_event.dart';
-import 'package:datafarm/services/bloc/df_state.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/auth/bloc/auth_state.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/views/auth/forgot_password_view.dart';
@@ -40,7 +38,7 @@ void main() {
         ),
       ),
       home: BlocProvider(
-        create: (context) => DFBloc(FirebaseAuthProvider(), DFDataProvider()),
+        create: (context) => AuthBloc(FirebaseAuthProvider()),
         child: const HomePage(),
       ),
       routes: {
@@ -58,9 +56,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     // at this point, the authbloc is injected in the 'context'
     // syntax to feed event to auth bloc
-    context.read<DFBloc>().add(const Initialise());
+    context.read<AuthBloc>().add(const Initialise());
 
-    return BlocConsumer<DFBloc, DFState>(
+    return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state.isLoading) {
           LoadingScreen().show(
@@ -83,8 +81,6 @@ class HomePage extends StatelessWidget {
           return const LoginView();
         } else if (state is Registering) {
           return const RegisterView();
-        } else if (state is DisplayDeviceData) {
-          return const DeviceDataView();
         } else {
           return const Scaffold(
             body: CircularProgressIndicator(),

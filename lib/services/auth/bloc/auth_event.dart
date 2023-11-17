@@ -1,39 +1,34 @@
 import 'package:flutter/foundation.dart' show immutable;
 
 @immutable
-abstract class DFEvent {
-  const DFEvent();
+abstract class AuthEvent {
+  const AuthEvent();
 }
 
-class Initialise extends DFEvent {
+class Initialise extends AuthEvent {
   const Initialise();
 }
 
-class LogIn extends DFEvent {
+class LogIn extends AuthEvent {
   final String email;
   final String password;
   const LogIn(this.email, this.password);
 }
 
-class LogOut extends DFEvent {
+class LogOut extends AuthEvent {
   const LogOut();
 }
 
-class SendEmailVerification extends DFEvent {
+class SendEmailVerification extends AuthEvent {
   const SendEmailVerification();
 }
 
-class Register extends DFEvent {
+class Register extends AuthEvent {
   final String email;
   final String password;
   const Register(this.email, this.password);
 }
 
-class ShouldRegister extends DFEvent {
+class ShouldRegister extends AuthEvent {
   const ShouldRegister();
-}
-
-class GetDeviceData extends DFEvent {
-  final String nodeId;
-  const GetDeviceData({required this.nodeId});
 }
