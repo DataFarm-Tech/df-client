@@ -24,19 +24,19 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<DeviceData> getDeviceData(String nodeId) async {
-    DeviceData? deviceData;
+    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
       var response = await makeRequest('$host:$port/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
-        deviceData?.ph = jsonDecode(response.body) as List<dynamic>;
+        deviceData.ph = jsonDecode(response.body) as List<dynamic>;
       } else {
         throw Exception('Failed to fetch data');
       }
 
       response = await makeRequest('$host:$port/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
-        deviceData?.moisture = jsonDecode(response.body) as List<dynamic>;
+        deviceData.moisture = jsonDecode(response.body) as List<dynamic>;
       } else {
         throw Exception('Failed to fetch data');
       }
@@ -44,7 +44,7 @@ class DFDataProvider implements DataProvider {
       rethrow;
     }
 
-    return deviceData!;
+    return deviceData;
   }
 
   @override

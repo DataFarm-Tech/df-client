@@ -1,12 +1,10 @@
+import 'package:datafarm/services/data/data_classes.dart';
 import 'package:flutter/material.dart';
 
 class DeviceDataView extends StatelessWidget {
-  // final List<dynamic> ph, moisture;
-  // const DeviceDataView({super.key, required this.ph, required this.moisture}); //constructor
+  final DeviceData deviceData;
 
-  final String nodeId;
-
-  const DeviceDataView({super.key, required this.nodeId});
+  const DeviceDataView({super.key, required this.deviceData});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +16,12 @@ class DeviceDataView extends StatelessWidget {
         //   Text(ph.toString()),
         //   Text(moisture.toString()),
         // ],
-        child: Text(nodeId),
+        child: Column(
+          children: [
+            Text(deviceData.ph[0]),
+            Text(deviceData.moisture[0]),
+          ],
+        ),
       ),
     );
   }

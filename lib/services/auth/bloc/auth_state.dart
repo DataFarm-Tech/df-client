@@ -47,5 +47,10 @@ class LoggedOut extends AuthState with EquatableMixin {
 
 class ViewingData extends AuthState {
   final DeviceData? deviceData;
-  const ViewingData({required super.isLoading, required this.deviceData});
+  final Exception? exception;
+  const ViewingData({
+    required super.isLoading,
+    required this.deviceData,
+    required this.exception,
+  });
 }

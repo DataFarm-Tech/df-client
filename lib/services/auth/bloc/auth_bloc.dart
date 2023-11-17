@@ -96,10 +96,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     on<DisplayData>(
       (event, emit) async {
-        emit(const ViewingData(isLoading: true, deviceData: null));
+        emit(const ViewingData(
+          isLoading: true,
+          deviceData: null,
+          exception: null,
+        ));
         // Get Device Data logic
-        final deviceData = await DFDataProvider().getDeviceData(event.nodeId);
-        emit(ViewingData(isLoading: false, deviceData: deviceData));
+        try {
+          final deviceData = await DFDataProvider().getDeviceData(event.nodeId);
+          emit(ViewingData(
+            isLoading: false,
+            deviceData: deviceData,
+            exception: null,
+          ));
+        } on Exception catch (e) {
+          emit(ViewingData(
+            isLoading: false,
+            deviceData: null,
+            exception: e,
+          ));
+        }
       },
     );
   }
