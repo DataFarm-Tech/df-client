@@ -36,13 +36,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         title: const Text('DataFarm'),
         actions: [
           IconButton(
-            onPressed: () async {
-              final shouldLogout = await showLogOutDialog(context);
-              if (shouldLogout && context.mounted) {
-                context.read<AuthBloc>().add(const LogOut());
-              }
-            },
-            icon: const Icon(Icons.logout),
+            onPressed: () {},
+            icon: const Icon(Icons.info),
           ),
         ],
       ),
