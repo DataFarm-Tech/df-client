@@ -12,8 +12,12 @@ class DFDataProvider implements DataProvider {
   factory DFDataProvider() => _shared;
   DFDataProvider._internal();
 
-  // member vars
-  final httpClient = http.Client();
+  Future<http.Response> makeRequest(String url) async {
+    return await http.get(
+      Uri.parse(url),
+      headers: {'X-API-Key': apiKey},
+    );
+  }
 
   @override
   String? get currentUser => FirebaseAuthProvider().currentUser?.email;
@@ -23,14 +27,14 @@ class DFDataProvider implements DataProvider {
     DeviceData? deviceData;
 
     try {
-      var response = await httpClient.get(Uri.http('$host:$port', '/$getPHEndPoint/$nodeId'));
+      var response = await makeRequest('$host:$port/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
         deviceData?.ph = jsonDecode(response.body) as List<dynamic>;
       } else {
         throw Exception('Failed to fetch data');
       }
 
-      response = await httpClient.get(Uri.http('$host:$port', '/$getMoistureEndPoint/$nodeId'));
+      response = await makeRequest('$host:$port/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
         deviceData?.moisture = jsonDecode(response.body) as List<dynamic>;
       } else {
@@ -48,7 +52,7 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await httpClient.get(Uri.http('$host:$port', '/$getUserDataEndPoint/$userId'));
+      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
         final receivedData = jsonDecode(response.body) as List<dynamic>;
         return UserDevices(devices: receivedData);

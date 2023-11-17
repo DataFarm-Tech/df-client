@@ -31,9 +31,9 @@ class _LoginViewState extends State<LoginView> {
             _email.text,
             _password.text,
           ));
-      print('login successful!');
+      // print('login successful!');
     } else {
-      print('not successful!');
+      // print('not successful!');
     }
   }
 
