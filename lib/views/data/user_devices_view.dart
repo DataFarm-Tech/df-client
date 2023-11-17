@@ -1,5 +1,6 @@
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
@@ -18,11 +19,13 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late Future<UserDevices> userData;
+  late final String userName;
 
   // MUST BE BLOCed
   @override
   void initState() {
     userData = DFDataProvider().getUserDevices();
+    userName = FirebaseAuthProvider().currentUser!.email;
     super.initState();
   }
 
@@ -30,7 +33,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your Devices'),
+        title: const Text('DataFarm'),
         actions: [
           IconButton(
             onPressed: () async {
@@ -42,6 +45,59 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             icon: const Icon(Icons.logout),
           ),
         ],
+      ),
+      drawer: Drawer(
+        child: ListView(
+          // Important: Remove any padding from the ListView.
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage('lib/icons/icon.png'),
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    bottom: 2.0,
+                    left: 4.0,
+                    child: Text(
+                      userName,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                  )
+                ],
+              ),
+            ),
+            ListTile(
+              title: const Text('Profile'),
+              leading: const Icon(Icons.account_circle),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              title: const Text('Settings'),
+              leading: const Icon(Icons.settings),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              title: const Text('Logout'),
+              leading: const Icon(Icons.logout),
+              onTap: () async {
+                Navigator.pop(context);
+                final shouldLogout = await showLogOutDialog(context);
+                if (shouldLogout && context.mounted) {
+                  context.read<AuthBloc>().add(const LogOut());
+                }
+              },
+            ),
+          ],
+        ),
       ),
       body: Center(
         child: FutureBuilder<UserDevices>(
