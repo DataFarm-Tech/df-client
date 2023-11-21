@@ -24,9 +24,6 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<DeviceData> getDeviceData(String nodeId) async {
-    // adjust stringification
-    nodeId = nodeId.substring(1, nodeId.length - 1);
-
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {

@@ -1,4 +1,5 @@
 import 'package:datafarm/constants/routes.dart';
+import 'package:datafarm/helpers/funcs.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
@@ -116,12 +117,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                           context,
                           MaterialPageRoute(
                             builder: (context) => DeviceDataView(
-                              nodeId: devices[index].toString(),
+                              nodeId: processNodeId(devices[index].toString()),
                             ),
                           ),
                         );
                       },
-                      title: Text(devices[index].toString()),
+                      title: Text(processNodeId(devices[index].toString())),
                       trailing: const Icon(Icons.arrow_forward_ios_rounded),
                     ),
                   );
