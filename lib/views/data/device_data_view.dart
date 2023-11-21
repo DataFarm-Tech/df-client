@@ -16,12 +16,20 @@ class DeviceDataView extends StatelessWidget {
         if (snapshot.hasData) {
           final deviceData = snapshot.data!;
           return Scaffold(
-            appBar: AppBar(title: const Text('Device XYZ')),
+            appBar: AppBar(
+              title: Text('Device $nodeId'),
+              actions: const [
+                Icon(
+                  Icons.circle,
+                  color: Colors.green,
+                )
+              ],
+            ),
             body: Center(
               child: Column(
                 children: [
-                  Text(deviceData.ph.toString()),
-                  Text(deviceData.moisture.toString()),
+                  Text(deviceData.ph[0].toString()),
+                  Text(deviceData.moisture[0].toString()),
                 ],
               ),
             ),
