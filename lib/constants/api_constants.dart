@@ -4,6 +4,6 @@ const port = 8000;
 const getUserDataEndPoint = 'get-user-data';
 const getPHEndPoint = 'get-ph';
 const getMoistureEndPoint = 'get-moisture';
-const defaultUserId = 'user123';
+const defaultUserId = 'example1@email.com';
 const defaultNodeId = '7D852344';
 const apiKey = 'key';
