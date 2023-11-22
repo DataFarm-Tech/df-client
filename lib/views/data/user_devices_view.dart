@@ -50,7 +50,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             DrawerHeader(
               decoration: const BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('lib/icons/icon.png'),
+                  image: AssetImage('assets/icons/icon.png'),
                   fit: BoxFit.fitWidth,
                 ),
               ),
