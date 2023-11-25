@@ -1,4 +1,5 @@
 import 'package:datafarm/services/data/data_classes.dart';
+import 'package:http/http.dart' as http;
 
 abstract class DataProvider {
   String? get currentUser;
@@ -6,4 +7,6 @@ abstract class DataProvider {
   Future<UserDevices> getUserDevices();
 
   Future<DeviceData> getDeviceData(String nodeId);
+
+  Future<http.Response> postNewNode(String nodeId, String email);
 }

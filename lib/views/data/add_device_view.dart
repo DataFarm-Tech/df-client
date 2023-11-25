@@ -1,3 +1,5 @@
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:flutter/material.dart';
 
@@ -12,6 +14,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
   late final TextEditingController _serialNum;
   late final TextEditingController _password;
+
+  //to store api response after adding new node
+  late final String response;
 
   @override
   void initState() {
@@ -70,7 +75,11 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               ),
               Center(
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () async {
+                    DFDataProvider().postNewNode(_serialNum.text,
+                        FirebaseAuthProvider().currentUser!.email);
+                    // print(response);
+                  },
                   child: const Text('Add'),
                 ),
               )

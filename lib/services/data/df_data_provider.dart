@@ -54,7 +54,8 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
+      var response =
+          await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
         final receivedData = jsonDecode(response.body) as List<dynamic>;
         return UserDevices(devices: receivedData);
@@ -65,4 +66,37 @@ class DFDataProvider implements DataProvider {
       rethrow;
     }
   }
+
+  @override
+  Future<http.Response> postNewNode(String nodeId, String email) {
+    return http.post(Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(<String, String>{
+          'nodeId': nodeId,
+          'email': email,
+        }));
+  }
+  // // Send POST request
+  // final http.Response response = await http.post(
+  //   Uri.parse('$host:$port/$postNewNodeEndPoint'),
+  //   headers: <String, String>{
+  //     'X-API-Key': apiKey,
+  //     // Add any additional headers if required by your API
+  //   },
+  //   body: jsonData, // Set the request body
+  // );
+
+  // // Check the response status code to handle success/error cases
+  // if (response.statusCode == 200) {
+  //   // Successful POST request
+  //   print('POST request successful');
+  //   print('Response: ${response.body}');
+  // } else {
+  //   // Error handling for unsuccessful requests
+  //   print('POST request failed with status: ${response.statusCode}');
+  //   print('Response: ${response.body}');
+  // }
 }
