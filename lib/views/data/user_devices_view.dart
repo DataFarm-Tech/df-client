@@ -30,6 +30,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     super.initState();
   }
 
+  Future<void> refresh() async {
+    userData = DFDataProvider().getUserDevices();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,6 +56,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 image: DecorationImage(
                   image: AssetImage('assets/icons/icon.png'),
                   fit: BoxFit.fitWidth,
+                  scale: 2,
                 ),
               ),
               child: Stack(
@@ -104,39 +109,42 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               UserDevices userData = snapshot.data!;
               List devices = userData.devices;
 
-              return ReorderableListView.builder(
-                itemBuilder: (context, index) {
-                  return Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                    key: ValueKey(devices[index]),
-                    child: ListTile(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => DeviceDataView(
-                              nodeId: processNodeId(devices[index].toString()),
+              return RefreshIndicator(
+                onRefresh: refresh,
+                child: ReorderableListView.builder(
+                  itemBuilder: (context, index) {
+                    return Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.0),
+                      ),
+                      key: ValueKey(devices[index]),
+                      child: ListTile(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => DeviceDataView(
+                                nodeId: processNodeId(devices[index].toString()),
+                              ),
                             ),
-                          ),
-                        );
+                          );
+                        },
+                        title: Text(processNodeId(devices[index].toString())),
+                        trailing: const Icon(Icons.arrow_forward_ios_rounded),
+                      ),
+                    );
+                  },
+                  itemCount: devices.length,
+                  onReorder: (oldIndex, newIndex) {
+                    setState(
+                      () {
+                        if (oldIndex < newIndex) newIndex--;
+                        final curTile = devices.removeAt(oldIndex);
+                        devices.insert(newIndex, curTile);
                       },
-                      title: Text(processNodeId(devices[index].toString())),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded),
-                    ),
-                  );
-                },
-                itemCount: devices.length,
-                onReorder: (oldIndex, newIndex) {
-                  setState(
-                    () {
-                      if (oldIndex < newIndex) newIndex--;
-                      final curTile = devices.removeAt(oldIndex);
-                      devices.insert(newIndex, curTile);
-                    },
-                  );
-                },
+                    );
+                  },
+                ),
               );
             } else if (snapshot.hasError) {
               return Text('${snapshot.error}');
