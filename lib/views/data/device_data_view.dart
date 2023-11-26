@@ -10,36 +10,36 @@ class DeviceDataView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<DeviceData>(
-      future: DFDataProvider().getDeviceData(nodeId),
-      builder: (context, snapshot) {
-        if (snapshot.hasData) {
-          final deviceData = snapshot.data!;
-          return Scaffold(
-            appBar: AppBar(
-              title: Text('Device $nodeId'),
-              actions: const [
-                Icon(
-                  Icons.circle,
-                  color: Colors.green,
-                )
-              ],
-            ),
-            body: Center(
-              child: Column(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Device $nodeId'),
+        actions: const [
+          Icon(
+            Icons.circle,
+            color: Colors.green,
+          )
+        ],
+      ),
+      body: Center(
+        child: FutureBuilder<DeviceData>(
+          future: DFDataProvider().getDeviceData(nodeId),
+          builder: (context, snapshot) {
+            if (snapshot.hasData) {
+              final deviceData = snapshot.data!;
+              return Column(
                 children: [
                   Text(deviceData.ph[0].toString()),
                   Text(deviceData.moisture[0].toString()),
                 ],
-              ),
-            ),
-          );
-        } else if (snapshot.hasError) {
-          return Text('${snapshot.error}');
-        } else {
-          return const CircularProgressIndicator();
-        }
-      },
+              );
+            } else if (snapshot.hasError) {
+              return Text('${snapshot.error}');
+            } else {
+              return const CircularProgressIndicator();
+            }
+          },
+        ),
+      ),
     );
   }
 }
