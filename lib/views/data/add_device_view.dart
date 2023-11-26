@@ -15,8 +15,20 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   late final TextEditingController _serialNum;
   late final TextEditingController _password;
 
+  //form key
+  final _addDeviceFormkey = GlobalKey<FormState>();
+
   //to store api response after adding new node
   late final String response;
+
+  //handle add device click
+  void handleAddDevice() async {
+    if (_addDeviceFormkey.currentState != null &&
+        _addDeviceFormkey.currentState!.validate()) {
+      DFDataProvider().postNewNode(
+          _serialNum.text, FirebaseAuthProvider().currentUser!.email);
+    } else {}
+  }
 
   @override
   void initState() {
@@ -50,24 +62,37 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                 style: MyTheme.myTextStyle(),
               ),
               const SizedBox(height: 20),
-              TextField(
-                controller: _serialNum,
-                enableSuggestions: false,
-                autocorrect: false,
-                autofocus: true,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Serial Number',
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _password,
-                obscureText: true,
-                enableSuggestions: false,
-                autocorrect: false,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
+              Form(
+                key: _addDeviceFormkey,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _serialNum,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      autofocus: true,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Serial Number',
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _password,
+                      validator: (value) {
+                        if (value != null && value.isEmpty) {
+                          return "Please type your password";
+                        }
+                        return null;
+                      },
+                      obscureText: true,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      decoration: const InputDecoration(
+                        labelText: 'Password',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(
@@ -76,8 +101,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               Center(
                 child: ElevatedButton(
                   onPressed: () async {
-                    DFDataProvider().postNewNode(_serialNum.text,
-                        FirebaseAuthProvider().currentUser!.email);
+                    handleAddDevice();
+
                     // print(response);
                   },
                   child: const Text('Add'),
