@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
@@ -50,14 +49,20 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<UserDevices> getUserDevices() async {
+  Future<List<UserDevice>> getUserDevices() async {
     const userId = defaultUserId;
 
     try {
       var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
-        final receivedData = jsonDecode(response.body) as List<dynamic>;
-        return UserDevices(devices: receivedData);
+        final userData = jsonDecode(response.body) as List<dynamic>;
+        List<UserDevice> userDevices = List.empty(growable: true);
+
+        for (var userDevice in userData) {
+          userDevices.add(UserDevice.fromResponse(userDevice));
+        }
+        return userDevices;
+        // return processUserData(userDevices);
       } else {
         throw Exception('Failed to fetch user devices');
       }
