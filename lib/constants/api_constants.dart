@@ -1,5 +1,5 @@
 const host = 'http://172.105.185.127';
-// const host = '172.17.0.1';
+// const host = 'http://172.17.0.1';
 const port = 8000;
 const getUserDataEndPoint = 'get-user-data';
 const getPHEndPoint = 'get-ph';
