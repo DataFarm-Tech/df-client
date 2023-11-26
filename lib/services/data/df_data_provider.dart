@@ -1,6 +1,4 @@
 import 'dart:convert';
-
-import 'package:datafarm/helpers/funcs.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
@@ -61,13 +59,7 @@ class DFDataProvider implements DataProvider {
         List<UserDevice> userDevices = List.empty(growable: true);
 
         for (var userDevice in userData) {
-          userDevices.add(
-            UserDevice(
-              nodeId: userDevice[0],
-              nodeName: userDevice[1],
-              paddock: userDevice[2],
-            ),
-          );
+          userDevices.add(UserDevice.fromResponse(userDevice));
         }
         return userDevices;
         // return processUserData(userDevices);
