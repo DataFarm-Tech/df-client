@@ -1,6 +1,8 @@
-class UserDevices {
-  final List<dynamic> devices;
-  const UserDevices({required this.devices});
+class UserDevice {
+  final String nodeId;
+  final String nodeName;
+  final String paddock;
+  const UserDevice({required this.nodeId, required this.nodeName, required this.paddock});
 }
 
 class DeviceData {

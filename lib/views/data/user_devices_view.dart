@@ -1,6 +1,6 @@
 import 'package:datafarm/constants/routes.dart';
-import 'package:datafarm/helpers/funcs.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
@@ -8,8 +8,6 @@ import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../services/auth/bloc/auth_event.dart';
 
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});
@@ -19,7 +17,7 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<UserDevices> userData;
+  late Future<List<UserDevice>> userData;
   late final String userName;
 
   // MUST BE BLOCed
@@ -101,13 +99,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder<UserDevices>(
+        child: FutureBuilder<List<UserDevice>>(
           future: userData,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               // extracting the user data
-              UserDevices userData = snapshot.data!;
-              List devices = userData.devices;
+              List<UserDevice> devices = snapshot.data!;
 
               return RefreshIndicator(
                 onRefresh: refresh,
@@ -124,12 +121,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => DeviceDataView(
-                                nodeId: processUserDevice(devices[index].toString()),
+                                nodeId: devices[index].nodeId,
                               ),
                             ),
                           );
                         },
-                        title: Text(processUserDevice(devices[index].toString())),
+                        title: Text(devices[index].nodeName),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded),
                       ),
                     );
