@@ -124,12 +124,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => DeviceDataView(
-                                nodeId: processNodeId(devices[index].toString()),
+                                nodeId: processUserDevice(devices[index].toString()),
                               ),
                             ),
                           );
                         },
-                        title: Text(processNodeId(devices[index].toString())),
+                        title: Text(processUserDevice(devices[index].toString())),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded),
                       ),
                     );
