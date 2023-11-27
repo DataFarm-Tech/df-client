@@ -25,9 +25,26 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   Future<void> refresh() async {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
-    var tmpData = await DFDataProvider().getDeviceData(widget.nodeId);
-    var parsedDate = DateTime.parse(tmpData.ph[0][1].toString());
-    print(parsedDate.microsecondsSinceEpoch / 1000.0);
+    // var tmpData = await DFDataProvider().getDeviceData(widget.nodeId);
+    // var parsedDate = DateTime.parse(tmpData.ph[0][1].toString());
+  }
+
+  List<FlSpot> makeFLData(List<dynamic> data) {
+    List<FlSpot> spots = List.empty(growable: true);
+    for (var entry in data) {
+      String s = entry.toString();
+      s = s.substring(1, s.length - 1);
+      var output = s.split(', ');
+      spots.add(
+        FlSpot(
+          (DateTime.parse(output[0]).microsecondsSinceEpoch) / 1000,
+          double.parse(
+            output[1],
+          ),
+        ),
+      );
+    }
+    return spots;
   }
 
   @override
@@ -67,7 +84,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                               child: LineChart(
                                 LineChartData(
                                   lineBarsData: [
-                                    LineChartBarData(),
+                                    LineChartBarData(spots: makeFLData(deviceData.ph)),
                                   ],
                                 ),
                               ),
