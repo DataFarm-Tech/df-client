@@ -25,7 +25,7 @@ void main() {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: themeColor),
         useMaterial3: true,
-        primarySwatch: Colors.blue,
+        // primarySwatch: Colors.blue,
         inputDecorationTheme: MyTheme.myInputDecoration(themeColor),
         elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
         appBarTheme: AppBarTheme(
