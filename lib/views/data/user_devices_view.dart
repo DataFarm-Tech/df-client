@@ -127,7 +127,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                           );
                         },
                         title: Text(devices[index].nodeName),
-                        trailing: const Icon(Icons.arrow_forward_ios_rounded),
                       ),
                     );
                   },
