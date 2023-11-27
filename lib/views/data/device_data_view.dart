@@ -1,6 +1,7 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 class DeviceDataView extends StatefulWidget {
@@ -24,6 +25,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   Future<void> refresh() async {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
+    var tmpData = await DFDataProvider().getDeviceData(widget.nodeId);
+    var parsedDate = DateTime.parse(tmpData.ph[0][1].toString());
+    print(parsedDate.microsecondsSinceEpoch / 1000.0);
   }
 
   @override
@@ -60,8 +64,12 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             elevation: 2,
                             child: Padding(
                               padding: const EdgeInsets.all(padding),
-                              child: Text(
-                                deviceData.ph.toString(),
+                              child: LineChart(
+                                LineChartData(
+                                  lineBarsData: [
+                                    LineChartBarData(),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
