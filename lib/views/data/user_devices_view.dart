@@ -1,6 +1,6 @@
 import 'package:datafarm/constants/routes.dart';
-import 'package:datafarm/helpers/funcs.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
@@ -10,8 +10,6 @@ import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../services/auth/bloc/auth_event.dart';
-
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});
 
@@ -20,7 +18,7 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<UserDevices> userData;
+  late Future<List<UserDevice>> userData;
   late final String userName;
 
   // MUST BE BLOCed
@@ -29,6 +27,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     userData = DFDataProvider().getUserDevices();
     userName = FirebaseAuthProvider().currentUser!.email;
     super.initState();
+  }
+
+  Future<void> refresh() async {
+    userData = DFDataProvider().getUserDevices();
   }
 
   @override
@@ -52,8 +54,9 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             DrawerHeader(
               decoration: const BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('lib/icons/icon_side.png'),
+                  image: AssetImage('assets/icons/icon_side.png'),
                   fit: BoxFit.fitWidth,
+                  scale: 2,
                 ),
               ),
               child: Stack(
@@ -98,47 +101,49 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder<UserDevices>(
+        child: FutureBuilder<List<UserDevice>>(
           future: userData,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               // extracting the user data
-              UserDevices userData = snapshot.data!;
-              List devices = userData.devices;
+              List<UserDevice> devices = snapshot.data!;
 
-              return ReorderableListView.builder(
-                itemBuilder: (context, index) {
-                  return Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                    key: ValueKey(devices[index]),
-                    child: ListTile(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => DeviceDataView(
-                              nodeId: processNodeId(devices[index].toString()),
+              return RefreshIndicator(
+                onRefresh: refresh,
+                child: ReorderableListView.builder(
+                  itemBuilder: (context, index) {
+                    return Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.0),
+                      ),
+                      key: ValueKey(devices[index]),
+                      child: ListTile(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => DeviceDataView(
+                                nodeId: devices[index].nodeId,
+                              ),
                             ),
-                          ),
-                        );
+                          );
+                        },
+                        title: Text(devices[index].nodeName),
+                        trailing: const Icon(Icons.arrow_forward_ios_rounded),
+                      ),
+                    );
+                  },
+                  itemCount: devices.length,
+                  onReorder: (oldIndex, newIndex) {
+                    setState(
+                      () {
+                        if (oldIndex < newIndex) newIndex--;
+                        final curTile = devices.removeAt(oldIndex);
+                        devices.insert(newIndex, curTile);
                       },
-                      title: Text(processNodeId(devices[index].toString())),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded),
-                    ),
-                  );
-                },
-                itemCount: devices.length,
-                onReorder: (oldIndex, newIndex) {
-                  setState(
-                    () {
-                      if (oldIndex < newIndex) newIndex--;
-                      final curTile = devices.removeAt(oldIndex);
-                      devices.insert(newIndex, curTile);
-                    },
-                  );
-                },
+                    );
+                  },
+                ),
               );
             } else if (snapshot.hasError) {
               return Text('${snapshot.error}');
