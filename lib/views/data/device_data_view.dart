@@ -1,5 +1,6 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/themes/theme.dart';
 import 'package:flutter/material.dart';
 
 class DeviceDataView extends StatefulWidget {
@@ -49,9 +50,36 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(deviceData.ph[0].toString()),
-                        Text(deviceData.moisture[0].toString()),
+                        ClipRRect(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(24.0),
+                          ),
+                          child: Card(
+                            elevation: 2,
+                            child: Padding(
+                              padding: const EdgeInsets.all(padding),
+                              child: Text(
+                                deviceData.ph.toString(),
+                              ),
+                            ),
+                          ),
+                        ),
+                        ClipRRect(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(24.0),
+                          ),
+                          child: Card(
+                            elevation: 2,
+                            child: Padding(
+                              padding: const EdgeInsets.all(padding),
+                              child: Text(
+                                deviceData.moisture.toString(),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
