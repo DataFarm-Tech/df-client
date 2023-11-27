@@ -37,7 +37,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
       var output = s.split(', ');
       spots.add(
         FlSpot(
-          (DateTime.parse(output[0]).microsecondsSinceEpoch) / 1000,
+          (DateTime.parse(output[0]).microsecondsSinceEpoch) / 1000.0,
           double.parse(
             output[1],
           ),
@@ -81,13 +81,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             elevation: 2,
                             child: Padding(
                               padding: const EdgeInsets.all(padding),
-                              child: LineChart(
-                                LineChartData(
-                                  lineBarsData: [
-                                    LineChartBarData(spots: makeFLData(deviceData.ph)),
-                                  ],
-                                ),
-                              ),
+                              child: Text(deviceData.ph.toString()),
                             ),
                           ),
                         ),
@@ -105,6 +99,21 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             ),
                           ),
                         ),
+                        // LineChart(
+                        //   LineChartData(
+                        //     lineBarsData: [
+                        //       LineChartBarData(spots: const [
+                        //         FlSpot(1, 7),
+                        //         FlSpot(2, 6),
+                        //         FlSpot(3, 5.5),
+                        //         FlSpot(4, 8),
+                        //         FlSpot(5, 7.5),
+                        //         FlSpot(6, 6.4),
+                        //         FlSpot(7, 7.2),
+                        //       ]),
+                        //     ],
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
