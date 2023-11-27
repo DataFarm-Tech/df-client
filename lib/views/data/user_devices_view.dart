@@ -154,11 +154,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context).pushNamed(addDeviceRoute);
         },
-        child: const Icon(Icons.add),
+        isExtended: true,
+        label: const Text('Add Device'),
+        icon: const Icon(Icons.add),
       ),
     );
   }
