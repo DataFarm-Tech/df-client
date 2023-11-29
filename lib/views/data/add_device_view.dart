@@ -34,8 +34,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     try {
       if (_addDeviceFormkey.currentState != null &&
           _addDeviceFormkey.currentState!.validate()) {
-        final response = await DFDataProvider().postNewNode(
-            _serialNum.text, FirebaseAuthProvider().currentUser!.email);
+        final response = await DFDataProvider().postNewNode(_serialNum.text,
+            FirebaseAuthProvider().currentUser!.email, _nodeName.text);
         return response.body;
       }
       return ""; // Return an empty string if validation fails

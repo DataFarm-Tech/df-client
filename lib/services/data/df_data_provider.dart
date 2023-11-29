@@ -5,6 +5,7 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/api_constants.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 class DFDataProvider implements DataProvider {
@@ -80,7 +81,11 @@ class DFDataProvider implements DataProvider {
   //         'email': email,
   //       }));
   // }
-  Future<http.Response> postNewNode(String nodeId, String email) async {
+  Future<http.Response> postNewNode(
+      String nodeId, String email, String nodeName) async {
+    //get current gps location
+    String gps = "default";
+    //perform post request
     try {
       final response = await http
           .post(
@@ -92,11 +97,12 @@ class DFDataProvider implements DataProvider {
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
               'email': email,
+              'nodeName': nodeName,
+              'gps': gps,
             }),
           )
           .timeout(
               const Duration(seconds: 5)); // Timeout for the entire request
-
       return response;
     } on TimeoutException catch (e) {
       throw TimeoutException(

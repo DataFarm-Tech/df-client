@@ -8,5 +8,6 @@ abstract class DataProvider {
 
   Future<DeviceData> getDeviceData(String nodeId);
 
-  Future<http.Response> postNewNode(String nodeId, String email);
+  Future<http.Response> postNewNode(
+      String nodeId, String email, String nodeName);
 }
