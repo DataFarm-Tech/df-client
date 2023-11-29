@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
@@ -68,35 +69,40 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<http.Response> postNewNode(String nodeId, String email) {
-    return http.post(Uri.parse('$host:$port/$postNewNodeEndPoint/'),
-        headers: <String, String>{
-          'X-API-Key': apiKey,
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(<String, String>{
-          'nodeId': nodeId,
-          'email': email,
-        }));
-  }
-  // // Send POST request
-  // final http.Response response = await http.post(
-  //   Uri.parse('$host:$port/$postNewNodeEndPoint'),
-  //   headers: <String, String>{
-  //     'X-API-Key': apiKey,
-  //     // Add any additional headers if required by your API
-  //   },
-  //   body: jsonData, // Set the request body
-  // );
-
-  // // Check the response status code to handle success/error cases
-  // if (response.statusCode == 200) {
-  //   // Successful POST request
-  //   print('POST request successful');
-  //   print('Response: ${response.body}');
-  // } else {
-  //   // Error handling for unsuccessful requests
-  //   print('POST request failed with status: ${response.statusCode}');
-  //   print('Response: ${response.body}');
+  // Future<http.Response> postNewNode(String nodeId, String email) async {
+  //   return http.post(Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+  //       headers: <String, String>{
+  //         'X-API-Key': apiKey,
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: jsonEncode(<String, String>{
+  //         'nodeId': nodeId,
+  //         'email': email,
+  //       }));
   // }
+  Future<http.Response> postNewNode(String nodeId, String email) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'nodeId': nodeId,
+              'email': email,
+            }),
+          )
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
+
+      return response;
+    } on TimeoutException catch (e) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
 }

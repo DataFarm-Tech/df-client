@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
@@ -29,13 +31,19 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   //handle add device click
   Future<String> handleAddDevice() async {
-    if (_addDeviceFormkey.currentState != null &&
-        _addDeviceFormkey.currentState!.validate()) {
-      response = await DFDataProvider().postNewNode(
-          _serialNum.text, FirebaseAuthProvider().currentUser!.email);
-      return (response.body);
+    try {
+      if (_addDeviceFormkey.currentState != null &&
+          _addDeviceFormkey.currentState!.validate()) {
+        final response = await DFDataProvider().postNewNode(
+            _serialNum.text, FirebaseAuthProvider().currentUser!.email);
+        return response.body;
+      }
+      return ""; // Return an empty string if validation fails
+    } on TimeoutException catch (e) {
+      return "Request timed out";
+    } catch (e) {
+      return "Error occurred: $e";
     }
-    return "";
   }
 
   //to display popup after adding device
@@ -96,7 +104,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Enter the device serial number and password.',
+                'Enter the device details.',
                 style: MyTheme.myTextStyle(),
               ),
               const SizedBox(height: 20),
@@ -170,7 +178,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                               setState(() {
                                 _isLoading = true;
                               });
-                              // await Future.delayed(const Duration(seconds: 1));
+
                               String res = await handleAddDevice();
                               setState(() {
                                 _isLoading = false;
