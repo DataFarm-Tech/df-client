@@ -2,6 +2,7 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 class AddDeviceView extends StatefulWidget {
   const AddDeviceView({super.key});
@@ -13,35 +14,70 @@ class AddDeviceView extends StatefulWidget {
 class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
   late final TextEditingController _serialNum;
-  late final TextEditingController _password;
+  late final TextEditingController _nodeName;
+
+  //sql messages
 
   //form key
   final _addDeviceFormkey = GlobalKey<FormState>();
 
   //to store api response after adding new node
-  late final String response;
+  late http.Response response;
+  bool _isLoading = false; //bool variable created
 
   //handle add device click
-  void handleAddDevice() async {
+  Future<String> handleAddDevice() async {
     if (_addDeviceFormkey.currentState != null &&
         _addDeviceFormkey.currentState!.validate()) {
-      DFDataProvider().postNewNode(
+      response = await DFDataProvider().postNewNode(
           _serialNum.text, FirebaseAuthProvider().currentUser!.email);
-    } else {}
+      return (response.body);
+    }
+    return "";
+  }
+
+  //to display popup after adding device
+  void _showSuccessDialog(String res) {
+    res = res.replaceAll('"', '');
+
+    String title = "";
+    //request was successful
+    if (res.toLowerCase().contains('successfully')) {
+      title = "Successful";
+    } else {
+      title = "Failed";
+    }
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(res),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
   void initState() {
     // assigning the controllers as promised
     _serialNum = TextEditingController();
-    _password = TextEditingController();
+    _nodeName = TextEditingController();
     super.initState();
   }
 
   @override
   void dispose() {
     _serialNum.dispose();
-    _password.dispose();
+    _nodeName.dispose();
     super.dispose();
   }
 
@@ -68,6 +104,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   children: [
                     TextFormField(
                       controller: _serialNum,
+                      validator: (value) {
+                        if (value != null && value.isEmpty) {
+                          return "Please enter serial number";
+                        }
+                        return null;
+                      },
                       enableSuggestions: false,
                       autocorrect: false,
                       autofocus: true,
@@ -78,18 +120,17 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                     ),
                     const SizedBox(height: 20),
                     TextFormField(
-                      controller: _password,
+                      controller: _nodeName,
                       validator: (value) {
                         if (value != null && value.isEmpty) {
-                          return "Please type your password";
+                          return "Please enter name for device";
                         }
                         return null;
                       },
-                      obscureText: true,
                       enableSuggestions: false,
                       autocorrect: false,
                       decoration: const InputDecoration(
-                        labelText: 'Password',
+                        labelText: 'Device Name',
                       ),
                     ),
                   ],
@@ -98,15 +139,29 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               const SizedBox(
                 height: 10,
               ),
-              Center(
-                child: ElevatedButton(
-                  onPressed: () async {
-                    handleAddDevice();
-
-                    // print(response);
-                  },
-                  child: const Text('Add'),
-                ),
+              Column(
+                children: [
+                  Center(
+                    child: !_isLoading
+                        ? ElevatedButton(
+                            onPressed: () async {
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              // await Future.delayed(const Duration(seconds: 1));
+                              String res = await handleAddDevice();
+                              setState(() {
+                                _isLoading = false;
+                              });
+                              if (res != "") {
+                                _showSuccessDialog(res);
+                              }
+                            },
+                            child: const Text('Add'),
+                          )
+                        : const CircularProgressIndicator(),
+                  ),
+                ],
               )
             ],
           ),
