@@ -16,7 +16,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   late final TextEditingController _serialNum;
   late final TextEditingController _nodeName;
 
-  //sql messages
+  //TODO get paddock list from users table
+  List<String> userPaddocks = ['p1', 'p2', 'p3'];
+  String? paddock;
 
   //form key
   final _addDeviceFormkey = GlobalKey<FormState>();
@@ -131,6 +133,26 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       autocorrect: false,
                       decoration: const InputDecoration(
                         labelText: 'Device Name',
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    DropdownButtonFormField<String>(
+                      value: paddock,
+                      onChanged: (String? newValue) {
+                        // When a new item is selected from the dropdown
+                        setState(() {
+                          paddock = newValue;
+                        });
+                      },
+                      items: userPaddocks.map((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(value),
+                        );
+                      }).toList(),
+                      decoration: const InputDecoration(
+                        labelText: 'Select Paddock',
+                        border: OutlineInputBorder(),
                       ),
                     ),
                   ],
