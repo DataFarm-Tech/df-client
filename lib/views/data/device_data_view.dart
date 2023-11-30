@@ -1,5 +1,6 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/themes/theme.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -49,6 +50,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // backgroundColor: Colors.black12,
       appBar: AppBar(
         title: Text('Device ${widget.nodeId}'),
         actions: const [
@@ -86,34 +88,65 @@ class DataBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    List<FlSpot> spots = deviceData.ph.map((e) {
+      var tmp = e.toString();
+      tmp = tmp.substring(1, tmp.length - 1);
+      var output = tmp.split(', ');
+      var x = DateTime.parse(output[0]).millisecond.toDouble();
+      var y = double.parse(output[1]);
+      return FlSpot(x, y);
+    }).toList();
     return SingleChildScrollView(
       child: SizedBox(
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
-        child: const LineChartWidget(),
+        child: LineChartWidget(
+          spots: spots,
+        ),
       ),
     );
   }
 }
 
 class LineChartWidget extends StatelessWidget {
-  const LineChartWidget({super.key});
+  final List<FlSpot> spots;
+  const LineChartWidget({super.key, required this.spots});
 
   @override
   Widget build(BuildContext context) {
     return LineChart(
       LineChartData(
         lineBarsData: [
-          LineChartBarData(spots: const [
-            FlSpot(1, 7),
-            FlSpot(2, 6),
-            FlSpot(3, 5.5),
-            FlSpot(4, 8),
-            FlSpot(5, 7.5),
-            FlSpot(6, 6.4),
-            FlSpot(7, 7.2),
-          ]),
+          LineChartBarData(spots: spots, color: MyTheme.primaryColor),
         ],
+      ),
+    );
+  }
+}
+
+class ChartData {
+  static FlTitlesData getTitleData() {
+    return const FlTitlesData(
+      show: true,
+      bottomTitles: AxisTitles(),
+    );
+  }
+
+  static FlGridData getGridData() {
+    return FlGridData(
+      show: true,
+      getDrawingHorizontalLine: (value) {
+        return FlLine(color: Colors.grey[800], strokeWidth: 1);
+      },
+    );
+  }
+
+  static FlBorderData getBorderData() {
+    return FlBorderData(
+      show: true,
+      border: Border.all(
+        color: Colors.grey[800]!,
+        width: 2,
       ),
     );
   }
