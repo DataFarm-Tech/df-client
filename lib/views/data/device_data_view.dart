@@ -1,6 +1,5 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/themes/theme.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -67,57 +66,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               final deviceData = snapshot.data!;
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: CustomScrollView(slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ClipRRect(
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(24.0),
-                          ),
-                          child: Card(
-                            elevation: 2,
-                            child: Padding(
-                              padding: const EdgeInsets.all(padding),
-                              child: Text(deviceData.ph.toString()),
-                            ),
-                          ),
-                        ),
-                        ClipRRect(
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(24.0),
-                          ),
-                          child: Card(
-                            elevation: 2,
-                            child: Padding(
-                              padding: const EdgeInsets.all(padding),
-                              child: Text(
-                                deviceData.moisture.toString(),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // LineChart(
-                        //   LineChartData(
-                        //     lineBarsData: [
-                        //       LineChartBarData(spots: const [
-                        //         FlSpot(1, 7),
-                        //         FlSpot(2, 6),
-                        //         FlSpot(3, 5.5),
-                        //         FlSpot(4, 8),
-                        //         FlSpot(5, 7.5),
-                        //         FlSpot(6, 6.4),
-                        //         FlSpot(7, 7.2),
-                        //       ]),
-                        //     ],
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                  ),
-                ]),
+                child: DataBody(deviceData: deviceData),
               );
             } else if (snapshot.hasError) {
               return Text('${snapshot.error}');
@@ -126,6 +75,45 @@ class _DeviceDataViewState extends State<DeviceDataView> {
             }
           },
         ),
+      ),
+    );
+  }
+}
+
+class DataBody extends StatelessWidget {
+  final DeviceData deviceData;
+  const DataBody({super.key, required this.deviceData});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height,
+        width: MediaQuery.of(context).size.width,
+        child: const LineChartWidget(),
+      ),
+    );
+  }
+}
+
+class LineChartWidget extends StatelessWidget {
+  const LineChartWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return LineChart(
+      LineChartData(
+        lineBarsData: [
+          LineChartBarData(spots: const [
+            FlSpot(1, 7),
+            FlSpot(2, 6),
+            FlSpot(3, 5.5),
+            FlSpot(4, 8),
+            FlSpot(5, 7.5),
+            FlSpot(6, 6.4),
+            FlSpot(7, 7.2),
+          ]),
+        ],
       ),
     );
   }
