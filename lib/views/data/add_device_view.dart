@@ -4,6 +4,7 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 class AddDeviceView extends StatefulWidget {
@@ -17,6 +18,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
   late final TextEditingController _serialNum;
   late final TextEditingController _nodeName;
+
+  //to toggle location
+  bool saveLocationToggle = false;
 
   //TODO get paddock list from users table
   List<String> userPaddocks = ['p1', 'p2', 'p3'];
@@ -44,6 +48,29 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     } catch (e) {
       return "Error occurred: $e";
     }
+  }
+
+  //get user location
+  Future<Position> _getCurrentLoc() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return Future.error('Location services are disabled.');
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return Future.error('Location permissions are denied.');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return Future.error(
+          'Location permissions are permanently denied, cannot process request. Disable save location and proceed.');
+    }
+
+    return await Geolocator.getCurrentPosition();
   }
 
   //to display popup after adding device
@@ -166,8 +193,28 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   ],
                 ),
               ),
-              const SizedBox(
-                height: 10,
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Save device location',
+                    style: TextStyle(fontSize: 16.0),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Switch(
+                      value: saveLocationToggle,
+                      activeColor: Colors.red,
+                      onChanged: (bool value) async {
+                        print(await _getCurrentLoc());
+                        setState(() {
+                          saveLocationToggle = value;
+                        });
+                      },
+                    ),
+                  ),
+                ],
               ),
               Column(
                 children: [
