@@ -17,19 +17,17 @@ import 'package:datafarm/views/auth/verify_email_view.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  Color themeColor = const Color(0xFFff7779);
-
   runApp(
     MaterialApp(
       title: 'My Notes',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: themeColor),
+        colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
         useMaterial3: true,
-        primarySwatch: Colors.blue,
-        inputDecorationTheme: MyTheme.myInputDecoration(themeColor),
+        // primarySwatch: Colors.blue,
+        inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
         elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
         appBarTheme: AppBarTheme(
-          color: themeColor,
+          color: MyTheme.primaryColor,
           titleTextStyle: const TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 22,

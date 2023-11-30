@@ -7,6 +7,7 @@ import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
+import 'package:datafarm/views/other/settings_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -83,7 +84,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SettingsView()),
+                );
               },
             ),
             ListTile(
@@ -129,7 +133,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                           );
                         },
                         title: Text(devices[index].nodeName),
-                        trailing: const Icon(Icons.arrow_forward_ios_rounded),
                       ),
                     );
                   },
@@ -153,11 +156,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context).pushNamed(addDeviceRoute);
         },
-        child: const Icon(Icons.add),
+        isExtended: true,
+        label: const Text('Add Device'),
+        icon: const Icon(Icons.add),
       ),
     );
   }
