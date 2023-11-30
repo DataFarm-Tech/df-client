@@ -67,9 +67,12 @@ class _DeviceDataViewState extends State<DeviceDataView> {
             if (snapshot.hasData) {
               final deviceData = snapshot.data!;
               return RefreshIndicator(
-                onRefresh: refresh,
-                child: DataBody(deviceData: deviceData),
-              );
+                  onRefresh: refresh,
+                  child: SingleChildScrollView(
+                    child: DataBody(
+                      deviceData: deviceData,
+                    ),
+                  ));
             } else if (snapshot.hasError) {
               return Text('${snapshot.error}');
             } else {
@@ -82,9 +85,54 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   }
 }
 
-class DataBody extends StatelessWidget {
+class DataBody extends StatefulWidget {
   final DeviceData deviceData;
   const DataBody({super.key, required this.deviceData});
+
+  @override
+  State<DataBody> createState() => _DataBodyState();
+}
+
+class _DataBodyState extends State<DataBody> {
+  Sensors sensorView = Sensors.pH;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        children: [
+          SegmentedButton<Sensors>(
+            showSelectedIcon: false,
+            style: ButtonStyle(
+              overlayColor: MaterialStatePropertyAll(MyTheme.primaryColor),
+            ),
+            segments: const <ButtonSegment<Sensors>>[
+              ButtonSegment<Sensors>(
+                value: Sensors.pH,
+                label: Text('pH'),
+              ),
+              ButtonSegment<Sensors>(
+                value: Sensors.moisture,
+                label: Text('moisture'),
+              ),
+            ],
+            selected: <Sensors>{sensorView},
+            onSelectionChanged: (Set<Sensors> newSelection) {
+              setState(() {
+                sensorView = newSelection.first;
+              });
+            },
+          ),
+          MyChart(deviceData: widget.deviceData),
+        ],
+      ),
+    );
+  }
+}
+
+class MyChart extends StatelessWidget {
+  final DeviceData deviceData;
+  const MyChart({super.key, required this.deviceData});
 
   @override
   Widget build(BuildContext context) {
@@ -96,13 +144,11 @@ class DataBody extends StatelessWidget {
       var y = double.parse(output[1]);
       return FlSpot(x, y);
     }).toList();
-    return SingleChildScrollView(
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height,
-        width: MediaQuery.of(context).size.width,
-        child: LineChartWidget(
-          spots: spots,
-        ),
+    return SizedBox(
+      height: MediaQuery.of(context).size.height,
+      width: MediaQuery.of(context).size.width,
+      child: LineChartWidget(
+        spots: spots,
       ),
     );
   }
@@ -123,6 +169,8 @@ class LineChartWidget extends StatelessWidget {
     );
   }
 }
+
+enum Sensors { pH, moisture }
 
 class ChartData {
   static FlTitlesData getTitleData() {
