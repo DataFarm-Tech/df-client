@@ -19,8 +19,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   late final TextEditingController _serialNum;
   late final TextEditingController _nodeName;
 
-  //to toggle location
+  //for location data
   bool saveLocationToggle = false;
+  String locationCoord = "disabled";
 
   //TODO get paddock list from users table
   List<String> userPaddocks = ['p1', 'p2', 'p3'];
@@ -38,8 +39,18 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     try {
       if (_addDeviceFormkey.currentState != null &&
           _addDeviceFormkey.currentState!.validate()) {
-        final response = await DFDataProvider().postNewNode(_serialNum.text,
-            FirebaseAuthProvider().currentUser!.email, _nodeName.text);
+        //check if user wants to save location
+        if (saveLocationToggle) {
+          Position pos = await _getCurrentLoc();
+          locationCoord = '${pos.latitude},${pos.longitude}';
+        } else {
+          locationCoord = "disabled";
+        }
+        final response = await DFDataProvider().postNewNode(
+            _serialNum.text,
+            FirebaseAuthProvider().currentUser!.email,
+            _nodeName.text,
+            locationCoord);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -206,8 +217,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                     child: Switch(
                       value: saveLocationToggle,
                       activeColor: Colors.red,
-                      onChanged: (bool value) async {
-                        print(await _getCurrentLoc());
+                      onChanged: (bool value) {
                         setState(() {
                           saveLocationToggle = value;
                         });

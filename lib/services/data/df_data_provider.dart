@@ -82,9 +82,7 @@ class DFDataProvider implements DataProvider {
   //       }));
   // }
   Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName) async {
-    //get current gps location
-    String gps = "default";
+      String nodeId, String email, String nodeName, String coordinates) async {
     //perform post request
     try {
       final response = await http
@@ -98,7 +96,7 @@ class DFDataProvider implements DataProvider {
               'nodeId': nodeId,
               'email': email,
               'nodeName': nodeName,
-              'gps': gps,
+              'gps': coordinates,
             }),
           )
           .timeout(
