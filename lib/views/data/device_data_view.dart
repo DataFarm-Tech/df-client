@@ -95,8 +95,34 @@ class DataBody extends StatefulWidget {
 
 class _DataBodyState extends State<DataBody> {
   Sensors sensorView = Sensors.pH;
+
+  List<dynamic> extractSensorData(DeviceData deviceData, Sensors sensorView) {
+    if (sensorView == Sensors.pH) {
+      return widget.deviceData.ph;
+    } else {
+      return widget.deviceData.moisture;
+    }
+  }
+
+  String extractSensorName(DeviceData deviceData, Sensors sensorView) {
+    if (sensorView == Sensors.pH) {
+      return 'pH';
+    } else {
+      return 'Moisture';
+    }
+  }
+
+  double extractSensorReading(String e) {
+    e = e.substring(1, e.length - 1);
+    return double.parse(e.split(', ')[1]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final sensorData = extractSensorData(widget.deviceData, sensorView);
+    final sensorName = extractSensorName(widget.deviceData, sensorView);
+    final sensorReading = extractSensorReading(sensorData.first.toString());
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -123,7 +149,19 @@ class _DataBodyState extends State<DataBody> {
               });
             },
           ),
-          MyChart(deviceData: widget.deviceData),
+          Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            child: ListTile(
+                title: Text(
+              '$sensorName $sensorReading',
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            )),
+          ),
+          MyChart(
+            sensorData: sensorData,
+          ),
         ],
       ),
     );
@@ -131,19 +169,23 @@ class _DataBodyState extends State<DataBody> {
 }
 
 class MyChart extends StatelessWidget {
-  final DeviceData deviceData;
-  const MyChart({super.key, required this.deviceData});
+  final List<dynamic> sensorData;
+  const MyChart({super.key, required this.sensorData});
 
   @override
   Widget build(BuildContext context) {
-    List<FlSpot> spots = deviceData.ph.map((e) {
+    print('BUILDING MYCHART');
+    List<FlSpot> spots = sensorData.map((e) {
       var tmp = e.toString();
       tmp = tmp.substring(1, tmp.length - 1);
       var output = tmp.split(', ');
       var x = DateTime.parse(output[0]).millisecond.toDouble();
       var y = double.parse(output[1]);
+      print(x);
+      print(y);
       return FlSpot(x, y);
     }).toList();
+
     return SizedBox(
       height: MediaQuery.of(context).size.height,
       width: MediaQuery.of(context).size.width,
@@ -160,10 +202,14 @@ class LineChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('BUILDING LINECHART');
     return LineChart(
       LineChartData(
         lineBarsData: [
-          LineChartBarData(spots: spots, color: MyTheme.primaryColor),
+          LineChartBarData(
+            spots: spots,
+            color: MyTheme.primaryColor,
+          ),
         ],
       ),
     );
@@ -171,31 +217,3 @@ class LineChartWidget extends StatelessWidget {
 }
 
 enum Sensors { pH, moisture }
-
-class ChartData {
-  static FlTitlesData getTitleData() {
-    return const FlTitlesData(
-      show: true,
-      bottomTitles: AxisTitles(),
-    );
-  }
-
-  static FlGridData getGridData() {
-    return FlGridData(
-      show: true,
-      getDrawingHorizontalLine: (value) {
-        return FlLine(color: Colors.grey[800], strokeWidth: 1);
-      },
-    );
-  }
-
-  static FlBorderData getBorderData() {
-    return FlBorderData(
-      show: true,
-      border: Border.all(
-        color: Colors.grey[800]!,
-        width: 2,
-      ),
-    );
-  }
-}
