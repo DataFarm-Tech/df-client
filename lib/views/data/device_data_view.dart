@@ -27,24 +27,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
   }
 
-  List<FlSpot> makeFLData(List<dynamic> data) {
-    List<FlSpot> spots = List.empty(growable: true);
-    for (var entry in data) {
-      String s = entry.toString();
-      s = s.substring(1, s.length - 1);
-      var output = s.split(', ');
-      spots.add(
-        FlSpot(
-          (DateTime.parse(output[0]).microsecondsSinceEpoch) / 1000.0,
-          double.parse(
-            output[1],
-          ),
-        ),
-      );
-    }
-    return spots;
-  }
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -128,10 +110,11 @@ class DataBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(16.0),
             ),
             child: ListTile(
-                title: Text(
-              '$sensorName $sensorReading',
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            )),
+              title: Text(
+                '$sensorName $sensorReading',
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
           ),
           MyChart(
             sensorData: sensorData,
@@ -152,8 +135,9 @@ class MyChart extends StatelessWidget {
       var tmp = e.toString();
       tmp = tmp.substring(1, tmp.length - 1);
       var output = tmp.split(', ');
-      var x = DateTime.parse(output[0]).millisecond.toDouble();
+      var x = DateTime.parse(output[0]).millisecondsSinceEpoch / 1000.0;
       var y = double.parse(output[1]);
+      // return FlSpot(x, y);
       return FlSpot(x, y);
     }).toList();
 
