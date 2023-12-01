@@ -25,8 +25,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   Future<void> refresh() async {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
-    // var tmpData = await DFDataProvider().getDeviceData(widget.nodeId);
-    // var parsedDate = DateTime.parse(tmpData.ph[0][1].toString());
   }
 
   List<FlSpot> makeFLData(List<dynamic> data) {
@@ -49,19 +47,24 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // backgroundColor: Colors.black12,
-      appBar: AppBar(
-        title: Text('Device ${widget.nodeId}'),
-        actions: const [
-          Icon(
-            Icons.circle,
-            color: Colors.green,
-          )
-        ],
-      ),
-      body: Center(
-        child: FutureBuilder<DeviceData>(
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        // backgroundColor: Colors.black12,
+        appBar: AppBar(
+          title: Text('Device ${widget.nodeId}'),
+          actions: const [
+            Icon(
+              Icons.circle,
+              color: Colors.green,
+            )
+          ],
+          bottom: const TabBar(tabs: [
+            Tab(text: 'pH'),
+            Tab(text: 'Moisture'),
+          ]),
+        ),
+        body: FutureBuilder<DeviceData>(
           future: deviceData,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
@@ -69,14 +72,27 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               return RefreshIndicator(
                   onRefresh: refresh,
                   child: SingleChildScrollView(
-                    child: DataBody(
-                      deviceData: deviceData,
+                    child: SizedBox(
+                      height: MediaQuery.of(context).size.height,
+                      width: MediaQuery.of(context).size.width,
+                      child: TabBarView(
+                        children: [
+                          DataBody(
+                            sensorData: deviceData.ph,
+                            sensorName: 'pH',
+                          ),
+                          DataBody(
+                            sensorData: deviceData.moisture,
+                            sensorName: 'Moisture',
+                          ),
+                        ],
+                      ),
                     ),
                   ));
             } else if (snapshot.hasError) {
               return Text('${snapshot.error}');
             } else {
-              return const CircularProgressIndicator();
+              return const Center(child: CircularProgressIndicator());
             }
           },
         ),
@@ -85,32 +101,14 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   }
 }
 
-class DataBody extends StatefulWidget {
-  final DeviceData deviceData;
-  const DataBody({super.key, required this.deviceData});
-
-  @override
-  State<DataBody> createState() => _DataBodyState();
-}
-
-class _DataBodyState extends State<DataBody> {
-  Sensors sensorView = Sensors.pH;
-
-  List<dynamic> extractSensorData(DeviceData deviceData, Sensors sensorView) {
-    if (sensorView == Sensors.pH) {
-      return widget.deviceData.ph;
-    } else {
-      return widget.deviceData.moisture;
-    }
-  }
-
-  String extractSensorName(DeviceData deviceData, Sensors sensorView) {
-    if (sensorView == Sensors.pH) {
-      return 'pH';
-    } else {
-      return 'Moisture';
-    }
-  }
+class DataBody extends StatelessWidget {
+  final List<dynamic> sensorData;
+  final String sensorName;
+  const DataBody({
+    super.key,
+    required this.sensorData,
+    required this.sensorName,
+  });
 
   double extractSensorReading(String e) {
     e = e.substring(1, e.length - 1);
@@ -119,36 +117,12 @@ class _DataBodyState extends State<DataBody> {
 
   @override
   Widget build(BuildContext context) {
-    final sensorData = extractSensorData(widget.deviceData, sensorView);
-    final sensorName = extractSensorName(widget.deviceData, sensorView);
     final sensorReading = extractSensorReading(sensorData.first.toString());
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
         children: [
-          SegmentedButton<Sensors>(
-            showSelectedIcon: false,
-            style: ButtonStyle(
-              overlayColor: MaterialStatePropertyAll(MyTheme.primaryColor),
-            ),
-            segments: const <ButtonSegment<Sensors>>[
-              ButtonSegment<Sensors>(
-                value: Sensors.pH,
-                label: Text('pH'),
-              ),
-              ButtonSegment<Sensors>(
-                value: Sensors.moisture,
-                label: Text('moisture'),
-              ),
-            ],
-            selected: <Sensors>{sensorView},
-            onSelectionChanged: (Set<Sensors> newSelection) {
-              setState(() {
-                sensorView = newSelection.first;
-              });
-            },
-          ),
           Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16.0),
@@ -174,20 +148,17 @@ class MyChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('BUILDING MYCHART');
     List<FlSpot> spots = sensorData.map((e) {
       var tmp = e.toString();
       tmp = tmp.substring(1, tmp.length - 1);
       var output = tmp.split(', ');
       var x = DateTime.parse(output[0]).millisecond.toDouble();
       var y = double.parse(output[1]);
-      print(x);
-      print(y);
       return FlSpot(x, y);
     }).toList();
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height,
+      height: MediaQuery.of(context).size.height * 0.9,
       width: MediaQuery.of(context).size.width,
       child: LineChartWidget(
         spots: spots,
@@ -202,7 +173,6 @@ class LineChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('BUILDING LINECHART');
     return LineChart(
       LineChartData(
         lineBarsData: [
