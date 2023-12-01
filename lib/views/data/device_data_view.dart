@@ -41,10 +41,12 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               color: Colors.green,
             )
           ],
-          bottom: const TabBar(tabs: [
-            Tab(text: 'pH'),
-            Tab(text: 'Moisture'),
-          ]),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'pH'),
+              Tab(text: 'Moisture'),
+            ],
+          ),
         ),
         body: FutureBuilder<DeviceData>(
           future: deviceData,
@@ -101,26 +103,24 @@ class DataBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final sensorReading = extractSensorReading(sensorData.first.toString());
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        children: [
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.0),
-            ),
-            child: ListTile(
-              title: Text(
-                '$sensorName $sensorReading',
-                style: const TextStyle(fontWeight: FontWeight.w500),
-              ),
+    return Column(
+      children: [
+        Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          margin: const EdgeInsets.fromLTRB(24.0, 6, 24.0, 6),
+          child: ListTile(
+            title: Text(
+              '$sensorName $sensorReading',
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
-          MyChart(
-            sensorData: sensorData,
-          ),
-        ],
-      ),
+        ),
+        MyChart(
+          sensorData: sensorData,
+        ),
+      ],
     );
   }
 }
@@ -141,7 +141,7 @@ class MyChart extends StatelessWidget {
     }).toList();
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.9,
+      height: MediaQuery.of(context).size.height * 0.75,
       width: MediaQuery.of(context).size.width,
       child: LineChartWidget(
         spots: spots,
