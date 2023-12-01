@@ -137,7 +137,6 @@ class MyChart extends StatelessWidget {
       var output = tmp.split(', ');
       var x = DateTime.parse(output[0]).millisecondsSinceEpoch / 1000.0;
       var y = double.parse(output[1]);
-      // return FlSpot(x, y);
       return FlSpot(x, y);
     }).toList();
 

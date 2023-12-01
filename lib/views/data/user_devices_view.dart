@@ -114,7 +114,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: ReorderableListView.builder(
+                child: ListView.builder(
                   itemBuilder: (context, index) {
                     return Card(
                       shape: RoundedRectangleBorder(
@@ -138,15 +138,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     );
                   },
                   itemCount: devices.length,
-                  onReorder: (oldIndex, newIndex) {
-                    setState(
-                      () {
-                        if (oldIndex < newIndex) newIndex--;
-                        final curTile = devices.removeAt(oldIndex);
-                        devices.insert(newIndex, curTile);
-                      },
-                    );
-                  },
                 ),
               );
             } else if (snapshot.hasError) {
