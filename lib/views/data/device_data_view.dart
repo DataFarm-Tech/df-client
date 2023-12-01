@@ -110,10 +110,11 @@ class DataBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(16.0),
             ),
             child: ListTile(
-                title: Text(
-              '$sensorName $sensorReading',
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            )),
+              title: Text(
+                '$sensorName $sensorReading',
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
           ),
           MyChart(
             sensorData: sensorData,
@@ -134,8 +135,9 @@ class MyChart extends StatelessWidget {
       var tmp = e.toString();
       tmp = tmp.substring(1, tmp.length - 1);
       var output = tmp.split(', ');
-      var x = DateTime.parse(output[0]).millisecond.toDouble();
+      var x = DateTime.parse(output[0]).millisecondsSinceEpoch / 1000.0;
       var y = double.parse(output[1]);
+      // return FlSpot(x, y);
       return FlSpot(x, y);
     }).toList();
 
