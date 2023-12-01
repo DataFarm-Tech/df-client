@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 abstract class DataProvider {
   String? get currentUser;
 
-  Future<UserDevices> getUserDevices();
+  Future<List<UserDevice>> getUserDevices();
 
   Future<DeviceData> getDeviceData(String nodeId);
 

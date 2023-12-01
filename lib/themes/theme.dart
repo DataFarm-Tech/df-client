@@ -5,6 +5,9 @@ const borderWidth = 2.0;
 const padding = 16.0;
 
 class MyTheme {
+  static Color primaryColor = const Color(0xFFfd7575);
+  static Color secondaryColor = const Color(0xFF97AAFF);
+
   static InputDecorationTheme myInputDecoration(Color color) {
     return InputDecorationTheme(
       // padding

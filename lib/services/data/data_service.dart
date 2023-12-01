@@ -11,7 +11,7 @@ class DataService implements DataProvider {
   String? get currentUser => provider.currentUser;
 
   @override
-  Future<UserDevices> getUserDevices() {
+  Future<List<UserDevice>> getUserDevices() {
     return provider.getUserDevices();
   }
 
