@@ -8,6 +8,7 @@ import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
+import 'package:datafarm/views/other/setup_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -81,6 +82,16 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               },
             ),
             ListTile(
+              title: const Text('Setup'),
+              leading: const Icon(Icons.phonelink_setup),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SetupView()),
+                );
+              },
+            ),
+            ListTile(
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),
               onTap: () {
@@ -114,7 +125,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: ReorderableListView.builder(
+                child: ListView.builder(
                   itemBuilder: (context, index) {
                     return Card(
                       shape: RoundedRectangleBorder(
@@ -138,15 +149,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     );
                   },
                   itemCount: devices.length,
-                  onReorder: (oldIndex, newIndex) {
-                    setState(
-                      () {
-                        if (oldIndex < newIndex) newIndex--;
-                        final curTile = devices.removeAt(oldIndex);
-                        devices.insert(newIndex, curTile);
-                      },
-                    );
-                  },
                 ),
               );
             } else if (snapshot.hasError) {
