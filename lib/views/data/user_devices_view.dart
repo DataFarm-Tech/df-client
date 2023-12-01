@@ -1,3 +1,4 @@
+import 'package:datafarm/constants/api_constants.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
@@ -126,7 +127,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => DeviceDataView(
-                                nodeId: devices[index].nodeId,
+                                // nodeId: devices[index].nodeId,
+                                nodeId: defaultNodeId,
                               ),
                             ),
                           );

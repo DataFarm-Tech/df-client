@@ -27,24 +27,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
   }
 
-  List<FlSpot> makeFLData(List<dynamic> data) {
-    List<FlSpot> spots = List.empty(growable: true);
-    for (var entry in data) {
-      String s = entry.toString();
-      s = s.substring(1, s.length - 1);
-      var output = s.split(', ');
-      spots.add(
-        FlSpot(
-          (DateTime.parse(output[0]).microsecondsSinceEpoch) / 1000.0,
-          double.parse(
-            output[1],
-          ),
-        ),
-      );
-    }
-    return spots;
-  }
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
