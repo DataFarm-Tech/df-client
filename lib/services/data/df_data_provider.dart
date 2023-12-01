@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/api_constants.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 class DFDataProvider implements DataProvider {
@@ -53,7 +55,8 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
+      var response =
+          await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);
@@ -67,6 +70,47 @@ class DFDataProvider implements DataProvider {
       }
     } catch (e) {
       rethrow;
+    }
+  }
+
+  @override
+  // Future<http.Response> postNewNode(String nodeId, String email) async {
+  //   return http.post(Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+  //       headers: <String, String>{
+  //         'X-API-Key': apiKey,
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: jsonEncode(<String, String>{
+  //         'nodeId': nodeId,
+  //         'email': email,
+  //       }));
+  // }
+  Future<http.Response> postNewNode(
+      String nodeId, String email, String nodeName, String coordinates) async {
+    //perform post request
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'nodeId': nodeId,
+              'email': email,
+              'nodeName': nodeName,
+              'gps': coordinates,
+            }),
+          )
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (e) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
     }
   }
 }

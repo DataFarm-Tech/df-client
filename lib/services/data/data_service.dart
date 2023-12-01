@@ -1,5 +1,6 @@
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
+import 'package:http/http.dart' as http;
 
 class DataService implements DataProvider {
   final DataProvider provider;
@@ -17,5 +18,11 @@ class DataService implements DataProvider {
   @override
   Future<DeviceData> getDeviceData(String nodeId) {
     return provider.getDeviceData(nodeId);
+  }
+
+  @override
+  Future<http.Response> postNewNode(
+      String nodeId, String email, String nodeName, String coordinates) {
+    return provider.postNewNode(nodeId, email, nodeName, coordinates);
   }
 }
