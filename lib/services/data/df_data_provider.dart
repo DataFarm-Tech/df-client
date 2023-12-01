@@ -4,7 +4,6 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/api_constants.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 class DFDataProvider implements DataProvider {
@@ -55,8 +54,7 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response =
-          await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
+      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);
@@ -103,12 +101,10 @@ class DFDataProvider implements DataProvider {
               'gps': coordinates,
             }),
           )
-          .timeout(
-              const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
       return response;
-    } on TimeoutException catch (e) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }

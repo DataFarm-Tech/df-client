@@ -37,8 +37,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null &&
-          _addDeviceFormkey.currentState!.validate()) {
+      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
         //check if user wants to save location
         if (saveLocationToggle) {
           Position pos = await _getCurrentLoc();
@@ -46,15 +45,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         } else {
           locationCoord = "disabled";
         }
-        final response = await DFDataProvider().postNewNode(
-            _serialNum.text,
-            FirebaseAuthProvider().currentUser!.email,
-            _nodeName.text,
-            locationCoord);
+        final response = await DFDataProvider().postNewNode(_serialNum.text,
+            FirebaseAuthProvider().currentUser!.email, _nodeName.text, locationCoord);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
       return "Error occurred: $e";
