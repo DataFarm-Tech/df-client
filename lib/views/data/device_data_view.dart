@@ -61,6 +61,10 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               color: Colors.green,
             )
           ],
+          bottom: const TabBar(tabs: [
+            Tab(text: 'pH'),
+            Tab(text: 'Moisture'),
+          ]),
         ),
         body: FutureBuilder<DeviceData>(
           future: deviceData,
@@ -70,9 +74,21 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               return RefreshIndicator(
                   onRefresh: refresh,
                   child: SingleChildScrollView(
-                    child: DataBody(
-                      sensorData: deviceData.ph,
-                      sensorName: 'pH',
+                    child: SizedBox(
+                      height: MediaQuery.of(context).size.height,
+                      width: MediaQuery.of(context).size.width,
+                      child: TabBarView(
+                        children: [
+                          DataBody(
+                            sensorData: deviceData.ph,
+                            sensorName: 'pH',
+                          ),
+                          DataBody(
+                            sensorData: deviceData.ph,
+                            sensorName: 'pH',
+                          ),
+                        ],
+                      ),
                     ),
                   ));
             } else if (snapshot.hasError) {
