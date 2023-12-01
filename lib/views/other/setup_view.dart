@@ -1,3 +1,4 @@
+import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 
@@ -19,6 +20,15 @@ class SetupView extends StatelessWidget {
                 leading: const Icon(Icons.bluetooth),
                 title: const Text('Connect to Bridge'),
                 value: const Text('Not connected'),
+                onPressed: (context) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BTScanner(),
+                    ),
+                  );
+                  return true;
+                },
               ),
               SettingsTile.navigation(
                 leading: const Icon(Icons.upload_rounded),

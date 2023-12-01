@@ -45,6 +45,7 @@ dependencies:
   http: ^1.1.0
   settings_ui: ^2.0.2
   fl_chart: ^0.65.0
+  flutter_blue_plus: ^1.29.11
 
 dev_dependencies:
   flutter_test:
