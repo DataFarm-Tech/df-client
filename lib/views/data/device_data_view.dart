@@ -25,8 +25,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   Future<void> refresh() async {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
-    // var tmpData = await DFDataProvider().getDeviceData(widget.nodeId);
-    // var parsedDate = DateTime.parse(tmpData.ph[0][1].toString());
   }
 
   List<FlSpot> makeFLData(List<dynamic> data) {
@@ -84,8 +82,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             sensorName: 'pH',
                           ),
                           DataBody(
-                            sensorData: deviceData.ph,
-                            sensorName: 'pH',
+                            sensorData: deviceData.moisture,
+                            sensorName: 'Moisture',
                           ),
                         ],
                       ),
@@ -160,7 +158,7 @@ class MyChart extends StatelessWidget {
     }).toList();
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height,
+      height: MediaQuery.of(context).size.height * 0.9,
       width: MediaQuery.of(context).size.width,
       child: LineChartWidget(
         spots: spots,
