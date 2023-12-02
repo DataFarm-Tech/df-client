@@ -184,10 +184,15 @@ class LineChartWidget extends StatelessWidget {
         LineChartData(
             lineBarsData: [
               LineChartBarData(
-                // isCurved: true,
-                spots: spots,
-                color: MyTheme.primaryColor,
-              ),
+                  // isCurved: true,
+                  spots: spots,
+                  color: MyTheme.primaryColor,
+                  isCurved: true,
+                  barWidth: 4,
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: MyTheme.primaryColor.withOpacity(0.6),
+                  )),
             ],
             titlesData: const FlTitlesData(
                 rightTitles: AxisTitles(
