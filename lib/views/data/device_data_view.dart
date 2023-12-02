@@ -123,7 +123,7 @@ class DataBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sensorReading = extractSensorReading(sensorData.first.toString());
+    final sensorReading = extractSensorReading(sensorData.last.toString());
 
     return Column(
       children: [
