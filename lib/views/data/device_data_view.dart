@@ -1,8 +1,11 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+
+enum MenuAction { delete }
 
 class DeviceDataView extends StatefulWidget {
   // final DeviceData deviceData;
@@ -35,10 +38,29 @@ class _DeviceDataViewState extends State<DeviceDataView> {
         // backgroundColor: Colors.black12,
         appBar: AppBar(
           title: Text('Device ${widget.nodeId}'),
-          actions: const [
-            Icon(
+          actions: [
+            const Icon(
               Icons.circle,
               color: Colors.green,
+            ),
+            PopupMenuButton<MenuAction>(
+              itemBuilder: (context) {
+                return const [
+                  PopupMenuItem<MenuAction>(
+                    // parameter value
+                    value: MenuAction.delete,
+                    // user displayed text
+                    child: Text('Delete'),
+                  )
+                ];
+              },
+              onSelected: (value) async {
+                switch (value) {
+                  case MenuAction.delete:
+                    final shoulddelete = await showDeleteDialog(context);
+                    if (shoulddelete) {}
+                }
+              },
             )
           ],
           bottom: const TabBar(
