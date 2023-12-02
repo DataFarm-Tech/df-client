@@ -26,6 +26,12 @@ void main() {
         // primarySwatch: Colors.blue,
         inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
         elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
+        cardTheme: CardTheme(
+          color: MyTheme.secondaryColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+        ),
         appBarTheme: AppBarTheme(
           color: MyTheme.primaryColor,
           titleTextStyle: const TextStyle(

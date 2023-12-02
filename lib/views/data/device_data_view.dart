@@ -128,10 +128,6 @@ class DataBody extends StatelessWidget {
     return Column(
       children: [
         Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
-          ),
-          margin: const EdgeInsets.fromLTRB(24.0, 6, 24.0, 6),
           child: ListTile(
             title: Text(
               '$sensorName $sensorReading',
@@ -139,8 +135,10 @@ class DataBody extends StatelessWidget {
             ),
           ),
         ),
-        MyChart(
-          sensorData: sensorData,
+        Card(
+          child: MyChart(
+            sensorData: sensorData,
+          ),
         ),
       ],
     );
