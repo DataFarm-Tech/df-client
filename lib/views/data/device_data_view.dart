@@ -180,14 +180,26 @@ class LineChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LineChart(
-      LineChartData(
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            color: MyTheme.primaryColor,
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 16, 32, 0),
+      child: LineChart(
+        LineChartData(
+            lineBarsData: [
+              LineChartBarData(
+                // isCurved: true,
+                spots: spots,
+                color: MyTheme.primaryColor,
+              ),
+            ],
+            titlesData: const FlTitlesData(
+                rightTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: false,
+                  ),
+                ))),
       ),
     );
   }
