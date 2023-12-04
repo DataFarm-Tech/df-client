@@ -18,6 +18,10 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
   late final TextEditingController _serialNum;
   late final TextEditingController _nodeName;
+  late final TextEditingController _newPaddockName;
+
+  //form key for adding new paddock
+  final _addPaddockFormkey = GlobalKey<FormState>();
 
   //for location data
   bool saveLocationToggle = false;
@@ -26,6 +30,100 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //TODO get paddock list from users table
   List<String> userPaddocks = ['p1', 'p2', 'p3'];
   String? paddock;
+  // To store the previous paddock before changing to "Add Paddock"
+  String? previousPaddock;
+
+  //func to get drop down widgets for paddock dropdown
+  List<DropdownMenuItem<String>> getPaddockDropdownItems() {
+    List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
+      return DropdownMenuItem<String>(
+        value: value,
+        child: Text(value),
+      );
+    }).toList();
+
+    // Add an "Add Paddock" option at the bottom
+    items.add(
+      const DropdownMenuItem<String>(
+        value: 'Add Paddock',
+        child: Row(
+          children: [
+            Icon(Icons.add,
+                color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
+            SizedBox(width: 5), // Add some space between icon and text
+            Text(
+              'Add Paddock',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return items;
+  }
+
+  //to handle add paddock click
+  void _handleAddPaddock(BuildContext context) async {
+    // Handle the "Add Paddock" action here
+    // For example, show a dialog or navigate to a screen for adding a paddock
+    final result = await showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Add Paddock'),
+          // Add your dialog content or UI for adding a paddock here
+          content: IntrinsicHeight(
+            child: Form(
+              key: _addPaddockFormkey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _newPaddockName,
+                    validator: (value) {
+                      if (value != null && value.isEmpty) {
+                        return "Please enter a name";
+                      } else if (userPaddocks.contains(value)) {
+                        return 'Paddock already exists';
+                      }
+                      return null;
+                    },
+                    decoration: const InputDecoration(
+                      labelText: 'New Paddock Name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                //validate new paddock name
+                if (_addPaddockFormkey.currentState != null &&
+                    _addPaddockFormkey.currentState!.validate()) {
+                  //handle adding new paddock
+
+                  Navigator.pop(context, true);
+                }
+              },
+              child: const Text('Add'),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  paddock = previousPaddock;
+                });
+                Navigator.pop(context, false);
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   //form key
   final _addDeviceFormkey = GlobalKey<FormState>();
@@ -37,7 +135,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
+      if (_addDeviceFormkey.currentState != null &&
+          _addDeviceFormkey.currentState!.validate()) {
         //check if user wants to save location
         if (saveLocationToggle) {
           Position pos = await _getCurrentLoc();
@@ -45,8 +144,11 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         } else {
           locationCoord = "disabled";
         }
-        final response = await DFDataProvider().postNewNode(_serialNum.text,
-            FirebaseAuthProvider().currentUser!.email, _nodeName.text, locationCoord);
+        final response = await DFDataProvider().postNewNode(
+            _serialNum.text,
+            FirebaseAuthProvider().currentUser!.email,
+            _nodeName.text,
+            locationCoord);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -115,6 +217,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     // assigning the controllers as promised
     _serialNum = TextEditingController();
     _nodeName = TextEditingController();
+    _newPaddockName = TextEditingController();
     super.initState();
   }
 
@@ -122,6 +225,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   void dispose() {
     _serialNum.dispose();
     _nodeName.dispose();
+    _newPaddockName.dispose();
     super.dispose();
   }
 
@@ -183,15 +287,17 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       onChanged: (String? newValue) {
                         // When a new item is selected from the dropdown
                         setState(() {
-                          paddock = newValue;
+                          if (newValue != 'Add Paddock') {
+                            paddock = newValue;
+                          } else {
+                            previousPaddock = paddock;
+                            paddock = null;
+                            _handleAddPaddock(
+                                context); // Handle the "Add Paddock" action here
+                          }
                         });
                       },
-                      items: userPaddocks.map((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        );
-                      }).toList(),
+                      items: getPaddockDropdownItems(),
                       decoration: const InputDecoration(
                         labelText: 'Select Paddock',
                         border: OutlineInputBorder(),
