@@ -10,4 +10,7 @@ abstract class DataProvider {
 
   Future<http.Response> postNewNode(
       String nodeId, String email, String nodeName, String coordinates);
+
+  Future<http.Response> getUserPaddocks(String email);
+  Future<http.Response> postNewPaddock(String paddockName, String email);
 }

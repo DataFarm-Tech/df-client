@@ -54,7 +54,8 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
+      var response =
+          await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);
@@ -101,12 +102,63 @@ class DFDataProvider implements DataProvider {
               'gps': coordinates,
             }),
           )
-          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<http.Response> postNewPaddock(String paddockName, String email) async {
+    //perform post request
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$host:$port/$postNewPaddockEndPoint/'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'paddock_name': paddockName,
+              'user_email': email,
+            }),
+          )
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<http.Response> getUserPaddocks(String email) async {
+    try {
+      var response =
+          await makeRequest('$host:$port/$getPaddocksEndPoint/$email');
+      if (response.statusCode == 200) {
+        final userPaddocks = jsonDecode(response.body) as List<dynamic>;
+        // List<String> userPaddocks = List.empty(growable: true);
+
+        // for (var userDevice in userData) {
+        //   userDevices.add(UserDevice.fromResponse(userDevice));
+        // }
+        // return userDevices;
+        return response;
+      } else {
+        throw Exception('Failed to fetch user paddocks');
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 }

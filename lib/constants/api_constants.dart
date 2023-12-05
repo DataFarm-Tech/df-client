@@ -8,7 +8,9 @@ const getPHEndPoint = 'get-ph';
 const getMoistureEndPoint = 'get-moisture';
 const getPaddocksEndPoint = 'get-paddocks-for-user';
 
+//api calls for post
 const postNewNodeEndPoint = 'app-add';
+const postNewPaddockEndPoint = 'paddock-add';
 
 const defaultUserId = 'lucasaponso@outlook.com';
 const defaultNodeId = '7D852411';
