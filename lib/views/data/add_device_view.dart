@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:datafarm/constants/api_constants.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
@@ -29,12 +30,34 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   //TODO get paddock list from users table
   List<String> userPaddocks = ['p1', 'p2', 'p3'];
+  late Future<List<String>> userPaddocksFuture;
+
   String? paddock;
   // To store the previous paddock before changing to "Add Paddock"
   String? previousPaddock;
 
+  @override
+  void initState() {
+    // assigning the controllers as promised
+    _serialNum = TextEditingController();
+    _nodeName = TextEditingController();
+    _newPaddockName = TextEditingController();
+    userPaddocksFuture =
+        DFDataProvider().getUserPaddocks("kalanasasanka24@gmail.com");
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _serialNum.dispose();
+    _nodeName.dispose();
+    _newPaddockName.dispose();
+    super.dispose();
+  }
+
   //func to get drop down widgets for paddock dropdown
-  List<DropdownMenuItem<String>> getPaddockDropdownItems() {
+  Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
+    userPaddocks = await userPaddocksFuture;
     List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
       return DropdownMenuItem<String>(
         value: value,
@@ -60,24 +83,29 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       ),
     );
 
+    paddock = userPaddocks[0];
+    print("HERE");
+
     return items;
   }
 
-  //to handle add paddock click
-  void _handleAddPaddock(BuildContext context) async {
+  //to handle add paddock button click
+  void _handleAddPaddockBtnClick(BuildContext context) {
     // Handle the "Add Paddock" action here
     // For example, show a dialog or navigate to a screen for adding a paddock
-    final result = await showDialog(
+    showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Add Paddock'),
+
           // Add your dialog content or UI for adding a paddock here
           content: IntrinsicHeight(
             child: Form(
               key: _addPaddockFormkey,
               child: Column(
                 children: [
+                  const SizedBox(height: 20),
                   TextFormField(
                     controller: _newPaddockName,
                     validator: (value) {
@@ -99,16 +127,26 @@ class _AddDeviceViewState extends State<AddDeviceView> {
           ),
           actions: [
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 //validate new paddock name
                 if (_addPaddockFormkey.currentState != null &&
                     _addPaddockFormkey.currentState!.validate()) {
                   //handle adding new paddock
-
+                  setState(() {
+                    _isLoading = true;
+                  });
                   Navigator.pop(context, true);
+
+                  await Future.delayed(const Duration(seconds: 2));
+
+                  setState(() {
+                    _isLoading = false;
+                  });
                 }
               },
-              child: const Text('Add'),
+              child: _isLoading
+                  ? const CircularProgressIndicator()
+                  : const Text('Add'),
             ),
             TextButton(
               onPressed: () {
@@ -213,23 +251,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   }
 
   @override
-  void initState() {
-    // assigning the controllers as promised
-    _serialNum = TextEditingController();
-    _nodeName = TextEditingController();
-    _newPaddockName = TextEditingController();
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _serialNum.dispose();
-    _nodeName.dispose();
-    _newPaddockName.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -282,27 +303,36 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    DropdownButtonFormField<String>(
-                      value: paddock,
-                      onChanged: (String? newValue) {
-                        // When a new item is selected from the dropdown
-                        setState(() {
-                          if (newValue != 'Add Paddock') {
-                            paddock = newValue;
+                    FutureBuilder(
+                        future: getPaddockDropdownItems(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const CircularProgressIndicator(); // Show a loader while data is being fetched
+                          } else if (snapshot.hasError) {
+                            return Text('Error: ${snapshot.error}');
                           } else {
-                            previousPaddock = paddock;
-                            paddock = null;
-                            _handleAddPaddock(
-                                context); // Handle the "Add Paddock" action here
+                            return DropdownButtonFormField<String>(
+                              value: paddock,
+                              onChanged: (String? newValue) {
+                                // When a new item is selected from the dropdown
+                                if (newValue != 'Add Paddock') {
+                                  paddock = newValue;
+                                } else {
+                                  previousPaddock = paddock;
+                                  paddock = null;
+                                  _handleAddPaddockBtnClick(
+                                      context); // Handle the "Add Paddock" action here
+                                }
+                              },
+                              items: snapshot.data ?? [],
+                              decoration: const InputDecoration(
+                                labelText: 'Select Paddock',
+                                border: OutlineInputBorder(),
+                              ),
+                            );
                           }
-                        });
-                      },
-                      items: getPaddockDropdownItems(),
-                      decoration: const InputDecoration(
-                        labelText: 'Select Paddock',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
+                        })
                   ],
                 ),
               ),

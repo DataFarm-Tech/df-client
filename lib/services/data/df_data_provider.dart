@@ -141,19 +141,18 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<http.Response> getUserPaddocks(String email) async {
+  Future<List<String>> getUserPaddocks(String email) async {
     try {
       var response =
           await makeRequest('$host:$port/$getPaddocksEndPoint/$email');
       if (response.statusCode == 200) {
-        final userPaddocks = jsonDecode(response.body) as List<dynamic>;
-        // List<String> userPaddocks = List.empty(growable: true);
+        final List<dynamic> parsedData =
+            json.decode(response.body); // Parse JSON
 
-        // for (var userDevice in userData) {
-        //   userDevices.add(UserDevice.fromResponse(userDevice));
-        // }
-        // return userDevices;
-        return response;
+        List<String> nameList =
+            parsedData.map((item) => item['name'].toString()).toList();
+
+        return nameList;
       } else {
         throw Exception('Failed to fetch user paddocks');
       }

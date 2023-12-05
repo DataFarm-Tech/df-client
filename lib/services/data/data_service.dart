@@ -32,7 +32,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<http.Response> getUserPaddocks(String email) {
+  Future<List<String>> getUserPaddocks(String email) {
     return provider.getUserPaddocks(email);
   }
 }
