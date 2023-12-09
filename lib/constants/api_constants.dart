@@ -1,12 +1,12 @@
-const host = 'http://172.105.185.127';
-// const host = 'http://localhost';
+// const host = 'http://172.105.185.127';
+const host = 'http://10.0.2.2';
 const port = 8000;
 
 //api calls for get
-const getUserDataEndPoint = 'get-user-data';
+const getUserNodesEndPoint = 'get-user-nodes';
 const getPHEndPoint = 'get-ph';
 const getMoistureEndPoint = 'get-moisture';
-const getPaddocksEndPoint = 'get-paddocks-for-user';
+const getPaddocksEndPoint = 'get-user-paddocks';
 
 //api calls for post
 const postNewNodeEndPoint = 'app-add';

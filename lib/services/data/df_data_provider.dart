@@ -52,10 +52,9 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<UserDevice>> getUserDevices() async {
     const userId = defaultUserId;
-
     try {
       var response =
-          await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
+          await makeRequest('$host:$port/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);
