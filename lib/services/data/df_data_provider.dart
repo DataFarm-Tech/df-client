@@ -143,7 +143,8 @@ class DFDataProvider implements DataProvider {
   Future<List<String>> getUserPaddocks(String email) async {
     try {
       var response =
-          await makeRequest('$host:$port/$getPaddocksEndPoint/$email');
+          await makeRequest('$host:$port/$getPaddocksEndPoint/$email')
+              .timeout(timeoutTimeSeconds);
       if (response.statusCode == 200) {
         final List<dynamic> parsedData =
             json.decode(response.body); // Parse JSON
@@ -156,6 +157,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch user paddocks');
       }
     } catch (e) {
+      print("error in data provider");
       rethrow;
     }
   }

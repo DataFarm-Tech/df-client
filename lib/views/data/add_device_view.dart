@@ -30,7 +30,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   //TODO get paddock list from users table
   List<String> userPaddocks = ['p1', 'p2', 'p3'];
-  late Future<List<String>> userPaddocksFuture;
 
   String? paddock;
   // To store the previous paddock before changing to "Add Paddock"
@@ -42,8 +41,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     _serialNum = TextEditingController();
     _nodeName = TextEditingController();
     _newPaddockName = TextEditingController();
-    userPaddocksFuture =
-        DFDataProvider().getUserPaddocks("kalanasasanka24@gmail.com");
     super.initState();
   }
 
@@ -57,7 +54,16 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
-    userPaddocks = await userPaddocksFuture;
+    try {
+      userPaddocks =
+          await DFDataProvider().getUserPaddocks("kalanasasanka24@gmail.com");
+    } catch (e) {
+      // Handle the exception as per your requirement
+      print('Exception occurred: $e');
+      // You might want to return an empty list or rethrow the exception
+      rethrow;
+    }
+
     List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
       return DropdownMenuItem<String>(
         value: value,
@@ -84,7 +90,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     );
 
     paddock = userPaddocks[0];
-    print("HERE");
 
     return items;
   }
@@ -131,13 +136,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                 //validate new paddock name
                 if (_addPaddockFormkey.currentState != null &&
                     _addPaddockFormkey.currentState!.validate()) {
-                  //handle adding new paddock
                   setState(() {
                     _isLoading = true;
                   });
                   Navigator.pop(context, true);
-
-                  await Future.delayed(const Duration(seconds: 2));
+                  //handle adding new paddock
+                  final response = handlePostPaddock();
+                  // await Future.delayed(const Duration(seconds: 2));
 
                   setState(() {
                     _isLoading = false;
@@ -190,6 +195,19 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         return response.body;
       }
       return ""; // Return an empty string if validation fails
+    } on TimeoutException catch (_) {
+      return "Request timed out";
+    } catch (e) {
+      return "Error occurred: $e";
+    }
+  }
+
+  //handle adding new paddock
+  Future<String> handlePostPaddock() async {
+    try {
+      final response = await DFDataProvider().postNewPaddock(
+          _newPaddockName.text, FirebaseAuthProvider().currentUser!.email);
+      return response.body;
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
