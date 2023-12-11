@@ -21,9 +21,10 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName, String coordinates) {
-    return provider.postNewNode(nodeId, email, nodeName, coordinates);
+  Future<http.Response> postNewNode(String nodeId, String email,
+      String nodeName, String coordinates, String paddockName) {
+    return provider.postNewNode(
+        nodeId, email, nodeName, coordinates, paddockName);
   }
 
   @override

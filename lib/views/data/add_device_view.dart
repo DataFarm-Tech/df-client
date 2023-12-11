@@ -31,9 +31,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //TODO get paddock list from users table
   List<String> userPaddocks = ['p1', 'p2', 'p3'];
 
+  //currently selected paddock in the dropdown
   String? paddock;
   // To store the previous paddock before changing to "Add Paddock"
   String? previousPaddock;
+
+  //to check if
 
   @override
   void initState() {
@@ -55,43 +58,42 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
-      userPaddocks =
-          await DFDataProvider().getUserPaddocks("kalanasasanka24@gmail.com");
+      userPaddocks = await DFDataProvider()
+          .getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
+      List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList();
+
+      // Add an "Add Paddock" option at the bottom
+      items.add(
+        const DropdownMenuItem<String>(
+          value: 'Add Paddock',
+          child: Row(
+            children: [
+              Icon(Icons.add,
+                  color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
+              SizedBox(width: 5), // Add some space between icon and text
+              Text(
+                'Add Paddock',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      paddock = userPaddocks[0];
+
+      return items;
     } catch (e) {
       // Handle the exception as per your requirement
       print('Exception occurred: $e');
       // You might want to return an empty list or rethrow the exception
       rethrow;
     }
-
-    List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
-      return DropdownMenuItem<String>(
-        value: value,
-        child: Text(value),
-      );
-    }).toList();
-
-    // Add an "Add Paddock" option at the bottom
-    items.add(
-      const DropdownMenuItem<String>(
-        value: 'Add Paddock',
-        child: Row(
-          children: [
-            Icon(Icons.add,
-                color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
-            SizedBox(width: 5), // Add some space between icon and text
-            Text(
-              'Add Paddock',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    paddock = userPaddocks[0];
-
-    return items;
   }
 
   //to handle add paddock button click
@@ -139,10 +141,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   setState(() {
                     _isLoading = true;
                   });
+
                   Navigator.pop(context, true);
+
                   //handle adding new paddock
-                  final response = handlePostPaddock();
-                  // await Future.delayed(const Duration(seconds: 2));
+                  final response = await handlePostPaddock();
+                  // print(response);
 
                   setState(() {
                     _isLoading = false;
@@ -191,13 +195,15 @@ class _AddDeviceViewState extends State<AddDeviceView> {
             _serialNum.text,
             FirebaseAuthProvider().currentUser!.email,
             _nodeName.text,
-            locationCoord);
+            locationCoord,
+            paddock!);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
+      print(e);
       return "Error occurred: $e";
     }
   }
@@ -321,36 +327,37 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    FutureBuilder(
-                        future: getPaddockDropdownItems(),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const CircularProgressIndicator(); // Show a loader while data is being fetched
-                          } else if (snapshot.hasError) {
-                            return Text('Error: ${snapshot.error}');
-                          } else {
-                            return DropdownButtonFormField<String>(
-                              value: paddock,
-                              onChanged: (String? newValue) {
-                                // When a new item is selected from the dropdown
-                                if (newValue != 'Add Paddock') {
-                                  paddock = newValue;
-                                } else {
-                                  previousPaddock = paddock;
-                                  paddock = null;
-                                  _handleAddPaddockBtnClick(
-                                      context); // Handle the "Add Paddock" action here
-                                }
-                              },
-                              items: snapshot.data ?? [],
-                              decoration: const InputDecoration(
-                                labelText: 'Select Paddock',
-                                border: OutlineInputBorder(),
-                              ),
-                            );
-                          }
-                        })
+                    if (!_isLoading)
+                      FutureBuilder(
+                          future: getPaddockDropdownItems(),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const CircularProgressIndicator(); // Show a loader while data is being fetched
+                            } else if (snapshot.hasError) {
+                              return Text('Error: ${snapshot.error}');
+                            } else {
+                              return DropdownButtonFormField<String>(
+                                value: paddock,
+                                onChanged: (String? newValue) {
+                                  // When a new item is selected from the dropdown
+                                  if (newValue != 'Add Paddock') {
+                                    paddock = newValue;
+                                  } else {
+                                    previousPaddock = paddock;
+                                    paddock = null;
+                                    _handleAddPaddockBtnClick(
+                                        context); // Handle the "Add Paddock" action here
+                                  }
+                                },
+                                items: snapshot.data ?? [],
+                                decoration: const InputDecoration(
+                                  labelText: 'Select Paddock',
+                                  border: OutlineInputBorder(),
+                                ),
+                              );
+                            }
+                          })
                   ],
                 ),
               ),

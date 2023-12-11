@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
@@ -83,8 +84,8 @@ class DFDataProvider implements DataProvider {
   //         'email': email,
   //       }));
   // }
-  Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName, String coordinates) async {
+  Future<http.Response> postNewNode(String nodeId, String email,
+      String nodeName, String coordinates, String paddockName) async {
     //perform post request
     try {
       final response = await http
@@ -96,8 +97,9 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
-              'email': email,
               'nodeName': nodeName,
+              'paddockName': paddockName,
+              'email': email,
               'gps': coordinates,
             }),
           )
@@ -115,6 +117,7 @@ class DFDataProvider implements DataProvider {
   @override
   Future<http.Response> postNewPaddock(String paddockName, String email) async {
     //perform post request
+    print("$paddockName $email");
     try {
       final response = await http
           .post(
@@ -135,6 +138,7 @@ class DFDataProvider implements DataProvider {
       throw TimeoutException(
           'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
+      print("error in data provider: postNewPaddock");
       rethrow; // Rethrow the exception for further handling or logging
     }
   }
@@ -157,7 +161,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch user paddocks');
       }
     } catch (e) {
-      print("error in data provider");
+      print("error in data provider: getUserPaddocks");
       rethrow;
     }
   }
