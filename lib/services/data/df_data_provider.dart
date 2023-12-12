@@ -54,7 +54,7 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await makeRequest('$host:$port/$getUserDataEndPoint/$userId');
+      var response = await makeRequest('$host:$port/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);

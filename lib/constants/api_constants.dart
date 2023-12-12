@@ -1,14 +1,14 @@
-const host = 'http://172.105.185.127';
+const host = 'https://73f2-194-193-147-90.ngrok-free.app';
 // const host = 'http://172.17.0.1';
 const port = 8000;
 //api calls
-const getUserDataEndPoint = 'get-user-data';
-const getPHEndPoint = 'get-ph';
-const getMoistureEndPoint = 'get-moisture';
+const getUserNodesEndPoint = 'node/get/userEmail';
+const getPHEndPoint = 'node/get/ph';
+const getMoistureEndPoint = 'node/get/moisture';
 
 const postNewNodeEndPoint = 'app-add';
 
-const defaultUserId = 'lucasaponso@outlook.com';
+const defaultUserId = 'kalanasasanka24@gmail.com';
 const defaultNodeId = '7D852411';
 
 const apiKey =
