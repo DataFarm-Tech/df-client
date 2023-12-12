@@ -90,7 +90,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+            Uri.parse('$host:$port/$postNewNodeEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -121,14 +121,14 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('$host:$port/$postNewPaddockEndPoint/'),
+            Uri.parse('$host:$port/$postNewPaddockEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
             },
             body: jsonEncode(<String, String>{
-              'paddock_name': paddockName,
-              'user_email': email,
+              'paddockName': paddockName,
+              'userEmail': email,
             }),
           )
           .timeout(
