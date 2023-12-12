@@ -3,14 +3,14 @@ const host = 'http://10.0.2.2';
 const port = 8000;
 
 //api calls for get
-const getUserNodesEndPoint = 'get-user-nodes';
-const getPHEndPoint = 'get-ph';
-const getMoistureEndPoint = 'get-moisture';
-const getPaddocksEndPoint = 'get-user-paddocks';
+const getUserNodesEndPoint = 'node/get/userEmail';
+const getPHEndPoint = 'node/get/ph';
+const getMoistureEndPoint = 'node/get/moisture';
+const getPaddocksEndPoint = 'user/get/paddock';
 
 //api calls for post
-const postNewNodeEndPoint = 'add-node';
-const postNewPaddockEndPoint = 'add-paddock';
+const postNewNodeEndPoint = 'node/add';
+const postNewPaddockEndPoint = 'paddock/add';
 
 const defaultUserId = 'lucasaponso@outlook.com';
 const defaultNodeId = '7D852411';
