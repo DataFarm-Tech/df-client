@@ -27,7 +27,7 @@ class DFDataProvider implements DataProvider {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
-      var response = await makeRequest('$host:$port/$getPHEndPoint/$nodeId');
+      var response = await makeRequest('$host/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.ph = payload;
@@ -35,7 +35,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch device data');
       }
 
-      response = await makeRequest('$host:$port/$getMoistureEndPoint/$nodeId');
+      response = await makeRequest('$host/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.moisture = payload;
@@ -54,7 +54,7 @@ class DFDataProvider implements DataProvider {
     const userId = defaultUserId;
 
     try {
-      var response = await makeRequest('$host:$port/$getUserNodesEndPoint/$userId');
+      var response = await makeRequest('$host/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);
@@ -89,7 +89,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+            Uri.parse('$host/$postNewNodeEndPoint/'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
