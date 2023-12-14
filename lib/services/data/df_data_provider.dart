@@ -52,7 +52,6 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<UserDevice>> getUserDevices() async {
     const userId = defaultUserId;
-
     try {
       var response = await makeRequest('$host/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
@@ -84,20 +83,21 @@ class DFDataProvider implements DataProvider {
   //       }));
   // }
   Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName, String coordinates) async {
+      String nodeId, String email, String nodeName, String coordinates, String paddockName) async {
     //perform post request
     try {
       final response = await http
           .post(
-            Uri.parse('$host/$postNewNodeEndPoint/'),
+            Uri.parse('$host/$postNewNodeEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
             },
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
-              'email': email,
               'nodeName': nodeName,
+              'paddockName': paddockName,
+              'email': email,
               'gps': coordinates,
             }),
           )
@@ -107,6 +107,50 @@ class DFDataProvider implements DataProvider {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<http.Response> postNewPaddock(String paddockName, String email) async {
+    //perform post request
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$host/$postNewPaddockEndPoint'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'paddockName': paddockName,
+              'userEmail': email,
+            }),
+          )
+          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<List<String>> getUserPaddocks(String email) async {
+    try {
+      var response =
+          await makeRequest('$host/$getPaddocksEndPoint/$email').timeout(timeoutTimeSeconds);
+      if (response.statusCode == 200) {
+        final List<dynamic> parsedData = json.decode(response.body); // Parse JSON
+
+        List<String> nameList = parsedData.map((item) => item['name'].toString()).toList();
+
+        return nameList;
+      } else {
+        throw Exception('Failed to fetch user paddocks');
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 }
