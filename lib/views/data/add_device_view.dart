@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:datafarm/constants/api_constants.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
@@ -58,8 +57,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
-      userPaddocks = await DFDataProvider()
-          .getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
+      userPaddocks =
+          await DFDataProvider().getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
       List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -73,8 +72,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
           value: 'Add Paddock',
           child: Row(
             children: [
-              Icon(Icons.add,
-                  color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
+              Icon(Icons.add, color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
               SizedBox(width: 5), // Add some space between icon and text
               Text(
                 'Add Paddock',
@@ -90,7 +88,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       return items;
     } catch (e) {
       // Handle the exception as per your requirement
-      print('Exception occurred: $e');
       // You might want to return an empty list or rethrow the exception
       rethrow;
     }
@@ -153,9 +150,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   });
                 }
               },
-              child: _isLoading
-                  ? const CircularProgressIndicator()
-                  : const Text('Add'),
+              child: _isLoading ? const CircularProgressIndicator() : const Text('Add'),
             ),
             TextButton(
               onPressed: () {
@@ -182,8 +177,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null &&
-          _addDeviceFormkey.currentState!.validate()) {
+      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
         //check if user wants to save location
         if (saveLocationToggle) {
           Position pos = await _getCurrentLoc();
@@ -191,19 +185,14 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         } else {
           locationCoord = "disabled";
         }
-        final response = await DFDataProvider().postNewNode(
-            _serialNum.text,
-            FirebaseAuthProvider().currentUser!.email,
-            _nodeName.text,
-            locationCoord,
-            paddock!);
+        final response = await DFDataProvider().postNewNode(_serialNum.text,
+            FirebaseAuthProvider().currentUser!.email, _nodeName.text, locationCoord, paddock!);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
-      print(e);
       return "Error occurred: $e";
     }
   }
@@ -211,8 +200,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle adding new paddock
   Future<String> handlePostPaddock() async {
     try {
-      final response = await DFDataProvider().postNewPaddock(
-          _newPaddockName.text, FirebaseAuthProvider().currentUser!.email);
+      final response = await DFDataProvider()
+          .postNewPaddock(_newPaddockName.text, FirebaseAuthProvider().currentUser!.email);
       return response.body;
     } on TimeoutException catch (_) {
       return "Request timed out";
@@ -331,8 +320,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       FutureBuilder(
                           future: getPaddockDropdownItems(),
                           builder: (context, snapshot) {
-                            if (snapshot.connectionState ==
-                                ConnectionState.waiting) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
                               return const CircularProgressIndicator(); // Show a loader while data is being fetched
                             } else if (snapshot.hasError) {
                               return Text('Error: ${snapshot.error}');
