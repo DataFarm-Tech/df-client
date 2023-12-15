@@ -15,9 +15,10 @@ const getPaddocksEndPoint = 'user/get/paddock';
 // POST
 const postNewNodeEndPoint = 'node/add';
 const postNewPaddockEndPoint = 'paddock/add';
+const postNewUserEndPoint = 'user/add';
 
 // DELETE
 const deleteNodeEndPoint = '';
-  
+
 //connection timeout duration
 const timeoutTimeSeconds = Duration(seconds: 5);

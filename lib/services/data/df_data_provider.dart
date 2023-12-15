@@ -82,8 +82,8 @@ class DFDataProvider implements DataProvider {
   //         'email': email,
   //       }));
   // }
-  Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName, String coordinates, String paddockName) async {
+  Future<http.Response> postNewNode(String nodeId, String email,
+      String nodeName, String coordinates, String paddockName) async {
     //perform post request
     try {
       final response = await http
@@ -101,10 +101,12 @@ class DFDataProvider implements DataProvider {
               'gps': coordinates,
             }),
           )
-          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -126,10 +128,41 @@ class DFDataProvider implements DataProvider {
               'userEmail': email,
             }),
           )
-          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<http.Response> postUser(
+      String email, String firstName, String lastName) async {
+    //perform post request
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$host/$postNewUserEndPoint'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'email': email,
+              'firstName': firstName,
+              'lastName': lastName,
+            }),
+          )
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -138,12 +171,14 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<String>> getUserPaddocks(String email) async {
     try {
-      var response =
-          await makeRequest('$host/$getPaddocksEndPoint/$email').timeout(timeoutTimeSeconds);
+      var response = await makeRequest('$host/$getPaddocksEndPoint/$email')
+          .timeout(timeoutTimeSeconds);
       if (response.statusCode == 200) {
-        final List<dynamic> parsedData = json.decode(response.body); // Parse JSON
+        final List<dynamic> parsedData =
+            json.decode(response.body); // Parse JSON
 
-        List<String> nameList = parsedData.map((item) => item['name'].toString()).toList();
+        List<String> nameList =
+            parsedData.map((item) => item['name'].toString()).toList();
 
         return nameList;
       } else {
