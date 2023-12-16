@@ -42,31 +42,26 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               Icons.circle,
               color: Colors.green,
             ),
-            // PopupMenuButton<MenuAction>(
-            //   itemBuilder: (context) {
-            //     return const [
-            //       PopupMenuItem<MenuAction>(
-            //         // parameter value
-            //         value: MenuAction.delete,
-            //         // user displayed text
-            //         child: Text('Delete'),
-            //       )
-            //     ];
-            //   },
-            //   onSelected: (value) async {
-            //     switch (value) {
-            //       case MenuAction.delete:
-            //         final shoulddelete = await showDeleteDialog(context);
-            //         if (shoulddelete) {}
-            //     }
-            //   },
-            // )
-            IconButton(
-              onPressed: () async {
-                final shoulddelete = await showDeleteDialog(context);
-                if (shoulddelete) {}
+            PopupMenuButton<MenuAction>(
+              itemBuilder: (context) {
+                return const [
+                  PopupMenuItem<MenuAction>(
+                    // parameter value
+                    value: MenuAction.delete,
+                    // user displayed text
+                    child: Text('Delete'),
+                  )
+                ];
               },
-              icon: const Icon(Icons.delete),
+              onSelected: (value) async {
+                switch (value) {
+                  case MenuAction.delete:
+                    final shoulddelete = await showDeleteDialog(context);
+                    if (shoulddelete) {
+                      // Delete API call, Code goes here
+                    }
+                }
+              },
             )
           ],
           bottom: const TabBar(
