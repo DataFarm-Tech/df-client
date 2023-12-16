@@ -25,6 +25,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   // MUST BE BLOCed
   @override
   void initState() {
+    //post user to database if they do not exist already
+    // DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email, firstName, lastName)
     userData = DFDataProvider().getUserDevices();
     userName = FirebaseAuthProvider().currentUser!.email;
     super.initState();
