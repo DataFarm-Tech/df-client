@@ -1,6 +1,7 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
+import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 
@@ -58,6 +59,14 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   case MenuAction.delete:
                     final shoulddelete = await showDeleteDialog(context);
                     if (shoulddelete) {
+                      //display export data or not dialog
+                      //TODO check ignore
+                      // ignore: use_build_context_synchronously
+                      final shouldExport = await showExportDataDialog(context);
+                      if (shouldExport) {
+                        print("Export!");
+                      }
+
                       // Delete API call, Code goes here
                     }
                 }
