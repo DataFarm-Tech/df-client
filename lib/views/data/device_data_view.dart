@@ -68,6 +68,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                       }
 
                       // Delete API call, Code goes here
+                      final res =
+                          await DFDataProvider().deleteNode(widget.nodeId);
+                      print(res.body);
                     }
                 }
               },

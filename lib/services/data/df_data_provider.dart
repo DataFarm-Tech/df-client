@@ -114,6 +114,25 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
+  Future<http.Response> deleteNode(String nodeId) async {
+    //perform post request
+    try {
+      final response = await http.delete(
+        Uri.parse('$host/$deleteNodeEndPoint/$nodeId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
   Future<http.Response> postNewPaddock(String paddockName, String email) async {
     //perform post request
     try {
