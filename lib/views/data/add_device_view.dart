@@ -57,8 +57,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
-      userPaddocks =
-          await DFDataProvider().getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
+      userPaddocks = await DFDataProvider()
+          .getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
+
+      //check if user has no paddocks
+      if (userPaddocks.isEmpty) {
+        return Future.value([]);
+      }
       List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -72,7 +77,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
           value: 'Add Paddock',
           child: Row(
             children: [
-              Icon(Icons.add, color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
+              Icon(Icons.add,
+                  color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
               SizedBox(width: 5), // Add some space between icon and text
               Text(
                 'Add Paddock',
@@ -150,7 +156,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   });
                 }
               },
-              child: _isLoading ? const CircularProgressIndicator() : const Text('Add'),
+              child: _isLoading
+                  ? const CircularProgressIndicator()
+                  : const Text('Add'),
             ),
             TextButton(
               onPressed: () {
@@ -177,7 +185,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
+      if (_addDeviceFormkey.currentState != null &&
+          _addDeviceFormkey.currentState!.validate()) {
+        //check if user has paddock selected
+        if (paddock == null) {
+          return "Please create a paddock";
+        }
         //check if user wants to save location
         if (saveLocationToggle) {
           Position pos = await _getCurrentLoc();
@@ -185,8 +198,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         } else {
           locationCoord = "disabled";
         }
-        final response = await DFDataProvider().postNewNode(_serialNum.text,
-            FirebaseAuthProvider().currentUser!.email, _nodeName.text, locationCoord, paddock!);
+        final response = await DFDataProvider().postNewNode(
+            _serialNum.text,
+            FirebaseAuthProvider().currentUser!.email,
+            _nodeName.text,
+            locationCoord,
+            paddock!);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -200,8 +217,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle adding new paddock
   Future<String> handlePostPaddock() async {
     try {
-      final response = await DFDataProvider()
-          .postNewPaddock(_newPaddockName.text, FirebaseAuthProvider().currentUser!.email);
+      final response = await DFDataProvider().postNewPaddock(
+          _newPaddockName.text, FirebaseAuthProvider().currentUser!.email);
       return response.body;
     } on TimeoutException catch (_) {
       return "Request timed out";
@@ -320,10 +337,24 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       FutureBuilder(
                           future: getPaddockDropdownItems(),
                           builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
                               return const CircularProgressIndicator(); // Show a loader while data is being fetched
                             } else if (snapshot.hasError) {
                               return Text('Error: ${snapshot.error}');
+                            } else if (snapshot.data!.isEmpty) {
+                              return Container(
+                                alignment: Alignment.centerLeft,
+                                child: OutlinedButton(
+                                  child: const Text(
+                                    "Create new Paddock",
+                                    style: TextStyle(),
+                                  ),
+                                  onPressed: () {
+                                    _handleAddPaddockBtnClick(context);
+                                  },
+                                ),
+                              );
                             } else {
                               return DropdownButtonFormField<String>(
                                 value: paddock,

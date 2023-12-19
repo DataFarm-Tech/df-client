@@ -51,7 +51,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<List<UserDevice>> getUserDevices() async {
-    const userId = defaultUserId;
+    final userId = FirebaseAuthProvider().currentUser?.email;
     try {
       var response = await makeRequest('$host/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
@@ -61,6 +61,7 @@ class DFDataProvider implements DataProvider {
         for (var userDevice in userData) {
           userDevices.add(UserDevice.fromResponse(userDevice));
         }
+        print(response.body);
         return userDevices;
       } else {
         throw Exception('Failed to fetch user devices');
@@ -177,6 +178,10 @@ class DFDataProvider implements DataProvider {
         final List<dynamic> parsedData =
             json.decode(response.body); // Parse JSON
 
+        //user has no paddocks
+        if (parsedData.isEmpty) {
+          return [];
+        }
         List<String> nameList =
             parsedData.map((item) => item['name'].toString()).toList();
 
