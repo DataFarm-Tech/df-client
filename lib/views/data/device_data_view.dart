@@ -6,7 +6,7 @@ import 'package:datafarm/utils/dialogs/export_email_response.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 
-enum MenuAction { delete }
+enum MenuAction { delete, export }
 
 class DeviceDataView extends StatefulWidget {
   // final DeviceData deviceData;
@@ -71,7 +71,13 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         value: MenuAction.delete,
                         // user displayed text
                         child: Text('Delete'),
-                      )
+                      ),
+                      PopupMenuItem<MenuAction>(
+                        // parameter value
+                        value: MenuAction.export,
+                        // user displayed text
+                        child: Text('Export Data'),
+                      ),
                     ];
                   },
                   onSelected: (value) async {
@@ -82,12 +88,10 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           String emailRes = '';
 
                           //display export data or not dialog
+                          if (!context.mounted) return;
                           final shouldExport =
-                              //TODO check ignore
-                              // ignore: use_build_context_synchronously
                               await showExportDataDialog(context);
                           if (shouldExport) {
-                            //TODO call export node data API
                             emailRes = await handleExportData();
                           }
 
@@ -110,14 +114,20 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             await showExportEmailResponseDialog(
                                 context, message);
                             //navigate back to devices view
-                            //TODO check for issues
-                            // ignore: use_build_context_synchronously
+                            if (!context.mounted) return;
                             Navigator.of(context).pop();
 
                             setState(() {
                               isLoading = false;
                             });
                           });
+                        }
+                      case MenuAction.export:
+                        if (await showExportDataDialog(context)) {
+                          final emailRes = await handleExportData();
+                          if (!context.mounted) return;
+                          await showExportEmailResponseDialog(
+                              context, emailRes);
                         }
                     }
                   },
