@@ -20,6 +20,9 @@ class DeviceDataView extends StatefulWidget {
 class _DeviceDataViewState extends State<DeviceDataView> {
   late Future<DeviceData> deviceData;
 
+  //for indicate loading for deleting device
+  bool isDeleting = false;
+
   @override
   void initState() {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
@@ -32,90 +35,115 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        // backgroundColor: Colors.black12,
-        appBar: AppBar(
-          title: Text('Device ${widget.nodeId}'),
-          actions: [
-            const Icon(
-              Icons.circle,
-              color: Colors.green,
-            ),
-            PopupMenuButton<MenuAction>(
-              itemBuilder: (context) {
-                return const [
-                  PopupMenuItem<MenuAction>(
-                    // parameter value
-                    value: MenuAction.delete,
-                    // user displayed text
-                    child: Text('Delete'),
-                  )
-                ];
-              },
-              onSelected: (value) async {
-                switch (value) {
-                  case MenuAction.delete:
-                    final shoulddelete = await showDeleteDialog(context);
-                    if (shoulddelete) {
-                      //display export data or not dialog
-                      //TODO check ignore
-                      // ignore: use_build_context_synchronously
-                      final shouldExport = await showExportDataDialog(context);
-                      if (shouldExport) {
-                        print("Export!");
-                      }
+    return Stack(
+      children: [
+        DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            // backgroundColor: Colors.black12,
+            appBar: AppBar(
+              title: Text('Device ${widget.nodeId}'),
+              actions: [
+                const Icon(
+                  Icons.circle,
+                  color: Colors.green,
+                ),
+                PopupMenuButton<MenuAction>(
+                  itemBuilder: (context) {
+                    return const [
+                      PopupMenuItem<MenuAction>(
+                        // parameter value
+                        value: MenuAction.delete,
+                        // user displayed text
+                        child: Text('Delete'),
+                      )
+                    ];
+                  },
+                  onSelected: (value) async {
+                    switch (value) {
+                      case MenuAction.delete:
+                        final shoulddelete = await showDeleteDialog(context);
+                        if (shoulddelete) {
+                          //display export data or not dialog
+                          //TODO check ignore
+                          // ignore: use_build_context_synchronously
+                          final shouldExport =
+                              await showExportDataDialog(context);
+                          if (shouldExport) {
+                            //call export node data API
+                            print("Export!");
+                          }
 
-                      // Delete API call, Code goes here
-                      final res =
-                          await DFDataProvider().deleteNode(widget.nodeId);
-                      print(res.body);
+                          setState(() {
+                            isDeleting = true;
+                          });
+                          // Delete API call, Code goes here
+                          DFDataProvider()
+                              .deleteNode(widget.nodeId)
+                              .then((res) async {
+                            //navigate back to devices view
+                            //TODO check for issues
+                            // ignore: use_build_context_synchronously
+                            Navigator.of(context).pop();
+
+                            setState(() {
+                              isDeleting = false;
+                            });
+                          });
+                        }
                     }
+                  },
+                )
+              ],
+              bottom: const TabBar(
+                tabs: [
+                  Tab(text: 'pH'),
+                  Tab(text: 'Moisture'),
+                ],
+              ),
+            ),
+            body: FutureBuilder<DeviceData>(
+              future: deviceData,
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  final deviceData = snapshot.data!;
+                  return RefreshIndicator(
+                      onRefresh: refresh,
+                      child: SingleChildScrollView(
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height,
+                          width: MediaQuery.of(context).size.width,
+                          child: TabBarView(
+                            children: [
+                              DataGraphicWidget(
+                                sensorData: deviceData.ph,
+                                sensorName: 'pH',
+                              ),
+                              DataGraphicWidget(
+                                sensorData: deviceData.moisture,
+                                sensorName: 'Moisture',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ));
+                } else if (snapshot.hasError) {
+                  return Text('${snapshot.error}');
+                } else {
+                  return const Center(child: CircularProgressIndicator());
                 }
               },
-            )
-          ],
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'pH'),
-              Tab(text: 'Moisture'),
-            ],
+            ),
           ),
         ),
-        body: FutureBuilder<DeviceData>(
-          future: deviceData,
-          builder: (context, snapshot) {
-            if (snapshot.hasData) {
-              final deviceData = snapshot.data!;
-              return RefreshIndicator(
-                  onRefresh: refresh,
-                  child: SingleChildScrollView(
-                    child: SizedBox(
-                      height: MediaQuery.of(context).size.height,
-                      width: MediaQuery.of(context).size.width,
-                      child: TabBarView(
-                        children: [
-                          DataGraphicWidget(
-                            sensorData: deviceData.ph,
-                            sensorName: 'pH',
-                          ),
-                          DataGraphicWidget(
-                            sensorData: deviceData.moisture,
-                            sensorName: 'Moisture',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ));
-            } else if (snapshot.hasError) {
-              return Text('${snapshot.error}');
-            } else {
-              return const Center(child: CircularProgressIndicator());
-            }
-          },
-        ),
-      ),
+        if (isDeleting)
+          Container(
+            color: Colors.black54,
+            child: const Center(
+              child: CircularProgressIndicator(),
+            ),
+          ),
+      ],
     );
   }
 }
