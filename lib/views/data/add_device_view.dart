@@ -149,7 +149,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
                   //handle adding new paddock
                   final response = await handlePostPaddock();
-                  // print(response);
 
                   setState(() {
                     _isLoading = false;

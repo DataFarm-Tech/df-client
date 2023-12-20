@@ -61,7 +61,6 @@ class DFDataProvider implements DataProvider {
         for (var userDevice in userData) {
           userDevices.add(UserDevice.fromResponse(userDevice));
         }
-        print(response.body);
         return userDevices;
       } else {
         throw Exception('Failed to fetch user devices');

@@ -70,8 +70,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           final shouldExport =
                               await showExportDataDialog(context);
                           if (shouldExport) {
-                            //call export node data API
-                            print("Export!");
+                            //TODO call export node data API
                           }
 
                           setState(() {
@@ -107,6 +106,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   final deviceData = snapshot.data!;
+
                   return RefreshIndicator(
                       onRefresh: refresh,
                       child: SingleChildScrollView(
@@ -115,20 +115,29 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           width: MediaQuery.of(context).size.width,
                           child: TabBarView(
                             children: [
-                              DataGraphicWidget(
-                                sensorData: deviceData.ph,
-                                sensorName: 'pH',
-                              ),
-                              DataGraphicWidget(
-                                sensorData: deviceData.moisture,
-                                sensorName: 'Moisture',
-                              ),
+                              if (deviceData.ph.isNotEmpty)
+                                DataGraphicWidget(
+                                  sensorData: deviceData.ph,
+                                  sensorName: 'pH',
+                                )
+                              else
+                                const Text("No pH data available in node"),
+                              if (deviceData.moisture.isNotEmpty)
+                                DataGraphicWidget(
+                                  sensorData: deviceData.moisture,
+                                  sensorName: 'Moisture',
+                                )
+                              else
+                                const Text(
+                                    "No Moisture data available in node"),
                             ],
                           ),
                         ),
                       ));
                 } else if (snapshot.hasError) {
                   return Text('${snapshot.error}');
+                } else if (!snapshot.hasData) {
+                  return const Text('No data');
                 } else {
                   return const Center(child: CircularProgressIndicator());
                 }
