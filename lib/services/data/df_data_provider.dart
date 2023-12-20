@@ -188,6 +188,26 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
+  Future<http.Response> exportNodeData(String nodeId) async {
+    //perform post request
+    try {
+      final response = await http.get(
+        Uri.parse('$host/$exportNodeDataEndPoint/$nodeId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
   Future<List<String>> getUserPaddocks(String email) async {
     try {
       var response = await makeRequest('$host/$getPaddocksEndPoint/$email')

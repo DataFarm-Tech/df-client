@@ -11,6 +11,7 @@ const getUserNodesEndPoint = 'node/get/userEmail';
 const getPHEndPoint = 'node/get/ph';
 const getMoistureEndPoint = 'node/get/moisture';
 const getPaddocksEndPoint = 'user/get/paddock';
+const exportNodeDataEndPoint = 'node/data/send';
 
 // POST
 const postNewNodeEndPoint = 'node/add';

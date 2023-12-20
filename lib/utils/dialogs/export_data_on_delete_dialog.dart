@@ -8,7 +8,7 @@ Future<bool> showExportDataDialog(BuildContext context) {
     content: 'Do you want to recieve an email with the node data?',
     optionBuilder: () => {
       'Export Data': true,
-      'No': true,
+      'No': false,
     },
     // return value if chose, else return default false value
   ).then((value) => value ?? false);

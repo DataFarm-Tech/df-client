@@ -2,6 +2,7 @@ import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
+import 'package:datafarm/utils/dialogs/export_email_response.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 
@@ -21,7 +22,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   late Future<DeviceData> deviceData;
 
   //for indicate loading for deleting device
-  bool isDeleting = false;
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -31,6 +32,20 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   Future<void> refresh() async {
     deviceData = DFDataProvider().getDeviceData(widget.nodeId);
+  }
+
+  Future<String> handleExportData() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    final res = await DFDataProvider().exportNodeData(widget.nodeId);
+
+    setState(() {
+      isLoading = false;
+    });
+
+    return res.body;
   }
 
   @override
@@ -62,31 +77,45 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   onSelected: (value) async {
                     switch (value) {
                       case MenuAction.delete:
-                        final shoulddelete = await showDeleteDialog(context);
-                        if (shoulddelete) {
+                        final shouldDelete = await showDeleteDialog(context);
+                        if (shouldDelete) {
+                          String emailRes = '';
+
                           //display export data or not dialog
-                          //TODO check ignore
-                          // ignore: use_build_context_synchronously
                           final shouldExport =
+                              //TODO check ignore
+                              // ignore: use_build_context_synchronously
                               await showExportDataDialog(context);
                           if (shouldExport) {
                             //TODO call export node data API
+                            emailRes = await handleExportData();
                           }
 
                           setState(() {
-                            isDeleting = true;
+                            isLoading = true;
                           });
                           // Delete API call, Code goes here
                           DFDataProvider()
                               .deleteNode(widget.nodeId)
                               .then((res) async {
+                            //handle dialog response for user based on user selections
+                            String message;
+                            if (shouldExport && shouldDelete) {
+                              message = "${res.body} and $emailRes";
+                            } else {
+                              message = res.body;
+                            }
+
+                            //display dialog confirming email has been send
+                            await showExportEmailResponseDialog(
+                                context, message);
                             //navigate back to devices view
                             //TODO check for issues
                             // ignore: use_build_context_synchronously
                             Navigator.of(context).pop();
 
                             setState(() {
-                              isDeleting = false;
+                              isLoading = false;
                             });
                           });
                         }
@@ -145,7 +174,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
             ),
           ),
         ),
-        if (isDeleting)
+        if (isLoading)
           Container(
             color: Colors.black54,
             child: const Center(
