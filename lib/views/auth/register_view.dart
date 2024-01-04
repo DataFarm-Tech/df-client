@@ -54,7 +54,7 @@ class _RegisterViewState extends State<RegisterView> {
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {
-            await showErrorDialog(context, 'Registration failed');
+            await showErrorDialog(context, 'No internet, connect to internet');
           }
         }
       },
