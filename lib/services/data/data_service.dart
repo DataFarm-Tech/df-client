@@ -39,7 +39,17 @@ class DataService implements DataProvider {
   }
 
   @override
+  Future<http.Response> deleteNode(String nodeId) {
+    return provider.deleteNode(nodeId);
+  }
+
+  @override
   Future<List<String>> getUserPaddocks(String email) {
     return provider.getUserPaddocks(email);
+  }
+
+  @override
+  Future<http.Response> exportNodeData(String nodeId) {
+    return provider.exportNodeData(nodeId);
   }
 }

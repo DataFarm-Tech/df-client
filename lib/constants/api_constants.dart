@@ -1,6 +1,6 @@
 // DEFAULTS
-// const host = 'https://73f2-194-193-147-90.ngrok-free.app';
-const host = 'http://172.17.0.1:8000';
+// const host = 'https://1aff-202-168-43-164.ngrok-free.app';
+const host = 'http://10.0.2.2:8000';
 const defaultUserId = 'lucasaponso@outlook.com';
 const defaultNodeId = '7D852411';
 const apiKey =
@@ -11,6 +11,7 @@ const getUserNodesEndPoint = 'node/get/userEmail';
 const getPHEndPoint = 'node/get/ph';
 const getMoistureEndPoint = 'node/get/moisture';
 const getPaddocksEndPoint = 'user/get/paddock';
+const exportNodeDataEndPoint = 'node/data/export';
 
 // POST
 const postNewNodeEndPoint = 'node/add';
@@ -18,7 +19,7 @@ const postNewPaddockEndPoint = 'paddock/add';
 const postNewUserEndPoint = 'user/add';
 
 // DELETE
-const deleteNodeEndPoint = '';
+const deleteNodeEndPoint = 'node/delete';
 
 //connection timeout duration
 const timeoutTimeSeconds = Duration(seconds: 5);

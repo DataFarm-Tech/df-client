@@ -51,7 +51,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<List<UserDevice>> getUserDevices() async {
-    const userId = defaultUserId;
+    final userId = FirebaseAuthProvider().currentUser?.email;
     try {
       var response = await makeRequest('$host/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
@@ -103,6 +103,25 @@ class DFDataProvider implements DataProvider {
           )
           .timeout(
               const Duration(seconds: 5)); // Timeout for the entire request
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<http.Response> deleteNode(String nodeId) async {
+    //perform post request
+    try {
+      final response = await http.delete(
+        Uri.parse('$host/$deleteNodeEndPoint/$nodeId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -169,6 +188,27 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
+  Future<http.Response> exportNodeData(String nodeId) async {
+    //perform post request
+    try {
+      final response = await http.get(
+        Uri.parse('$host/$exportNodeDataEndPoint/$nodeId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 10)); // Timeout for the entire request
+      print(response.body);
+      return response;
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
   Future<List<String>> getUserPaddocks(String email) async {
     try {
       var response = await makeRequest('$host/$getPaddocksEndPoint/$email')
@@ -177,6 +217,10 @@ class DFDataProvider implements DataProvider {
         final List<dynamic> parsedData =
             json.decode(response.body); // Parse JSON
 
+        //user has no paddocks
+        if (parsedData.isEmpty) {
+          return [];
+        }
         List<String> nameList =
             parsedData.map((item) => item['name'].toString()).toList();
 

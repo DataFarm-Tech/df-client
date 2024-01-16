@@ -143,7 +143,11 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                                 // nodeId: defaultNodeId,
                               ),
                             ),
-                          );
+                          ).then((_) {
+                            setState(() {
+                              refresh();
+                            });
+                          });
                         },
                         title: Text(devices[index].nodeName),
                       ),
@@ -162,7 +166,11 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.of(context).pushNamed(addDeviceRoute);
+          Navigator.of(context).pushNamed(addDeviceRoute).then((_) {
+            setState(() {
+              refresh();
+            });
+          });
         },
         isExtended: true,
         label: const Text('Add Device'),

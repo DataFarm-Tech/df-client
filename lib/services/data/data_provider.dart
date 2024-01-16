@@ -16,4 +16,6 @@ abstract class DataProvider {
 
   Future<List<String>> getUserPaddocks(String email);
   Future<http.Response> postNewPaddock(String paddockName, String email);
+  Future<http.Response> deleteNode(String nodeId);
+  Future<http.Response> exportNodeData(String nodeId);
 }
