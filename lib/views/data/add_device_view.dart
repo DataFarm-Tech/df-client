@@ -46,6 +46,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     _serialNum = TextEditingController();
     _nodeName = TextEditingController();
     _newPaddockName = TextEditingController();
+    _paddockDropDownString = <String?>[];
     _paddockDropDown = getPaddockDropdownItems();
   }
 
@@ -107,7 +108,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems() async {
     List<DropdownMenuItem<String>> items = await _paddockDropDown;
     // Insert the new item just before the last item
-    int lastIndex = items.length - 1;
+    int lastIndex;
+    if(items.isEmpty){
+      lastIndex = 0;
+    }
+    else{
+      lastIndex= items.length - 1;
+    }  
     items.insert(
       lastIndex,
       DropdownMenuItem<String>(
@@ -115,6 +122,25 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         child: Text(_newPaddockName.text),
       ),
     );
+    //add "Add Paddock" option at the bottom after newly created paddock
+    if(lastIndex==0){
+      items.add(
+        const DropdownMenuItem<String>(
+          value: 'Add Paddock',
+          child: Row(
+            children: [
+              Icon(Icons.add,
+                  color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
+              SizedBox(width: 5), // Add some space between icon and text
+              Text(
+                'Add Paddock',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     //update the list of string in the drop down
     _paddockDropDownString = items.map((item) => item.value).toList();
 
@@ -150,8 +176,11 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                     validator: (value) {
                       if (value != null && value.isEmpty) {
                         return "Please enter a name";
-                      } else if (_paddockDropDownString.contains(value)) {
+                      }
+                      else if(_paddockDropDownString.isNotEmpty){
+                       if (_paddockDropDownString.contains(value)) {
                         return 'Paddock already exists';
+                       }
                       }
                       return null;
                     },
