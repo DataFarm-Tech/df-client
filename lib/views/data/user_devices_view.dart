@@ -140,7 +140,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                             MaterialPageRoute(
                               builder: (context) => DeviceDataView(
                                 nodeId: devices[index].nodeId,
-                                // nodeId: defaultNodeId,
                               ),
                             ),
                           ).then((_) {
