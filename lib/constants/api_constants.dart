@@ -1,6 +1,7 @@
 // DEFAULTS
 // const host = 'https://1aff-202-168-43-164.ngrok-free.app';
-const host = 'http://10.0.2.2:8000';
+// const host = 'http://10.0.2.2:8000';
+const host = 'http://172.17.0.1:8000';
 const defaultUserId = 'lucasaponso@outlook.com';
 const defaultNodeId = '7D852411';
 const apiKey =

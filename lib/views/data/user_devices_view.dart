@@ -33,7 +33,9 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   }
 
   Future<void> refresh() async {
-    userData = DFDataProvider().getUserDevices();
+    setState(() {
+      userData = DFDataProvider().getUserDevices();
+    });
   }
 
   @override
@@ -143,11 +145,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                                 // nodeId: defaultNodeId,
                               ),
                             ),
-                          ).then((_) {
-                            setState(() {
-                              refresh();
-                            });
-                          });
+                          );
                         },
                         title: Text(devices[index].nodeName),
                       ),
@@ -167,9 +165,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context).pushNamed(addDeviceRoute).then((_) {
-            setState(() {
-              refresh();
-            });
+            refresh();
           });
         },
         isExtended: true,
