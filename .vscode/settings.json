@@ -2,8 +2,8 @@
 	"java.configuration.updateBuildConfiguration": "automatic",
 	"files.autoSave": "off",
 	"editor.codeActionsOnSave": {
-    	"source.fixAll": true
-		}
+		"source.fixAll": "explicit"
+	}
 	
 	
 }

@@ -15,11 +15,11 @@ class _BTScannerState extends State<BTScanner> {
   @override
   void initState() {
     super.initState();
-    startScanning();
+    scanBluetooth();
   }
 
-  void startScanning() async {
-    await FlutterBluePlus.startScan(androidUsesFineLocation: true);
+  Future<void> scanBluetooth() async {
+    await FlutterBluePlus.startScan(androidUsesFineLocation: false);
     FlutterBluePlus.scanResults.listen((results) {
       for (ScanResult result in results) {
         if (!devices.contains(result.device)) {
@@ -32,26 +32,34 @@ class _BTScannerState extends State<BTScanner> {
   }
 
   @override
+  void dispose() {
+    FlutterBluePlus.stopScan();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bluetooth Scanner'),
       ),
-      body: ListView.builder(
-        itemCount: devices.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(devices[index].advName),
-            subtitle: Text(devices[index].remoteId.toString()),
-          );
-        },
+      body: RefreshIndicator(
+        onRefresh: scanBluetooth,
+        child: ListView.builder(
+          itemCount: devices.length,
+          itemBuilder: (context, index) {
+            return Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.0),
+              ),
+              child: ListTile(
+                title: Text(devices[index].advName),
+                subtitle: Text(devices[index].remoteId.toString()),
+              ),
+            );
+          },
+        ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    FlutterBluePlus.stopScan();
-    super.dispose();
   }
 }
