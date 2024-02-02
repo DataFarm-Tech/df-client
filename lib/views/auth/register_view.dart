@@ -161,6 +161,8 @@ class _RegisterViewState extends State<RegisterView> {
                             final email = _email.text;
                             final password = _password.text;
                             context.read<AuthBloc>().add(Register(email, password));
+                            const displayName = 'Anthony Albanese';
+                            context.read<AuthBloc>().add(const UpdateName(displayName));
                           }
                         },
                       ),

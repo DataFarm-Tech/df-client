@@ -37,3 +37,8 @@ class DisplayData extends AuthEvent {
   final String nodeId;
   const DisplayData(this.nodeId);
 }
+
+class UpdateName extends AuthEvent {
+  final String displayName;
+  const UpdateName(this.displayName);
+}
