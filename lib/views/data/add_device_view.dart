@@ -58,16 +58,31 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     super.dispose();
   }
 
+  // Adds an "Add Paddock" option at the bottom of drop down
+  void addAddPaddockDropdownItem(List<DropdownMenuItem<String>> items) {
+    items.add(const DropdownMenuItem<String>(
+      value: 'Add Paddock',
+      child: Row(
+        children: [
+          Icon(Icons.add, color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
+          SizedBox(width: 5), // Add some space between icon and text
+          Text(
+            'Add Paddock',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    ));
+  }
+  
+
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
       userPaddocks = await DFDataProvider()
           .getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
 
-      //check if user has no paddocks
-      if (userPaddocks.isEmpty) {
-        return Future.value([]);
-      }
+      // Create a list of DropdownMenuItem widgets with the values from the userPaddocks list as strings
       List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
         return DropdownMenuItem<String>(
           value: value,
@@ -75,23 +90,17 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         );
       }).toList();
 
-      // Add an "Add Paddock" option at the bottom
-      items.add(
-        const DropdownMenuItem<String>(
-          value: 'Add Paddock',
-          child: Row(
-            children: [
-              Icon(Icons.add,
-                  color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
-              SizedBox(width: 5), // Add some space between icon and text
-              Text(
-                'Add Paddock',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ),
-      );
+      //check if user has no paddocks
+      if (userPaddocks.isEmpty) {
+        // Pass the items list to the function to add "Add Paddock" option
+        addAddPaddockDropdownItem(items);
+        // paddock = "Create new paddock"
+        print(paddock);
+        return items;
+      }
+
+      // Pass the items list to the function to add "Add Paddock" option
+      addAddPaddockDropdownItem(items);
 
       paddock = userPaddocks[0];
       // Extract the values from the items
@@ -109,12 +118,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     List<DropdownMenuItem<String>> items = await _paddockDropDown;
     // Insert the new item just before the last item
     int lastIndex;
-    if(items.isEmpty){
-      lastIndex = 0;
-    }
-    else{
-      lastIndex= items.length - 1;
-    }  
+    lastIndex= items.length - 1;
     items.insert(
       lastIndex,
       DropdownMenuItem<String>(
@@ -122,25 +126,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         child: Text(_newPaddockName.text),
       ),
     );
-    //add "Add Paddock" option at the bottom after newly created paddock
-    if(lastIndex==0){
-      items.add(
-        const DropdownMenuItem<String>(
-          value: 'Add Paddock',
-          child: Row(
-            children: [
-              Icon(Icons.add,
-                  color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
-              SizedBox(width: 5), // Add some space between icon and text
-              Text(
-                'Add Paddock',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     //update the list of string in the drop down
     _paddockDropDownString = items.map((item) => item.value).toList();
 
@@ -150,7 +135,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
     //clear text field
     _newPaddockName.text = '';
-
+    
     return items;
   }
 
@@ -407,19 +392,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                               return const CircularProgressIndicator(); // Show a loader while data is being fetched
                             } else if (snapshot.hasError) {
                               return Text('Error: ${snapshot.error}');
-                            } else if (snapshot.data!.isEmpty) {
-                              return Container(
-                                alignment: Alignment.centerLeft,
-                                child: OutlinedButton(
-                                  child: const Text(
-                                    "Create new Paddock",
-                                    style: TextStyle(),
-                                  ),
-                                  onPressed: () {
-                                    _handleAddPaddockBtnClick(context);
-                                  },
-                                ),
-                              );
                             } else {
                               return DropdownButtonFormField<String>(
                                 value: paddock,
@@ -437,9 +409,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                   }
                                 },
                                 items: snapshot.data ?? [],
-                                decoration: const InputDecoration(
-                                  labelText: 'Select Paddock',
-                                  border: OutlineInputBorder(),
+                                decoration: InputDecoration(
+                                  labelText: paddock == null ? 'Create New Paddock' : 'Select Paddock',
+                                  border: const OutlineInputBorder(),
                                 ),
                               );
                             }
