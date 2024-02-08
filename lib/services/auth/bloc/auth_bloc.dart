@@ -76,11 +76,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     //register
     on<Register>(
       (event, emit) async {
-        emit(const LoggedOut(
-          exception: null,
-          isLoading: true,
-          loadingText: 'Please wait...',
-        ));
         final email = event.email;
         final password = event.password;
         try {

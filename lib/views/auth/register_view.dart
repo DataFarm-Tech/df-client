@@ -156,42 +156,45 @@ class _RegisterViewState extends State<RegisterView> {
                     child: Column(children: [
                       ElevatedButton(
                         child: const Text('Register'),
-                        onPressed: () async{
-                            //first validate email and passwords
-                            if (_registrationFormkey.currentState != null &&
-                                _registrationFormkey.currentState!.validate()) {
+                        onPressed: () async {
+  try {
+    LoadingScreen().show(
+      context: context,
+      text: 'Registering...',
+    );
 
-                              //show loading screen  
-                              LoadingScreen().show(
-                                context: context,
-                                text: 'Registering...', // Provide the desired text for the loading screen
-                              );
-                              //extracting text from the controllers
-                              final email = _email.text;
-                              final password = _password.text;
-                              // Use a Completer to wait for the asynchronous operation to complete
-                              final completer = Completer<void>();
+    if (_registrationFormkey.currentState != null &&
+        _registrationFormkey.currentState!.validate()) {
+      final email = _email.text;
+      final password = _password.text;
 
-                              context.read<AuthBloc>().add(Register(email, password));
-                              // Update the display name
-                              const displayName = 'Anthony Albanese';
-                              //TODO loading indicator doesnt show when uncommenting below line
-                              // context.read<AuthBloc>().add(const UpdateName(displayName));
+      print('Dispatching Register event...');
+      context.read<AuthBloc>().add(Register(email, password));
 
-                              // Listen for state changes in the AuthBloc
-                              context.read<AuthBloc>().stream.listen((state) {
-                                if (state is NeedsVerification || state is Registering) {
-                                  // Waiting for the asynchronous operation to complete
-                                } else {
-                                  // Hide the loading screen
-                                  LoadingScreen().hide();
-                                  completer.complete();
-                                }
-                              });
-                              // Wait for the Completer to complete
-                              await completer.future;
-                            }
-                        },
+      final completer = Completer<void>();
+
+      print('Listening for AuthBloc state changes...');
+      context.read<AuthBloc>().stream.listen((state) {
+        print('AuthBloc state: $state');
+
+        if (state is NeedsVerification || state is Registering) {
+          // Waiting for the asynchronous operation to complete
+        } else {
+
+          completer.complete();
+        }
+      });
+
+      await completer.future;
+
+      // const displayName = 'Anthony Albanese';
+      // context.read<AuthBloc>().add(const UpdateName(displayName));
+    }
+  } finally {
+    LoadingScreen().hide();
+  }
+},
+
                       ),
                     ]),
                   )
