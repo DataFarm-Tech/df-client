@@ -172,9 +172,10 @@ class _RegisterViewState extends State<RegisterView> {
                                   .add(Register(email, password));
 
                               const displayName = 'Anthony Albanese';
-                              context
-                                  .read<AuthBloc>()
-                                  .add(const UpdateName(displayName));
+                              //TODO uncommenting this results in loading screen not displaying
+                              // context
+                              //     .read<AuthBloc>()
+                              //     .add(const UpdateName(displayName));
 
                               final completer = Completer<void>();
 
