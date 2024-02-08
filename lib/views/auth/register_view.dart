@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:datafarm/services/auth/auth_exceptions.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/helpers/loading/loading_screen.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
@@ -153,17 +156,41 @@ class _RegisterViewState extends State<RegisterView> {
                     child: Column(children: [
                       ElevatedButton(
                         child: const Text('Register'),
-                        onPressed: () async {
-                          //first validate email and passwords
-                          if (_registrationFormkey.currentState != null &&
-                              _registrationFormkey.currentState!.validate()) {
-                            //extracting text from the controllers
-                            final email = _email.text;
-                            final password = _password.text;
-                            context.read<AuthBloc>().add(Register(email, password));
-                            const displayName = 'Anthony Albanese';
-                            context.read<AuthBloc>().add(const UpdateName(displayName));
-                          }
+                        onPressed: () async{
+                            //first validate email and passwords
+                            if (_registrationFormkey.currentState != null &&
+                                _registrationFormkey.currentState!.validate()) {
+
+                              //show loading screen  
+                              LoadingScreen().show(
+                                context: context,
+                                text: 'Registering...', // Provide the desired text for the loading screen
+                              );
+                              //extracting text from the controllers
+                              final email = _email.text;
+                              final password = _password.text;
+                              // Use a Completer to wait for the asynchronous operation to complete
+                              final completer = Completer<void>();
+
+                              context.read<AuthBloc>().add(Register(email, password));
+                              // Update the display name
+                              const displayName = 'Anthony Albanese';
+                              //TODO loading indicator doesnt show when uncommenting below line
+                              // context.read<AuthBloc>().add(const UpdateName(displayName));
+
+                              // Listen for state changes in the AuthBloc
+                              context.read<AuthBloc>().stream.listen((state) {
+                                if (state is NeedsVerification || state is Registering) {
+                                  // Waiting for the asynchronous operation to complete
+                                } else {
+                                  // Hide the loading screen
+                                  LoadingScreen().hide();
+                                  completer.complete();
+                                }
+                              });
+                              // Wait for the Completer to complete
+                              await completer.future;
+                            }
                         },
                       ),
                     ]),
