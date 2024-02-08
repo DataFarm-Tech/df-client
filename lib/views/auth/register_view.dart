@@ -52,8 +52,8 @@ class _RegisterViewState extends State<RegisterView> {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
-            await showErrorDialog(
-                context, 'Verification email already sent. Please check your email.');
+            await showErrorDialog(context,
+                'Verification email already sent. Please check your email.');
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {
@@ -157,44 +157,42 @@ class _RegisterViewState extends State<RegisterView> {
                       ElevatedButton(
                         child: const Text('Register'),
                         onPressed: () async {
-  try {
-    LoadingScreen().show(
-      context: context,
-      text: 'Registering...',
-    );
+                          try {
+                            LoadingScreen().show(
+                              context: context,
+                              text: 'Registering...',
+                            );
 
-    if (_registrationFormkey.currentState != null &&
-        _registrationFormkey.currentState!.validate()) {
-      final email = _email.text;
-      final password = _password.text;
+                            if (_registrationFormkey.currentState != null &&
+                                _registrationFormkey.currentState!.validate()) {
+                              final email = _email.text;
+                              final password = _password.text;
+                              context
+                                  .read<AuthBloc>()
+                                  .add(Register(email, password));
 
-      print('Dispatching Register event...');
-      context.read<AuthBloc>().add(Register(email, password));
+                              const displayName = 'Anthony Albanese';
+                              context
+                                  .read<AuthBloc>()
+                                  .add(const UpdateName(displayName));
 
-      final completer = Completer<void>();
+                              final completer = Completer<void>();
 
-      print('Listening for AuthBloc state changes...');
-      context.read<AuthBloc>().stream.listen((state) {
-        print('AuthBloc state: $state');
+                              context.read<AuthBloc>().stream.listen((state) {
+                                if (state is NeedsVerification ||
+                                    state is Registering) {
+                                  // Waiting for the asynchronous operation to complete
+                                } else {
+                                  completer.complete();
+                                }
+                              });
 
-        if (state is NeedsVerification || state is Registering) {
-          // Waiting for the asynchronous operation to complete
-        } else {
-
-          completer.complete();
-        }
-      });
-
-      await completer.future;
-
-      // const displayName = 'Anthony Albanese';
-      // context.read<AuthBloc>().add(const UpdateName(displayName));
-    }
-  } finally {
-    LoadingScreen().hide();
-  }
-},
-
+                              await completer.future;
+                            }
+                          } finally {
+                            LoadingScreen().hide();
+                          }
+                        },
                       ),
                     ]),
                   )
