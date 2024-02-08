@@ -95,7 +95,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         // Pass the items list to the function to add "Add Paddock" option
         addAddPaddockDropdownItem(items);
         // paddock = "Create new paddock"
-        print(paddock);
         return items;
       }
 

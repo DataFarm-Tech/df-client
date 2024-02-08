@@ -198,7 +198,6 @@ class DFDataProvider implements DataProvider {
           'Content-Type': 'application/json',
         },
       ).timeout(const Duration(seconds: 10)); // Timeout for the entire request
-      print(response.body);
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
