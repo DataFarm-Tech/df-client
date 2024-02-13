@@ -15,10 +15,10 @@ class _BTScannerState extends State<BTScanner> {
   @override
   void initState() {
     super.initState();
-    scanBluetooth();
+    scanDevices();
   }
 
-  Future<void> scanBluetooth() async {
+  Future<void> scanDevices() async {
     await FlutterBluePlus.startScan(androidUsesFineLocation: false);
     FlutterBluePlus.scanResults.listen((results) {
       for (ScanResult result in results) {
@@ -29,6 +29,10 @@ class _BTScannerState extends State<BTScanner> {
         }
       }
     });
+  }
+
+  Future<void> connectDevice(BluetoothDevice device) async {
+    return device.connect();
   }
 
   @override
@@ -44,7 +48,7 @@ class _BTScannerState extends State<BTScanner> {
         title: const Text('Bluetooth Scanner'),
       ),
       body: RefreshIndicator(
-        onRefresh: scanBluetooth,
+        onRefresh: scanDevices,
         child: ListView.builder(
           itemCount: devices.length,
           itemBuilder: (context, index) {
@@ -55,6 +59,9 @@ class _BTScannerState extends State<BTScanner> {
               child: ListTile(
                 title: Text(devices[index].advName),
                 subtitle: Text(devices[index].remoteId.toString()),
+                onTap: () {
+                  connectDevice(devices[index]);
+                },
               ),
             );
           },
