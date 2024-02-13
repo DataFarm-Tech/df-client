@@ -18,6 +18,12 @@ class _BTScannerState extends State<BTScanner> {
     scanDevices();
   }
 
+  @override
+  void dispose() {
+    FlutterBluePlus.stopScan();
+    super.dispose();
+  }
+
   Future<void> scanDevices() async {
     await FlutterBluePlus.startScan(androidUsesFineLocation: false);
     FlutterBluePlus.scanResults.listen((results) {
@@ -35,10 +41,13 @@ class _BTScannerState extends State<BTScanner> {
     return device.connect();
   }
 
-  @override
-  void dispose() {
-    FlutterBluePlus.stopScan();
-    super.dispose();
+  void writeCharacteristic(BluetoothDevice device, Guid characteristicId, List<int> data) async {
+    List<BluetoothService> services = await device.discoverServices();
+    for (BluetoothService service in services) {
+      for (BluetoothCharacteristic c in service.characteristics) {
+        await c.write(data);
+      }
+    }
   }
 
   @override
