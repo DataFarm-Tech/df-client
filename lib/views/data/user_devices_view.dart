@@ -8,6 +8,7 @@ import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/views/other/setup_view.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -74,7 +75,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                           if (snapshot.hasData) {
                             return Text(
                               snapshot.data!,
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w500),
                             );
                           } else {
                             return const CircularProgressIndicator();
@@ -120,6 +122,18 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 if (shouldLogout && context.mounted) {
                   context.read<AuthBloc>().add(const LogOut());
                 }
+              },
+            ),
+            const SizedBox(height: 50),
+            const Divider(),
+            ListTile(
+              title: const Text('Dev toolss'),
+              leading: const Icon(Icons.developer_mode),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SettingsView()),
+                );
               },
             ),
           ],
