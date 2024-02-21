@@ -1,3 +1,4 @@
+import 'package:datafarm/constants/appSettings.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
@@ -6,11 +7,11 @@ import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
+import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/views/other/setup_view.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});
@@ -35,7 +36,9 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   }
 
   Future<void> refresh() async {
-    userData = DFDataProvider().getUserDevices();
+    setState(() {
+      userData = DFDataProvider().getUserDevices();
+    });
   }
 
   @override
@@ -132,7 +135,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const SettingsView()),
+                  MaterialPageRoute(builder: (context) => const DevToolsView()),
                 );
               },
             ),
