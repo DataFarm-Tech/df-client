@@ -168,11 +168,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                                 nodeId: devices[index].nodeId,
                               ),
                             ),
-                          ).then((_) {
-                            setState(() {
-                              refresh();
-                            });
-                          });
+                          );
                         },
                         title: Text(devices[index].nodeName),
                       ),
@@ -192,9 +188,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context).pushNamed(addDeviceRoute).then((_) {
-            setState(() {
-              refresh();
-            });
+            refresh();
           });
         },
         isExtended: true,

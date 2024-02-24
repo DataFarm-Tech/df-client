@@ -15,11 +15,17 @@ class _BTScannerState extends State<BTScanner> {
   @override
   void initState() {
     super.initState();
-    startScanning();
+    scanDevices();
   }
 
-  void startScanning() async {
-    await FlutterBluePlus.startScan(androidUsesFineLocation: true);
+  @override
+  void dispose() {
+    FlutterBluePlus.stopScan();
+    super.dispose();
+  }
+
+  Future<void> scanDevices() async {
+    await FlutterBluePlus.startScan(androidUsesFineLocation: false);
     FlutterBluePlus.scanResults.listen((results) {
       for (ScanResult result in results) {
         if (!devices.contains(result.device)) {
@@ -31,27 +37,45 @@ class _BTScannerState extends State<BTScanner> {
     });
   }
 
+  Future<void> connectDevice(BluetoothDevice device) async {
+    return device.connect();
+  }
+
+  void writeCharacteristic(BluetoothDevice device, Guid characteristicId, List<int> data) async {
+    List<BluetoothService> services = await device.discoverServices();
+    for (BluetoothService service in services) {
+      for (BluetoothCharacteristic c in service.characteristics) {
+        await c.write(data);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bluetooth Scanner'),
       ),
-      body: ListView.builder(
-        itemCount: devices.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(devices[index].advName),
-            subtitle: Text(devices[index].remoteId.toString()),
-          );
-        },
+      body: RefreshIndicator(
+        onRefresh: scanDevices,
+        child: ListView.builder(
+          itemCount: devices.length,
+          itemBuilder: (context, index) {
+            return Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.0),
+              ),
+              child: ListTile(
+                title: Text(devices[index].advName),
+                subtitle: Text(devices[index].remoteId.toString()),
+                onTap: () {
+                  connectDevice(devices[index]);
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    FlutterBluePlus.stopScan();
-    super.dispose();
   }
 }
