@@ -32,6 +32,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     userData = DFDataProvider().getUserDevices();
     // userName = FirebaseAuthProvider().currentUser!.email;
     userName = FirebaseAuthProvider().getDisplayName();
+
     super.initState();
   }
 
@@ -136,7 +137,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const DevToolsView()),
-                );
+                ).then((_) => refresh());
               },
             ),
           ],
@@ -168,7 +169,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                                 nodeId: devices[index].nodeId,
                               ),
                             ),
-                          );
+                          ).then((_) => refresh());
                         },
                         title: Text(devices[index].nodeName),
                       ),
