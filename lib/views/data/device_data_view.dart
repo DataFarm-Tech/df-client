@@ -89,8 +89,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
                           //display export data or not dialog
                           if (!context.mounted) return;
-                          final shouldExport =
-                              await showExportDataDialog(context);
+                          final shouldExport = await showExportDataDialog(context);
                           if (shouldExport) {
                             emailRes = await handleExportData();
                           }
@@ -99,9 +98,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             isLoading = true;
                           });
                           // Delete API call, Code goes here
-                          DFDataProvider()
-                              .deleteNode(widget.nodeId)
-                              .then((res) async {
+                          DFDataProvider().deleteNode(widget.nodeId).then((res) async {
                             //handle dialog response for user based on user selections
                             String message;
                             if (shouldExport && shouldDelete) {
@@ -111,8 +108,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             }
 
                             //display dialog confirming email has been send
-                            await showExportEmailResponseDialog(
-                                context, message);
+                            await showExportEmailResponseDialog(context, message);
                             //navigate back to devices view
                             if (!context.mounted) return;
                             Navigator.of(context).pop();
@@ -126,8 +122,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         if (await showExportDataDialog(context)) {
                           final emailRes = await handleExportData();
                           if (!context.mounted) return;
-                          await showExportEmailResponseDialog(
-                              context, emailRes);
+                          await showExportEmailResponseDialog(context, emailRes);
                         }
                     }
                   },
@@ -167,16 +162,13 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                                   sensorName: 'Moisture',
                                 )
                               else
-                                const Text(
-                                    "No Moisture data available in node"),
+                                const Text("No Moisture data available in node"),
                             ],
                           ),
                         ),
                       ));
                 } else if (snapshot.hasError) {
                   return Text('${snapshot.error}');
-                } else if (!snapshot.hasData) {
-                  return const Text('No data');
                 } else {
                   return const Center(child: CircularProgressIndicator());
                 }
