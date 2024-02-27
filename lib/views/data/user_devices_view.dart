@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/appSettings.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
@@ -79,8 +78,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                           if (snapshot.hasData) {
                             return Text(
                               snapshot.data!,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w500),
+                              style: const TextStyle(fontWeight: FontWeight.w500),
                             );
                           } else {
                             return const CircularProgressIndicator();
