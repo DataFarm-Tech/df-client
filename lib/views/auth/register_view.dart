@@ -168,12 +168,6 @@ class _RegisterViewState extends State<RegisterView> {
                               final email = _email.text;
                               final password = _password.text;
                               context.read<AuthBloc>().add(Register(email, password));
-
-                              //TODO uncommenting this results in loading screen not displaying
-                              // context
-                              //     .read<AuthBloc>()
-                              //     .add(const UpdateName(displayName));
-
                               final completer = Completer<void>();
 
                               context.read<AuthBloc>().stream.listen((state) {
