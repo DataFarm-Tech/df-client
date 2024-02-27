@@ -56,7 +56,7 @@ class FirebaseAuthProvider implements AuthProvider {
   @override
   Future<AuthUser> logIn({required String email, required String password}) async {
     try {
-      await Future.delayed(const Duration(seconds: 3));
+      // await Future.delayed(const Duration(seconds: 3));
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: password,
@@ -123,5 +123,28 @@ class FirebaseAuthProvider implements AuthProvider {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+  }
+
+  @override
+  Future<void> setDisplayName({required String displayName}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await user.updateDisplayName(displayName);
+    } else {
+      throw UserNotLoggedInAuthException();
+    }
+  }
+
+  @override
+  Future<String> getDisplayName() async {
+    final user = FirebaseAuth.instance.currentUser;
+    String displayName = '';
+    if (user != null) {
+      displayName = user.displayName!;
+    } else {
+      throw UserNotLoggedInAuthException();
+    }
+
+    return displayName;
   }
 }

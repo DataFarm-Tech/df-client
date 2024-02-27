@@ -118,5 +118,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }
       },
     );
+
+    on<UpdateName>(
+      (event, emit) async {
+        final displayName = event.displayName;
+        try {
+          await authProvider.setDisplayName(displayName: displayName);
+          emit(const Registering(exception: null, isLoading: false));
+        } on Exception catch (e) {
+          emit(Registering(exception: e, isLoading: false));
+        }
+      },
+    );
   }
 }

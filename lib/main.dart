@@ -1,3 +1,4 @@
+import 'package:datafarm/constants/appSettings.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/data/user_devices_view.dart';
 import 'package:flutter/material.dart';
@@ -13,42 +14,47 @@ import 'package:datafarm/views/auth/forgot_password_view.dart';
 import 'package:datafarm/views/auth/login_view.dart';
 import 'package:datafarm/views/auth/register_view.dart';
 import 'package:datafarm/views/auth/verify_email_view.dart';
+import 'package:provider/provider.dart';
 
+final AppSettings appSettings = AppSettings();
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   runApp(
-    MaterialApp(
-      title: 'My Notes',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
-        useMaterial3: true,
-        // primarySwatch: Colors.blue,
-        inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
-        elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
-        cardTheme: CardTheme(
-          color: MyTheme.secondaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
+    ChangeNotifierProvider(
+      create: (context) => appSettings,
+      child: MaterialApp(
+        title: 'My Notes',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
+          useMaterial3: true,
+          // primarySwatch: Colors.blue,
+          inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
+          elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
+          cardTheme: CardTheme(
+            color: MyTheme.secondaryColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+          ),
+          appBarTheme: AppBarTheme(
+            color: MyTheme.primaryColor,
+            titleTextStyle: const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 22,
+              color: Colors.black,
+            ),
           ),
         ),
-        appBarTheme: AppBarTheme(
-          color: MyTheme.primaryColor,
-          titleTextStyle: const TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 22,
-            color: Colors.black,
-          ),
+        home: BlocProvider(
+          create: (context) => AuthBloc(FirebaseAuthProvider()),
+          child: const HomePage(),
         ),
+        routes: {
+          forgotPasswordRoute: (context) => const ForgotPasswordView(),
+          addDeviceRoute: (context) => const AddDeviceView(),
+        },
       ),
-      home: BlocProvider(
-        create: (context) => AuthBloc(FirebaseAuthProvider()),
-        child: const HomePage(),
-      ),
-      routes: {
-        forgotPasswordRoute: (context) => const ForgotPasswordView(),
-        addDeviceRoute: (context) => const AddDeviceView(),
-      },
     ),
   );
 }

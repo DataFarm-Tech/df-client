@@ -48,4 +48,14 @@ class AuthService implements AuthProvider {
   Future<void> initialise() {
     return provider.initialise();
   }
+
+  @override
+  Future<void> setDisplayName({required String displayName}) {
+    return provider.setDisplayName(displayName: displayName);
+  }
+
+  @override
+  Future<String> getDisplayName() {
+    return provider.getDisplayName();
+  }
 }

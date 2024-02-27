@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:datafarm/services/auth/auth_exceptions.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/helpers/loading/loading_screen.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
@@ -49,8 +52,8 @@ class _RegisterViewState extends State<RegisterView> {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
-            await showErrorDialog(
-                context, 'Verification email already sent. Please check your email.');
+            await showErrorDialog(context,
+                'Verification email already sent. Please check your email.');
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {
@@ -154,13 +157,41 @@ class _RegisterViewState extends State<RegisterView> {
                       ElevatedButton(
                         child: const Text('Register'),
                         onPressed: () async {
-                          //first validate email and passwords
-                          if (_registrationFormkey.currentState != null &&
-                              _registrationFormkey.currentState!.validate()) {
-                            //extracting text from the controllers
-                            final email = _email.text;
-                            final password = _password.text;
-                            context.read<AuthBloc>().add(Register(email, password));
+                          try {
+                            LoadingScreen().show(
+                              context: context,
+                              text: 'Registering...',
+                            );
+
+                            if (_registrationFormkey.currentState != null &&
+                                _registrationFormkey.currentState!.validate()) {
+                              final email = _email.text;
+                              final password = _password.text;
+                              context
+                                  .read<AuthBloc>()
+                                  .add(Register(email, password));
+
+                              const displayName = 'Anthony Albanese';
+                              //TODO uncommenting this results in loading screen not displaying
+                              // context
+                              //     .read<AuthBloc>()
+                              //     .add(const UpdateName(displayName));
+
+                              final completer = Completer<void>();
+
+                              context.read<AuthBloc>().stream.listen((state) {
+                                if (state is NeedsVerification ||
+                                    state is Registering) {
+                                  // Waiting for the asynchronous operation to complete
+                                } else {
+                                  completer.complete();
+                                }
+                              });
+
+                              await completer.future;
+                            }
+                          } finally {
+                            LoadingScreen().hide();
                           }
                         },
                       ),

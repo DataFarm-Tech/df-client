@@ -1,3 +1,4 @@
+import 'package:datafarm/helpers/loading/loading_screen.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
@@ -105,8 +106,10 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                               _forgotPassFormkey.currentState!.validate()) {
                             final email = _textController.text;
                             _textController.clear();
+                            LoadingScreen().show(context: context, text: "Please wait...");
                             // reset process
                             bool linkSent = await sendResetLink(email);
+                            LoadingScreen().hide();
                             if (context.mounted) {
                               if (linkSent) {
                                 await showPasswordResetEmailSentDialog(context);

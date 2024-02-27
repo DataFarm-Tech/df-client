@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:datafarm/main.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
@@ -27,7 +28,8 @@ class DFDataProvider implements DataProvider {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
-      var response = await makeRequest('$host/$getPHEndPoint/$nodeId');
+      var response =
+          await makeRequest('${appSettings.host}/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.ph = payload;
@@ -35,7 +37,8 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch device data');
       }
 
-      response = await makeRequest('$host/$getMoistureEndPoint/$nodeId');
+      response =
+          await makeRequest('${appSettings.host}/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.moisture = payload;
@@ -53,7 +56,8 @@ class DFDataProvider implements DataProvider {
   Future<List<UserDevice>> getUserDevices() async {
     final userId = FirebaseAuthProvider().currentUser?.email;
     try {
-      var response = await makeRequest('$host/$getUserNodesEndPoint/$userId');
+      var response = await makeRequest(
+          '${appSettings.host}/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<UserDevice> userDevices = List.empty(growable: true);
@@ -72,7 +76,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   // Future<http.Response> postNewNode(String nodeId, String email) async {
-  //   return http.post(Uri.parse('$host:$port/$postNewNodeEndPoint/'),
+  //   return http.post(Uri.parse('${appSettings.host}:$port/$postNewNodeEndPoint/'),
   //       headers: <String, String>{
   //         'X-API-Key': apiKey,
   //         'Content-Type': 'application/json',
@@ -88,7 +92,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('$host/$postNewNodeEndPoint'),
+            Uri.parse('${appSettings.host}/$postNewNodeEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -117,7 +121,7 @@ class DFDataProvider implements DataProvider {
     //perform post request
     try {
       final response = await http.delete(
-        Uri.parse('$host/$deleteNodeEndPoint/$nodeId'),
+        Uri.parse('${appSettings.host}/$deleteNodeEndPoint/$nodeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
@@ -137,7 +141,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('$host/$postNewPaddockEndPoint'),
+            Uri.parse('${appSettings.host}/$postNewPaddockEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -165,7 +169,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('$host/$postNewUserEndPoint'),
+            Uri.parse('${appSettings.host}/$postNewUserEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -192,13 +196,12 @@ class DFDataProvider implements DataProvider {
     //perform post request
     try {
       final response = await http.get(
-        Uri.parse('$host/$exportNodeDataEndPoint/$nodeId'),
+        Uri.parse('${appSettings.host}/$exportNodeDataEndPoint/$nodeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
           'Content-Type': 'application/json',
         },
       ).timeout(const Duration(seconds: 10)); // Timeout for the entire request
-      print(response.body);
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -211,8 +214,9 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<String>> getUserPaddocks(String email) async {
     try {
-      var response = await makeRequest('$host/$getPaddocksEndPoint/$email')
-          .timeout(timeoutTimeSeconds);
+      var response =
+          await makeRequest('${appSettings.host}/$getPaddocksEndPoint/$email')
+              .timeout(timeoutTimeSeconds);
       if (response.statusCode == 200) {
         final List<dynamic> parsedData =
             json.decode(response.body); // Parse JSON
