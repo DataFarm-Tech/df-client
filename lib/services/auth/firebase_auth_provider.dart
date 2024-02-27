@@ -124,27 +124,4 @@ class FirebaseAuthProvider implements AuthProvider {
       options: DefaultFirebaseOptions.currentPlatform,
     );
   }
-
-  @override
-  Future<void> setDisplayName({required String displayName}) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      await user.updateDisplayName(displayName);
-    } else {
-      throw UserNotLoggedInAuthException();
-    }
-  }
-
-  @override
-  Future<String> getDisplayName() async {
-    final user = FirebaseAuth.instance.currentUser;
-    String displayName = '';
-    if (user != null) {
-      displayName = user.displayName!;
-    } else {
-      throw UserNotLoggedInAuthException();
-    }
-
-    return displayName;
-  }
 }

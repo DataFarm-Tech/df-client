@@ -1,4 +1,4 @@
-import 'package:datafarm/constants/appSettings.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/data/user_devices_view.dart';
 import 'package:flutter/material.dart';

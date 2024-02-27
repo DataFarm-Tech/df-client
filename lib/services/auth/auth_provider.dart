@@ -21,8 +21,4 @@ abstract class AuthProvider {
   Future<void> sendEmailVerification();
 
   Future<void> sendPasswordReset({required String email});
-
-  Future<void> setDisplayName({required String displayName});
-
-  Future<String> getDisplayName();
 }

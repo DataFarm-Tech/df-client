@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/appSettings.dart';
 import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
@@ -22,7 +21,7 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late Future<List<UserDevice>> userData;
-  late Future<String> userName;
+  late String userName;
 
   // MUST BE BLOCed
   @override
@@ -30,8 +29,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     //post user to database if they do not exist already
     // DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email, firstName, lastName)
     userData = DFDataProvider().getUserDevices();
-    // userName = FirebaseAuthProvider().currentUser!.email;
-    userName = FirebaseAuthProvider().getDisplayName();
+    userName = FirebaseAuthProvider().currentUser!.email;
 
     super.initState();
   }
@@ -73,19 +71,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   Positioned(
                     bottom: 2.0,
                     left: 4.0,
-                    child: FutureBuilder<String>(
-                        future: userName,
-                        builder: (context, snapshot) {
-                          if (snapshot.hasData) {
-                            return Text(
-                              snapshot.data!,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w500),
-                            );
-                          } else {
-                            return const CircularProgressIndicator();
-                          }
-                        }),
+                    child: Text(
+                      userName,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
                   )
                 ],
               ),

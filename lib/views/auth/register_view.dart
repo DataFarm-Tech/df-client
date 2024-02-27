@@ -52,8 +52,8 @@ class _RegisterViewState extends State<RegisterView> {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
-            await showErrorDialog(context,
-                'Verification email already sent. Please check your email.');
+            await showErrorDialog(
+                context, 'Verification email already sent. Please check your email.');
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {
@@ -167,21 +167,11 @@ class _RegisterViewState extends State<RegisterView> {
                                 _registrationFormkey.currentState!.validate()) {
                               final email = _email.text;
                               final password = _password.text;
-                              context
-                                  .read<AuthBloc>()
-                                  .add(Register(email, password));
-
-                              const displayName = 'Anthony Albanese';
-                              //TODO uncommenting this results in loading screen not displaying
-                              // context
-                              //     .read<AuthBloc>()
-                              //     .add(const UpdateName(displayName));
-
+                              context.read<AuthBloc>().add(Register(email, password));
                               final completer = Completer<void>();
 
                               context.read<AuthBloc>().stream.listen((state) {
-                                if (state is NeedsVerification ||
-                                    state is Registering) {
+                                if (state is NeedsVerification || state is Registering) {
                                   // Waiting for the asynchronous operation to complete
                                 } else {
                                   completer.complete();

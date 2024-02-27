@@ -1,8 +1,3 @@
-import 'package:datafarm/constants/appSettings.dart';
-import 'package:datafarm/main.dart';
-import 'package:provider/provider.dart';
-import 'package:path/path.dart';
-
 // DEFAULTS
 // const host = 'https://c3d5-61-69-155-145.ngrok-free.app';
 // var host = 'http://10.0.2.2:8000';
