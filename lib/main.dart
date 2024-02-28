@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/data/user_devices_view.dart';
@@ -59,8 +62,32 @@ void main() {
   );
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late StreamSubscription<ConnectivityResult> subscription;
+  @override
+  void initState() {
+    subscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
+      if (result == ConnectivityResult.none) {
+        LoadingScreen().show(context: context, text: 'Waiting for Internet');
+      } else {
+        LoadingScreen().hide();
+      }
+    });
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    subscription.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

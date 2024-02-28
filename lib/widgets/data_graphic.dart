@@ -56,7 +56,6 @@ class MyChart extends StatelessWidget {
     }).toList();
 
     spots.sort((a, b) => a.x.compareTo(b.x));
-    print(spots.length);
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.75,
       width: MediaQuery.of(context).size.width,
