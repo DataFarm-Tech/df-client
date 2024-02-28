@@ -1,18 +1,20 @@
 import 'package:datafarm/themes/theme.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class LineChartWidget extends StatelessWidget {
   final List<FlSpot> spots;
   const LineChartWidget({super.key, required this.spots});
 
   String getFormattedDate(double value) {
-    return 'Some Date';
+    DateTime date = DateTime.fromMillisecondsSinceEpoch((value * 1000).toInt());
+    String dateFormat = (date.hour == 0 && date.minute == 0) ? 'MMM d' : 'MMM d hh:mm';
+    return DateFormat(dateFormat).format(date);
   }
 
   @override
   Widget build(BuildContext context) {
-    print(spots);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 16, 32, 0),
       child: LineChart(
