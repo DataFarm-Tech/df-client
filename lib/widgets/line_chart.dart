@@ -1,10 +1,17 @@
 import 'package:datafarm/themes/theme.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class LineChartWidget extends StatelessWidget {
   final List<FlSpot> spots;
   const LineChartWidget({super.key, required this.spots});
+
+  String getFormattedDate(double value) {
+    DateTime date = DateTime.fromMillisecondsSinceEpoch((value * 1000).toInt());
+    String dateFormat = (date.hour == 0 && date.minute == 0) ? 'MMM d' : 'MMM d hh:mm';
+    return DateFormat(dateFormat).format(date);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -12,27 +19,43 @@ class LineChartWidget extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, 16, 32, 0),
       child: LineChart(
         LineChartData(
-            lineBarsData: [
-              LineChartBarData(
-                  // isCurved: true,
-                  spots: spots,
-                  color: MyTheme.primaryColor,
-                  isCurved: true,
-                  barWidth: 4,
-                  belowBarData: BarAreaData(
-                    show: true,
-                    color: MyTheme.primaryColor.withOpacity(0.6),
-                  )),
-            ],
-            titlesData: const FlTitlesData(
-                rightTitles: AxisTitles(
-                  sideTitles: SideTitles(showTitles: false),
-                ),
-                topTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: false,
-                  ),
-                ))),
+          lineBarsData: [
+            LineChartBarData(
+              // isCurved: true,
+              spots: spots,
+              color: MyTheme.primaryColor,
+              isCurved: true,
+              barWidth: 4,
+              belowBarData: BarAreaData(
+                show: true,
+                color: MyTheme.primaryColor.withOpacity(0.6),
+              ),
+            ),
+          ],
+          titlesData: FlTitlesData(
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 30,
+                getTitlesWidget: (value, meta) {
+                  String text = '';
+                  for (FlSpot spot in spots) {
+                    if (spot.x == value) text = getFormattedDate(value);
+                  }
+                  return SideTitleWidget(axisSide: meta.axisSide, child: Text(text));
+                },
+              ),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: false,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
