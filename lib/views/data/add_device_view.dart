@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -17,16 +18,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
   late final TextEditingController _serialNum;
   late final TextEditingController _nodeName;
-  late final TextEditingController _newPaddockName;
 
   //form keys
-  final _addPaddockFormkey = GlobalKey<FormState>();
   final _addDeviceFormkey = GlobalKey<FormState>();
 
   //to store api response after adding new node
-  // late http.Response response;
   bool _isLoading = false; //bool variable created
-  bool _isLoadingPaddock = false; //bool variable created
+  final bool _isLoadingPaddock = false; //bool variable created
 
   //TODO get paddock list from users table
   List<String> userPaddocks = [];
@@ -38,7 +36,11 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   // To store the previous paddock before changing to "Add Paddock"
   String? previousPaddock;
 
-  //to check if
+  void updatePaddockStateOnCancel() {
+    setState(() {
+      paddock = previousPaddock;
+    });
+  }
 
   @override
   void initState() {
@@ -46,7 +48,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     // assigning the controllers as promised
     _serialNum = TextEditingController();
     _nodeName = TextEditingController();
-    _newPaddockName = TextEditingController();
     _paddockDropDownString = <String?>[];
     _paddockDropDown = getPaddockDropdownItems();
   }
@@ -55,7 +56,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   void dispose() {
     _serialNum.dispose();
     _nodeName.dispose();
-    _newPaddockName.dispose();
     super.dispose();
   }
 
@@ -113,7 +113,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   }
 
   //to add new item to drop down paddocks
-  Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems() async {
+  Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems(
+      String newPaddockName) async {
     List<DropdownMenuItem<String>> items = await _paddockDropDown;
     // Insert the new item just before the last item
     int lastIndex;
@@ -121,19 +122,19 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     items.insert(
       lastIndex,
       DropdownMenuItem<String>(
-        value: _newPaddockName.text,
-        child: Text(_newPaddockName.text),
+        value: newPaddockName,
+        child: Text(newPaddockName),
       ),
     );
     //update the list of string in the drop down
     _paddockDropDownString = items.map((item) => item.value).toList();
 
     setState(() {
-      paddock = _newPaddockName.text;
+      paddock = newPaddockName;
     });
 
     //clear text field
-    _newPaddockName.text = '';
+    // newPaddockName = '';
 
     return items;
   }
@@ -145,79 +146,10 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Add Paddock'),
-
-          // Add your dialog content or UI for adding a paddock here
-          content: IntrinsicHeight(
-            child: Form(
-              key: _addPaddockFormkey,
-              child: Column(
-                children: [
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: _newPaddockName,
-                    validator: (value) {
-                      if (value != null && value.isEmpty) {
-                        return "Please enter a name";
-                      } else if (_paddockDropDownString.isNotEmpty) {
-                        if (_paddockDropDownString.contains(value)) {
-                          return 'Paddock already exists';
-                        }
-                      }
-                      return null;
-                    },
-                    decoration: const InputDecoration(
-                      labelText: 'New Paddock Name',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                //validate new paddock name
-                if (_addPaddockFormkey.currentState != null &&
-                    _addPaddockFormkey.currentState!.validate()) {
-                  setState(() {
-                    _isLoadingPaddock = true;
-                  });
-
-                  Navigator.pop(context, true);
-
-                  //handle adding new paddock
-                  final response = await handlePostPaddock();
-                  if (response.contains("successfully added")) {
-                    setState(() {
-                      appendToPaddockDropdownItems();
-                    });
-                  }
-
-                  setState(() {
-                    // _paddockDropDown = await getPaddockDropdownItems();
-
-                    _isLoadingPaddock = false;
-                  });
-                }
-              },
-              child: _isLoadingPaddock
-                  ? const CircularProgressIndicator()
-                  : const Text('Add'),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  paddock = previousPaddock;
-                });
-                Navigator.pop(context, false);
-              },
-              child: const Text('Cancel'),
-            ),
-          ],
-        );
+        return AddPaddockDialog(
+            appendToPaddockDropdownItemsCallback: appendToPaddockDropdownItems,
+            paddockDropDownString: _paddockDropDownString,
+            updatePaddockStateOnCancelCallback: updatePaddockStateOnCancel);
       },
     );
   }
@@ -245,19 +177,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         return response.body;
       }
       return ""; // Return an empty string if validation fails
-    } on TimeoutException catch (_) {
-      return "Request timed out";
-    } catch (e) {
-      return "Error occurred: $e";
-    }
-  }
-
-  //handle adding new paddock
-  Future<String> handlePostPaddock() async {
-    try {
-      final response = await DFDataProvider().postNewPaddock(
-          _newPaddockName.text, FirebaseAuthProvider().currentUser!.email);
-      return response.body;
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
