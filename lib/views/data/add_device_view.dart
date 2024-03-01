@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 
 class AddDeviceView extends StatefulWidget {
   const AddDeviceView({super.key});
@@ -20,12 +19,14 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   late final TextEditingController _nodeName;
   late final TextEditingController _newPaddockName;
 
-  //form key for adding new paddock
+  //form keys
   final _addPaddockFormkey = GlobalKey<FormState>();
+  final _addDeviceFormkey = GlobalKey<FormState>();
 
-  //for location data
-  bool saveLocationToggle = false;
-  String locationCoord = "disabled";
+  //to store api response after adding new node
+  // late http.Response response;
+  bool _isLoading = false; //bool variable created
+  bool _isLoadingPaddock = false; //bool variable created
 
   //TODO get paddock list from users table
   List<String> userPaddocks = [];
@@ -74,7 +75,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       ),
     ));
   }
-  
 
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
@@ -117,7 +117,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     List<DropdownMenuItem<String>> items = await _paddockDropDown;
     // Insert the new item just before the last item
     int lastIndex;
-    lastIndex= items.length - 1;
+    lastIndex = items.length - 1;
     items.insert(
       lastIndex,
       DropdownMenuItem<String>(
@@ -134,7 +134,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
     //clear text field
     _newPaddockName.text = '';
-    
+
     return items;
   }
 
@@ -160,11 +160,10 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                     validator: (value) {
                       if (value != null && value.isEmpty) {
                         return "Please enter a name";
-                      }
-                      else if(_paddockDropDownString.isNotEmpty){
-                       if (_paddockDropDownString.contains(value)) {
-                        return 'Paddock already exists';
-                       }
+                      } else if (_paddockDropDownString.isNotEmpty) {
+                        if (_paddockDropDownString.contains(value)) {
+                          return 'Paddock already exists';
+                        }
                       }
                       return null;
                     },
@@ -223,14 +222,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     );
   }
 
-  //form key
-  final _addDeviceFormkey = GlobalKey<FormState>();
-
-  //to store api response after adding new node
-  late http.Response response;
-  bool _isLoading = false; //bool variable created
-  bool _isLoadingPaddock = false; //bool variable created
-
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
@@ -240,13 +231,11 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         if (paddock == null) {
           return "Please create a paddock";
         }
-        //check if user wants to save location
-        if (saveLocationToggle) {
-          Position pos = await _getCurrentLoc();
-          locationCoord = '${pos.latitude},${pos.longitude}';
-        } else {
-          locationCoord = "disabled";
-        }
+        //get location coordinates
+        String locationCoord = await SaveLocToggleBar.toggleBarKey.currentState
+                ?.getCoordinates() ??
+            "disabled";
+
         final response = await DFDataProvider().postNewNode(
             _serialNum.text,
             FirebaseAuthProvider().currentUser!.email,
@@ -274,29 +263,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     } catch (e) {
       return "Error occurred: $e";
     }
-  }
-
-  //get user location
-  Future<Position> _getCurrentLoc() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      return Future.error('Location services are disabled.');
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied.');
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      return Future.error(
-          'Location permissions are permanently denied, cannot process request. Disable save location and proceed.');
-    }
-
-    return await Geolocator.getCurrentPosition();
   }
 
   //to display popup after adding device
@@ -409,7 +375,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                 },
                                 items: snapshot.data ?? [],
                                 decoration: InputDecoration(
-                                  labelText: paddock == null ? 'Create New Paddock' : 'Select Paddock',
+                                  labelText: paddock == null
+                                      ? 'Create New Paddock'
+                                      : 'Select Paddock',
                                   border: const OutlineInputBorder(),
                                 ),
                               );
@@ -419,27 +387,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                 ),
               ),
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Save device location',
-                    style: TextStyle(fontSize: 16.0),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Switch(
-                      value: saveLocationToggle,
-                      activeColor: Colors.red,
-                      onChanged: (bool value) {
-                        setState(() {
-                          saveLocationToggle = value;
-                        });
-                      },
-                    ),
-                  ),
-                ],
-              ),
+              SaveLocToggleBar(key: SaveLocToggleBar.toggleBarKey),
               Column(
                 children: [
                   Center(
