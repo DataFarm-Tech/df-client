@@ -17,7 +17,7 @@ class _DevToolsViewState extends State<DevToolsView> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text('Dev Tools'),
+          title: const Text('Developer Tools'),
         ),
         body: Padding(
           padding: const EdgeInsets.all(16.0),

@@ -120,7 +120,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             const SizedBox(height: 50),
             const Divider(),
             ListTile(
-              title: const Text('Dev toolss'),
+              title: const Text('Developer Tools'),
               leading: const Icon(Icons.developer_mode),
               onTap: () {
                 Navigator.push(
@@ -160,7 +160,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                             ),
                           ).then((_) => refresh());
                         },
-                        title: Text(devices[index].nodeName),
+                        title: Text(devices[index].nodeName, style: const TextStyle(color: Colors.white)),
                       ),
                     );
                   },

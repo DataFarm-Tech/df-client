@@ -430,7 +430,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                     alignment: Alignment.centerRight,
                     child: Switch(
                       value: saveLocationToggle,
-                      activeColor: Colors.red,
+                      activeColor: const Color.fromARGB(255, 153, 171, 255),
                       onChanged: (bool value) {
                         setState(() {
                           saveLocationToggle = value;
