@@ -6,7 +6,7 @@ const padding = 16.0;
 
 class MyTheme {
   static Color primaryColor = const Color.fromARGB(255, 255, 255, 255);
-  static Color secondaryColor = const Color.fromARGB(255, 6, 112, 41);
+  static Color secondaryColor = const Color.fromARGB(255, 36, 180, 84);
 
   static InputDecorationTheme myInputDecoration(Color color) {
     return InputDecorationTheme(
