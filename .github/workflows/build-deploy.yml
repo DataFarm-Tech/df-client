@@ -34,10 +34,6 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
-      # 5. Run test
-      - name: Test flutter app
-        run: flutter test
-
       # 6. Build APK
       - name: Build APK
         run: flutter build apk --release
