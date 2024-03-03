@@ -3,9 +3,7 @@ name: "Build & Release"
 on:
   push:
     branches:
-      - lucas
       - main
-      - mohnish
 jobs:
   build:
     name: Build & Release
