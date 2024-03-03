@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - lucas
 jobs:
   build:
     name: Build & Release
