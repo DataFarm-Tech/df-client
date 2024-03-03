@@ -120,7 +120,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             const SizedBox(height: 50),
             const Divider(),
             ListTile(
-              title: const Text('Dev toolss'),
+              title: const Text('Developer Tools'),
               leading: const Icon(Icons.developer_mode),
               onTap: () {
                 Navigator.push(
