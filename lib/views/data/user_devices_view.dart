@@ -160,7 +160,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                             ),
                           ).then((_) => refresh());
                         },
-                        title: Text(devices[index].nodeName),
+                        title: Text(devices[index].nodeName, style: const TextStyle(color: Colors.white)),
                       ),
                     );
                   },
