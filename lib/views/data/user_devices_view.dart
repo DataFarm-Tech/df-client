@@ -20,16 +20,16 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<List<UserDevice>> userData;
-  late String userName;
+  late Future<List<UserPaddock>> userPaddocks;
+  late String userEmail;
 
   // MUST BE BLOCed
   @override
   void initState() {
     //post user to database if they do not exist already
     DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email);
-    userData = DFDataProvider().getUserDevices();
-    userName = FirebaseAuthProvider().currentUser!.email;
+    userEmail = FirebaseAuthProvider().currentUser!.email;
+    userPaddocks = DFDataProvider().getUserPaddocks(userEmail);
     print("here");
 
     super.initState();
@@ -37,7 +37,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
   Future<void> refresh() async {
     setState(() {
-      userData = DFDataProvider().getUserDevices();
+      userPaddocks = DFDataProvider().getUserPaddocks(userEmail);
     });
   }
 
@@ -73,7 +73,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     bottom: 2.0,
                     left: 4.0,
                     child: Text(
-                      userName,
+                      userEmail,
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   )
@@ -134,38 +134,39 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder<List<UserDevice>>(
-          future: userData,
+        child: FutureBuilder<List<UserPaddock>>(
+          future: userPaddocks,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               // extracting the user data
-              List<UserDevice> devices = snapshot.data!;
+              List<UserPaddock> paddocks = snapshot.data!;
 
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: ListView.builder(
+                child: ListView.separated(
                   itemBuilder: (context, index) {
-                    return Card(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      key: ValueKey(devices[index]),
-                      child: ListTile(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => DeviceDataView(
-                                nodeId: devices[index].nodeId,
-                              ),
-                            ),
-                          ).then((_) => refresh());
-                        },
-                        title: Text(devices[index].nodeName, style: const TextStyle(color: Colors.white)),
-                      ),
+                    return ListTile(
+                      onTap: () {
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //     builder: (context) => DeviceDataView(
+                        //       nodeId: paddocks[index].nodeId,
+                        //     ),
+                        //   ),
+                        // ).then((_) => refresh());
+                      },
+                      title: Text(paddocks[index].paddockName,
+                          style: const TextStyle(color: Colors.white)),
+                      trailing: const Icon(Icons.more_vert),
                     );
                   },
-                  itemCount: devices.length,
+                  itemCount: paddocks.length,
+                  separatorBuilder: (BuildContext context, int index) {
+                    return const Divider(
+                      thickness: 2,
+                    );
+                  },
                 ),
               );
             } else if (snapshot.hasError) {
