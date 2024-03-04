@@ -16,7 +16,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<UserDevice>> getUserDevices() {
+  Future<List<Node>> getUserDevices() {
     return provider.getUserDevices();
   }
 
@@ -42,7 +42,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<UserPaddock>> getUserPaddocks(String email) {
+  Future<List<Paddock>> getUserPaddocks(String email) {
     return provider.getUserPaddocks(email);
   }
 

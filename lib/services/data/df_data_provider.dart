@@ -51,16 +51,16 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<UserDevice>> getUserDevices() async {
+  Future<List<Node>> getUserDevices() async {
     final userId = FirebaseAuthProvider().currentUser?.email;
     try {
       var response = await makeRequest('${appSettings.host}/$getUserNodesEndPoint/$userId');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
-        List<UserDevice> userDevices = List.empty(growable: true);
+        List<Node> userDevices = List.empty(growable: true);
 
         for (var userDevice in userData) {
-          userDevices.add(UserDevice.fromResponse(userDevice));
+          userDevices.add(Node.fromResponse(userDevice));
         }
         return userDevices;
       } else {
@@ -196,15 +196,15 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<UserPaddock>> getUserPaddocks(String email) async {
+  Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
       var response = await makeRequest('${appSettings.host}/$getUserNodesEndPoint/$email');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
-        List<UserPaddock> userPaddocks = List.empty(growable: true);
+        List<Paddock> userPaddocks = List.empty(growable: true);
 
         for (var userPaddock in userData) {
-          userPaddocks.add(UserPaddock.fromResponse(userPaddock));
+          userPaddocks.add(Paddock.fromResponse(userPaddock));
         }
         return userPaddocks;
       } else {

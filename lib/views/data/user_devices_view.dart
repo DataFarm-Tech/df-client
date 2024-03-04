@@ -20,7 +20,7 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<List<UserPaddock>> userPaddocks;
+  late Future<List<Paddock>> userPaddocks;
   late String userEmail;
 
   // MUST BE BLOCed
@@ -134,12 +134,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder<List<UserPaddock>>(
+        child: FutureBuilder<List<Paddock>>(
           future: userPaddocks,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               // extracting the user data
-              List<UserPaddock> paddocks = snapshot.data!;
+              List<Paddock> paddocks = snapshot.data!;
 
               return RefreshIndicator(
                 onRefresh: refresh,

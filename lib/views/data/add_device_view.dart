@@ -28,7 +28,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   final bool _isLoadingPaddock = false; //bool variable created
 
   //TODO get paddock list from users table
-  List<UserPaddock> userPaddocks = [];
+  List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
   late List<String?> _paddockDropDownString;
 
@@ -84,7 +84,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
           await DFDataProvider().getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
 
       // Create a list of DropdownMenuItem widgets with the values from the userPaddocks list as strings
-      List<DropdownMenuItem<String>> items = userPaddocks.map((UserPaddock userPaddock) {
+      List<DropdownMenuItem<String>> items = userPaddocks.map((Paddock userPaddock) {
         return DropdownMenuItem<String>(
           value: userPaddock.paddockName,
           child: Text(userPaddock.paddockName),
