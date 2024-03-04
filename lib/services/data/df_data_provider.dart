@@ -51,7 +51,7 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getUserDevices() async {
+  Future<List<Node>> getUserNodes() async {
     final userId = FirebaseAuthProvider().currentUser?.email;
     try {
       var response = await makeRequest('${appSettings.host}/$getUserNodesEndPoint/$userId');
@@ -210,6 +210,35 @@ class DFDataProvider implements DataProvider {
       } else {
         throw Exception('Failed to fetch user devices');
       }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<List<Node>>> getPaddockNodes(List<String> paddockIds) async {
+    try {
+      List<List<Node>> allNodes = List.empty(growable: true);
+
+      for (String paddockId in paddockIds) {
+        var response = await makeRequest(
+          '${appSettings.host}/$getPaddockNodesEndPoint/$paddockId',
+        );
+        if (response.statusCode == 200) {
+          final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
+          List<Node> paddockNodes = List.empty(growable: true);
+
+          for (var paddockNodeData in paddockNodesData) {
+            paddockNodes.add(Node.fromResponse(paddockNodeData));
+          }
+
+          allNodes.add(paddockNodes);
+        } else {
+          throw Exception('Failed to fetch user devices');
+        }
+      }
+
+      return allNodes;
     } catch (e) {
       rethrow;
     }
