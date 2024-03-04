@@ -216,13 +216,13 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<List<Node>>> getPaddockNodes(List<String> paddockIds) async {
+  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks) async {
     try {
       List<List<Node>> allNodes = List.empty(growable: true);
 
-      for (String paddockId in paddockIds) {
+      for (Paddock paddock in paddocks) {
         var response = await makeRequest(
-          '${appSettings.host}/$getPaddockNodesEndPoint/$paddockId',
+          '${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockName}',
         );
         if (response.statusCode == 200) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;

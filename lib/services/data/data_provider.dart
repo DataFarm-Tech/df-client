@@ -20,7 +20,7 @@ abstract class DataProvider {
 
   Future<List<Paddock>> getUserPaddocks(String email);
 
-  Future<List<List<Node>>> getPaddockNodes(List<String> paddockIds);
+  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks);
 
   Future<http.Response> postNewPaddock(String paddockName, String email);
 

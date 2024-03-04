@@ -5,10 +5,10 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
-import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/views/other/setup_view.dart';
+import 'package:datafarm/widgets/expansion_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,24 +20,26 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<List<Paddock>> userPaddocks;
   late String userEmail;
+  late Future<List<Paddock>> userPaddocks;
+  late Future<List<List<Node>>> allNodes;
 
   // MUST BE BLOCed
   @override
-  void initState() {
+  void initState() async {
     //post user to database if they do not exist already
     DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email);
     userEmail = FirebaseAuthProvider().currentUser!.email;
     userPaddocks = DFDataProvider().getUserPaddocks(userEmail);
-    print("here");
+    allNodes = DFDataProvider().getPaddockNodes(await userPaddocks);
 
     super.initState();
   }
 
   Future<void> refresh() async {
-    setState(() {
+    setState(() async {
       userPaddocks = DFDataProvider().getUserPaddocks(userEmail);
+      allNodes = DFDataProvider().getPaddockNodes(await userPaddocks);
     });
   }
 
@@ -134,31 +136,21 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder<List<Paddock>>(
-          future: userPaddocks,
+        child: FutureBuilder(
+          future: Future.wait([userPaddocks, allNodes]),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-              // extracting the user data
-              List<Paddock> paddocks = snapshot.data!;
+              // extracting the data
+              List<Paddock> paddocks = snapshot.data![0] as List<Paddock>;
+              List<List<Node>> paddockNodes = snapshot.data![1] as List<List<Node>>;
 
               return RefreshIndicator(
                 onRefresh: refresh,
                 child: ListView.separated(
                   itemBuilder: (context, index) {
-                    return ListTile(
-                      onTap: () {
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(
-                        //     builder: (context) => DeviceDataView(
-                        //       nodeId: paddocks[index].nodeId,
-                        //     ),
-                        //   ),
-                        // ).then((_) => refresh());
-                      },
-                      title: Text(paddocks[index].paddockName,
-                          style: const TextStyle(color: Colors.white)),
-                      trailing: const Icon(Icons.more_vert),
+                    return MyExpansionTile(
+                      title: paddocks[index].paddockName,
+                      nodes: paddockNodes[index],
                     );
                   },
                   itemCount: paddocks.length,
