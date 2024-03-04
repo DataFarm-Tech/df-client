@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/themes/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
@@ -27,7 +28,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   final bool _isLoadingPaddock = false; //bool variable created
 
   //TODO get paddock list from users table
-  List<String> userPaddocks = [];
+  List<UserPaddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
   late List<String?> _paddockDropDownString;
 
@@ -79,14 +80,14 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
-      userPaddocks = await DFDataProvider()
-          .getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
+      userPaddocks =
+          await DFDataProvider().getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
 
       // Create a list of DropdownMenuItem widgets with the values from the userPaddocks list as strings
-      List<DropdownMenuItem<String>> items = userPaddocks.map((String value) {
+      List<DropdownMenuItem<String>> items = userPaddocks.map((UserPaddock userPaddock) {
         return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
+          value: userPaddock.paddockName,
+          child: Text(userPaddock.paddockName),
         );
       }).toList();
 
@@ -101,7 +102,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       // Pass the items list to the function to add "Add Paddock" option
       addAddPaddockDropdownItem(items);
 
-      paddock = userPaddocks[0];
+      paddock = userPaddocks[0].paddockName;
       // Extract the values from the items
       _paddockDropDownString = items.map((item) => item.value).toList();
       return items;
@@ -113,8 +114,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   }
 
   //to add new item to drop down paddocks
-  Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems(
-      String newPaddockName) async {
+  Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems(String newPaddockName) async {
     List<DropdownMenuItem<String>> items = await _paddockDropDown;
     // Insert the new item just before the last item
     int lastIndex;
@@ -157,23 +157,17 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null &&
-          _addDeviceFormkey.currentState!.validate()) {
+      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
         //check if user has paddock selected
         if (paddock == null) {
           return "Please create a paddock";
         }
         //get location coordinates
-        String locationCoord = await SaveLocToggleBar.toggleBarKey.currentState
-                ?.getCoordinates() ??
-            "disabled";
+        String locationCoord =
+            await SaveLocToggleBar.toggleBarKey.currentState?.getCoordinates() ?? "disabled";
 
-        final response = await DFDataProvider().postNewNode(
-            _serialNum.text,
-            FirebaseAuthProvider().currentUser!.email,
-            _nodeName.text,
-            locationCoord,
-            paddock!);
+        final response = await DFDataProvider().postNewNode(_serialNum.text,
+            FirebaseAuthProvider().currentUser!.email, _nodeName.text, locationCoord, paddock!);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -271,8 +265,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       FutureBuilder(
                           future: _paddockDropDown,
                           builder: (context, snapshot) {
-                            if (snapshot.connectionState ==
-                                ConnectionState.waiting) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
                               return const CircularProgressIndicator(); // Show a loader while data is being fetched
                             } else if (snapshot.hasError) {
                               return Text('Error: ${snapshot.error}');
@@ -294,9 +287,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                 },
                                 items: snapshot.data ?? [],
                                 decoration: InputDecoration(
-                                  labelText: paddock == null
-                                      ? 'Create New Paddock'
-                                      : 'Select Paddock',
+                                  labelText:
+                                      paddock == null ? 'Create New Paddock' : 'Select Paddock',
                                   border: const OutlineInputBorder(),
                                 ),
                               );
