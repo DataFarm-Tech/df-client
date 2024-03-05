@@ -144,9 +144,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 onRefresh: refresh,
                 child: ListView.separated(
                   itemBuilder: (context, index) {
-                    return MyExpansionTile(
-                      title: userPaddocks[index].paddockName,
-                      nodes: allNodes[index],
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: MyExpansionTile(
+                        title: userPaddocks[index].paddockName,
+                        nodes: allNodes[index],
+                      ),
                     );
                   },
                   itemCount: userPaddocks.length,

@@ -5,8 +5,8 @@ const borderWidth = 2.0;
 const padding = 16.0;
 
 class MyTheme {
-  static Color primaryColor = const Color.fromARGB(255, 255, 255, 255);
-  static Color secondaryColor = const Color.fromARGB(255, 36, 180, 84);
+  static Color secondaryColor = const Color.fromARGB(255, 255, 255, 255);
+  static Color primaryColor = const Color.fromARGB(255, 80, 200, 120);
 
   static InputDecorationTheme myInputDecoration(Color color) {
     return InputDecorationTheme(
