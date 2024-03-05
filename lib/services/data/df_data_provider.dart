@@ -197,7 +197,7 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
-      var response = await makeRequest('${appSettings.host}/$getUserNodesEndPoint/$email');
+      var response = await makeRequest('${appSettings.host}/$getUserPaddocksEndPoint/$email');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Paddock> userPaddocks = List.empty(growable: true);

@@ -14,9 +14,7 @@ class MyExpansionTile extends StatelessWidget {
       title: Text(title),
       leading: CircleAvatar(
         backgroundColor: MyTheme.primaryColor,
-        child: const Text(
-          'P',
-        ),
+        child: const Text('P'),
       ),
       children: <Widget>[
         ListView.builder(
@@ -26,7 +24,7 @@ class MyExpansionTile extends StatelessWidget {
           itemCount: nodes.length, // Number of children list items
           itemBuilder: (BuildContext context, int index) {
             return Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
+              padding: const EdgeInsets.fromLTRB(24, 0, 0, 0),
               child: ListTile(
                 onTap: () {
                   Navigator.push(
@@ -40,13 +38,10 @@ class MyExpansionTile extends StatelessWidget {
                 },
                 title: Text(
                   nodes[index].nodeName,
-                  style: const TextStyle(color: Colors.white),
                 ),
                 leading: CircleAvatar(
                   backgroundColor: MyTheme.secondaryColor,
-                  child: const Text(
-                    'N',
-                  ),
+                  child: const Text('N'),
                 ),
               ),
             );
