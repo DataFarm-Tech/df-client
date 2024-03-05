@@ -16,8 +16,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getUserNodes() {
-    return provider.getUserNodes();
+  Future<List<Node>> getUserNodes(String userEmail) {
+    return provider.getUserNodes(userEmail);
   }
 
   @override

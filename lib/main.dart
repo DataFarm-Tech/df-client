@@ -120,7 +120,7 @@ class _HomePageState extends State<HomePage> {
           return const RegisterView();
         } else {
           return const Scaffold(
-            body: CircularProgressIndicator(),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
       },

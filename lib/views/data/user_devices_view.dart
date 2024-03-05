@@ -142,23 +142,20 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             if (snapshot.hasData && snapshot.data!) {
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: ListView.separated(
+                child: ListView.builder(
                   itemBuilder: (context, index) {
                     return Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: MyExpansionTile(
-                        title: userPaddocks[index].paddockName,
-                        nodes: allNodes[index],
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                      child: Card(
+                        elevation: 4,
+                        child: MyExpansionTile(
+                          title: userPaddocks[index].paddockName,
+                          nodes: allNodes[index],
+                        ),
                       ),
                     );
                   },
                   itemCount: userPaddocks.length,
-                  separatorBuilder: (BuildContext context, int index) {
-                    return const Divider(
-                      thickness: 2,
-                    );
-                  },
-                  // shrinkWrap: true,
                 ),
               );
             } else if (snapshot.hasError) {
