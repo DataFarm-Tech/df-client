@@ -222,8 +222,9 @@ class DFDataProvider implements DataProvider {
 
       for (Paddock paddock in paddocks) {
         var response = await makeRequest(
-          '${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockName}',
+          '${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
         );
+        print('${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}');
         if (response.statusCode == 200) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
           List<Node> paddockNodes = List.empty(growable: true);

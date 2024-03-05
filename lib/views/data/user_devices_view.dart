@@ -21,26 +21,27 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
-  late Future<List<Paddock>> userPaddocks;
-  late Future<List<List<Node>>> allNodes;
+  late List<Paddock> userPaddocks;
+  late List<List<Node>> allNodes;
 
   // MUST BE BLOCed
   @override
-  void initState() async {
+  void initState() {
     //post user to database if they do not exist already
     DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email);
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    userPaddocks = DFDataProvider().getUserPaddocks(userEmail);
-    allNodes = DFDataProvider().getPaddockNodes(await userPaddocks);
-
     super.initState();
   }
 
+  Future<bool> initAllNodes() async {
+    userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
+    allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
+    setState(() {});
+    return true;
+  }
+
   Future<void> refresh() async {
-    setState(() async {
-      userPaddocks = DFDataProvider().getUserPaddocks(userEmail);
-      allNodes = DFDataProvider().getPaddockNodes(await userPaddocks);
-    });
+    initAllNodes();
   }
 
   @override
@@ -137,23 +138,23 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       ),
       body: Center(
         child: FutureBuilder(
-          future: Future.wait([userPaddocks, allNodes]),
+          future: initAllNodes(),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               // extracting the data
-              List<Paddock> paddocks = snapshot.data![0] as List<Paddock>;
-              List<List<Node>> paddockNodes = snapshot.data![1] as List<List<Node>>;
+              // List<Paddock> paddocks = snapshot.data![0] as List<Paddock>;
+              // List<List<Node>> paddockNodes = snapshot.data![1] as List<List<Node>>;
 
               return RefreshIndicator(
                 onRefresh: refresh,
                 child: ListView.separated(
                   itemBuilder: (context, index) {
                     return MyExpansionTile(
-                      title: paddocks[index].paddockName,
-                      nodes: paddockNodes[index],
+                      title: userPaddocks[index].paddockName,
+                      nodes: allNodes[index],
                     );
                   },
-                  itemCount: paddocks.length,
+                  itemCount: userPaddocks.length,
                   separatorBuilder: (BuildContext context, int index) {
                     return const Divider(
                       thickness: 2,
