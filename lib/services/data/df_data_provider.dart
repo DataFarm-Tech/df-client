@@ -28,7 +28,8 @@ class DFDataProvider implements DataProvider {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
-      var response = await makeRequest('${appSettings.host}/$getPHEndPoint/$nodeId');
+      var response =
+          await makeRequest('${appSettings.host}/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.ph = payload;
@@ -36,7 +37,8 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch device data');
       }
 
-      response = await makeRequest('${appSettings.host}/$getMoistureEndPoint/$nodeId');
+      response =
+          await makeRequest('${appSettings.host}/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.moisture = payload;
@@ -53,7 +55,8 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Node>> getUserNodes(String userEmail) async {
     try {
-      var response = await makeRequest('${appSettings.host}/$getUserNodesEndPoint/$userEmail');
+      var response = await makeRequest(
+          '${appSettings.host}/$getUserNodesEndPoint/$userEmail');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Node> userDevices = List.empty(growable: true);
@@ -82,8 +85,8 @@ class DFDataProvider implements DataProvider {
   //         'email': email,
   //       }));
   // }
-  Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName, String coordinates, String paddockName) async {
+  Future<http.Response> postNewNode(String nodeId, String email,
+      String nodeName, String coordinates, String paddockName) async {
     //perform post request
     try {
       final response = await http
@@ -101,10 +104,12 @@ class DFDataProvider implements DataProvider {
               'gps': coordinates,
             }),
           )
-          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -122,7 +127,8 @@ class DFDataProvider implements DataProvider {
       ).timeout(const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -144,10 +150,12 @@ class DFDataProvider implements DataProvider {
               'userEmail': email,
             }),
           )
-          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -166,10 +174,12 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{'email': email}),
           )
-          .timeout(const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(
+              const Duration(seconds: 5)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -188,7 +198,8 @@ class DFDataProvider implements DataProvider {
       ).timeout(const Duration(seconds: 10)); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -197,7 +208,8 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
-      var response = await makeRequest('${appSettings.host}/$getUserPaddocksEndPoint/$email');
+      var response = await makeRequest(
+          '${appSettings.host}/$getUserPaddocksEndPoint/$email');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Paddock> userPaddocks = List.empty(growable: true);
@@ -223,7 +235,7 @@ class DFDataProvider implements DataProvider {
         var response = await makeRequest(
           '${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
         );
-        print('${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}');
+        // print('${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}');
         if (response.statusCode == 200) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
           List<Node> paddockNodes = List.empty(growable: true);

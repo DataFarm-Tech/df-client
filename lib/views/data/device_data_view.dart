@@ -3,8 +3,11 @@ import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
+import 'package:datafarm/utils/generics/custom_dropdown.dart';
+import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 enum MenuAction { delete, export }
 
@@ -23,6 +26,13 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   //for indicate loading for deleting device
   bool isLoading = false;
+
+  //for the dropdown
+  List<String> levels = ["Level 1", "Level 2", "Level 3"];
+  String selectedLevel = "Level 1";
+
+  List<String> times = ["Past Day", "Past Week", "Past Month"];
+  String selectedTime = "Past Day";
 
   @override
   void initState() {
@@ -89,7 +99,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
                           //display export data or not dialog
                           if (!context.mounted) return;
-                          final shouldExport = await showExportDataDialog(context);
+                          final shouldExport =
+                              await showExportDataDialog(context);
                           if (shouldExport) {
                             emailRes = await handleExportData();
                           }
@@ -98,7 +109,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             isLoading = true;
                           });
                           // Delete API call, Code goes here
-                          DFDataProvider().deleteNode(widget.nodeId).then((res) async {
+                          DFDataProvider()
+                              .deleteNode(widget.nodeId)
+                              .then((res) async {
                             //handle dialog response for user based on user selections
                             String message;
                             if (shouldExport && shouldDelete) {
@@ -108,7 +121,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             }
 
                             //display dialog confirming email has been send
-                            await showExportEmailResponseDialog(context, message);
+                            await showExportEmailResponseDialog(
+                                context, message);
                             //navigate back to devices view
                             if (!context.mounted) return;
                             Navigator.of(context).pop();
@@ -122,11 +136,12 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         if (await showExportDataDialog(context)) {
                           final emailRes = await handleExportData();
                           if (!context.mounted) return;
-                          await showExportEmailResponseDialog(context, emailRes);
+                          await showExportEmailResponseDialog(
+                              context, emailRes);
                         }
                     }
                   },
-                )
+                ),
               ],
               bottom: const TabBar(
                 tabs: [
@@ -135,44 +150,82 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                 ],
               ),
             ),
-            body: FutureBuilder<DeviceData>(
-              future: deviceData,
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  final deviceData = snapshot.data!;
+            body: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomDropdown(
+                        items: levels,
+                        selectedItem: selectedLevel,
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            setState(() {
+                              selectedLevel = value;
+                            });
+                            print("Selected item: $value");
+                            // You can perform any actions based on the selected value here
+                          }
+                        }),
+                    const SizedBox(width: 60.0),
+                    CustomDropdown(
+                        items: times,
+                        selectedItem: selectedTime,
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            setState(() {
+                              selectedTime = value;
+                            });
+                            print("Selected item: $value");
+                            // You can perform any actions based on the selected value here
+                          }
+                        }),
+                  ],
+                ),
+                Expanded(
+                  child: FutureBuilder<DeviceData>(
+                    future: deviceData,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        final deviceData = snapshot.data!;
 
-                  return RefreshIndicator(
-                      onRefresh: refresh,
-                      child: SingleChildScrollView(
-                        child: SizedBox(
-                          height: MediaQuery.of(context).size.height,
-                          width: MediaQuery.of(context).size.width,
-                          child: TabBarView(
-                            children: [
-                              if (deviceData.ph.isNotEmpty)
-                                DataGraphicWidget(
-                                  sensorData: deviceData.ph,
-                                  sensorName: 'pH',
-                                )
-                              else
-                                const Text("No pH data available in node"),
-                              if (deviceData.moisture.isNotEmpty)
-                                DataGraphicWidget(
-                                  sensorData: deviceData.moisture,
-                                  sensorName: 'Moisture',
-                                )
-                              else
-                                const Text("No Moisture data available in node"),
-                            ],
-                          ),
-                        ),
-                      ));
-                } else if (snapshot.hasError) {
-                  return Text('${snapshot.error}');
-                } else {
-                  return const Center(child: CircularProgressIndicator());
-                }
-              },
+                        return RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SingleChildScrollView(
+                              child: SizedBox(
+                                height: MediaQuery.of(context).size.height,
+                                width: MediaQuery.of(context).size.width,
+                                child: TabBarView(
+                                  children: [
+                                    if (deviceData.ph.isNotEmpty)
+                                      DataGraphicWidget(
+                                        sensorData: deviceData.ph,
+                                        sensorName: 'pH',
+                                      )
+                                    else
+                                      const Text(
+                                          "No pH data available in node"),
+                                    if (deviceData.moisture.isNotEmpty)
+                                      DataGraphicWidget(
+                                        sensorData: deviceData.moisture,
+                                        sensorName: 'Moisture',
+                                      )
+                                    else
+                                      const Text(
+                                          "No Moisture data available in node"),
+                                  ],
+                                ),
+                              ),
+                            ));
+                      } else if (snapshot.hasError) {
+                        return Text('${snapshot.error}');
+                      } else {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
