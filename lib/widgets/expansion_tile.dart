@@ -13,8 +13,10 @@ class MyExpansionTile extends StatelessWidget {
       title: Text(title),
       children: <Widget>[
         ListView.builder(
-          itemCount: 5, // Number of children list items
-          // shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          scrollDirection: Axis.vertical,
+          itemCount: nodes.length, // Number of children list items
+          shrinkWrap: true,
           itemBuilder: (BuildContext context, int index) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
@@ -29,7 +31,10 @@ class MyExpansionTile extends StatelessWidget {
                     ),
                   );
                 },
-                title: Text(nodes[index].nodeName, style: const TextStyle(color: Colors.white)),
+                title: Text(
+                  nodes[index].nodeName,
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
             );
           },

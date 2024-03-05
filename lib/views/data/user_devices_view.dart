@@ -36,7 +36,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   Future<bool> initAllNodes() async {
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
-    setState(() {});
     return true;
   }
 
@@ -137,14 +136,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder(
+        child: FutureBuilder<bool>(
           future: initAllNodes(),
           builder: (context, snapshot) {
-            if (snapshot.hasData) {
-              // extracting the data
-              // List<Paddock> paddocks = snapshot.data![0] as List<Paddock>;
-              // List<List<Node>> paddockNodes = snapshot.data![1] as List<List<Node>>;
-
+            if (snapshot.hasData && snapshot.data!) {
               return RefreshIndicator(
                 onRefresh: refresh,
                 child: ListView.separated(
@@ -160,6 +155,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                       thickness: 2,
                     );
                   },
+                  // shrinkWrap: true,
                 ),
               );
             } else if (snapshot.hasError) {
