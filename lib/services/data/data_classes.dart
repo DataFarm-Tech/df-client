@@ -1,14 +1,26 @@
-class UserDevice {
+class Node {
   final String nodeId;
   final String nodeName;
-  final String paddock;
-  const UserDevice({required this.nodeId, required this.nodeName, required this.paddock});
+  const Node({required this.nodeId, required this.nodeName});
 
-  factory UserDevice.fromResponse(List<dynamic> output) {
-    return UserDevice(
-      nodeId: output[0],
-      nodeName: output[1],
-      paddock: output[2],
+  factory Node.fromResponse(List<dynamic> response) {
+    return Node(
+      nodeId: response[0],
+      nodeName: response[1],
+    );
+  }
+}
+
+class Paddock {
+  final String paddockId;
+  final String paddockName;
+
+  Paddock({required this.paddockId, required this.paddockName});
+
+  factory Paddock.fromResponse(List<dynamic> response) {
+    return Paddock(
+      paddockId: response[0],
+      paddockName: response[1],
     );
   }
 }

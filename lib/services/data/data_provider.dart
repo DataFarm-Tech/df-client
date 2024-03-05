@@ -6,15 +6,25 @@ abstract class DataProvider {
 
   Future<http.Response> postUser(String email);
 
-  Future<List<UserDevice>> getUserDevices();
+  Future<List<Node>> getUserNodes();
 
   Future<DeviceData> getDeviceData(String nodeId);
 
-  Future<http.Response> postNewNode(String nodeId, String email,
-      String nodeName, String coordinates, String paddockName);
+  Future<http.Response> postNewNode(
+    String nodeId,
+    String email,
+    String nodeName,
+    String coordinates,
+    String paddockName,
+  );
 
-  Future<List<String>> getUserPaddocks(String email);
+  Future<List<Paddock>> getUserPaddocks(String email);
+
+  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks);
+
   Future<http.Response> postNewPaddock(String paddockName, String email);
+
   Future<http.Response> deleteNode(String nodeId);
+
   Future<http.Response> exportNodeData(String nodeId);
 }

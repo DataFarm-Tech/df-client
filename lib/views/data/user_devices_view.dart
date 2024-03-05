@@ -5,10 +5,10 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
-import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/views/other/setup_view.dart';
+import 'package:datafarm/widgets/expansion_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,25 +20,27 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
-  late Future<List<UserDevice>> userData;
-  late String userName;
+  late String userEmail;
+  late List<Paddock> userPaddocks;
+  late List<List<Node>> allNodes;
 
   // MUST BE BLOCed
   @override
   void initState() {
     //post user to database if they do not exist already
     DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email);
-    userData = DFDataProvider().getUserDevices();
-    userName = FirebaseAuthProvider().currentUser!.email;
-    print("here");
-
+    userEmail = FirebaseAuthProvider().currentUser!.email;
     super.initState();
   }
 
+  Future<bool> initAllNodes() async {
+    userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
+    allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
+    return true;
+  }
+
   Future<void> refresh() async {
-    setState(() {
-      userData = DFDataProvider().getUserDevices();
-    });
+    initAllNodes();
   }
 
   @override
@@ -73,7 +75,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     bottom: 2.0,
                     left: 4.0,
                     child: Text(
-                      userName,
+                      userEmail,
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   )
@@ -134,38 +136,26 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       body: Center(
-        child: FutureBuilder<List<UserDevice>>(
-          future: userData,
+        child: FutureBuilder<bool>(
+          future: initAllNodes(),
           builder: (context, snapshot) {
-            if (snapshot.hasData) {
-              // extracting the user data
-              List<UserDevice> devices = snapshot.data!;
-
+            if (snapshot.hasData && snapshot.data!) {
               return RefreshIndicator(
                 onRefresh: refresh,
-                child: ListView.builder(
+                child: ListView.separated(
                   itemBuilder: (context, index) {
-                    return Card(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      key: ValueKey(devices[index]),
-                      child: ListTile(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => DeviceDataView(
-                                nodeId: devices[index].nodeId,
-                              ),
-                            ),
-                          ).then((_) => refresh());
-                        },
-                        title: Text(devices[index].nodeName, style: const TextStyle(color: Colors.white)),
-                      ),
+                    return MyExpansionTile(
+                      title: userPaddocks[index].paddockName,
+                      nodes: allNodes[index],
                     );
                   },
-                  itemCount: devices.length,
+                  itemCount: userPaddocks.length,
+                  separatorBuilder: (BuildContext context, int index) {
+                    return const Divider(
+                      thickness: 2,
+                    );
+                  },
+                  // shrinkWrap: true,
                 ),
               );
             } else if (snapshot.hasError) {
