@@ -6,7 +6,12 @@ import 'package:flutter/material.dart';
 class MyExpansionTile extends StatelessWidget {
   final String title;
   final List<Node> nodes;
-  const MyExpansionTile({super.key, required this.title, required this.nodes});
+  final Function refresh;
+  const MyExpansionTile(
+      {super.key,
+      required this.title,
+      required this.nodes,
+      required this.refresh});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +40,7 @@ class MyExpansionTile extends StatelessWidget {
                         nodeId: nodes[index].nodeId,
                       ),
                     ),
-                  );
+                  ).then((_) => refresh());
                 },
                 title: Text(
                   nodes[index].nodeName,
