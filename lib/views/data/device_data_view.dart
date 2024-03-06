@@ -28,20 +28,34 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   bool isLoading = false;
 
   //for the dropdown
-  List<String> levels = ["Level 1", "Level 2", "Level 3"];
-  String selectedLevel = "Level 1";
+  List<String> levels = ["level1", "level2", "level3"];
+  String selectedLevel = "level1";
 
-  List<String> times = ["Past Day", "Past Week", "Past Month"];
-  String selectedTime = "Past Day";
+  List<String> times = ["Past Day", "Past Week", "Past Month", "Past Year"];
+  String selectedTime = "Past Year";
 
   @override
   void initState() {
-    deviceData = DFDataProvider().getDeviceData(widget.nodeId);
+    deviceData = DFDataProvider()
+        .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
   }
 
   Future<void> refresh() async {
-    deviceData = DFDataProvider().getDeviceData(widget.nodeId);
+    setState(() {
+      isLoading = true; // Set loading to true while awaiting
+    });
+
+    try {
+      deviceData = DFDataProvider()
+          .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+
+      await deviceData; // Await the Future to wait for completion
+    } finally {
+      setState(() {
+        isLoading = false; // Set loading to false after the Future is complete
+      });
+    }
   }
 
   Future<String> handleExportData() async {
@@ -160,8 +174,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         selectedItem: selectedLevel,
                         onChanged: (String? value) {
                           if (value != null) {
-                            setState(() {
+                            setState(() async {
                               selectedLevel = value;
+                              await refresh();
                             });
                             print("Selected item: $value");
                             // You can perform any actions based on the selected value here
@@ -173,11 +188,10 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         selectedItem: selectedTime,
                         onChanged: (String? value) {
                           if (value != null) {
-                            setState(() {
+                            setState(() async {
                               selectedTime = value;
+                              await refresh();
                             });
-                            print("Selected item: $value");
-                            // You can perform any actions based on the selected value here
                           }
                         }),
                   ],
