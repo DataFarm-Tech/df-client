@@ -47,7 +47,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('DataFarm'),
+        title: const Text('Devices'),
         actions: [
           IconButton(
             onPressed: () {},
