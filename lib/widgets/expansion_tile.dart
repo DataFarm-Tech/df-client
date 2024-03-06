@@ -12,6 +12,7 @@ class MyExpansionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExpansionTile(
       title: Text(title),
+      shape: Border.all(color: Colors.transparent),
       leading: CircleAvatar(
         backgroundColor: MyTheme.primaryColor,
         child: const Text('P'),
