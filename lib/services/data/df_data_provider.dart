@@ -98,7 +98,7 @@ class DFDataProvider implements DataProvider {
               'endDate': currentDate,
             }),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(timeoutSeconds);
       if (phResponse.statusCode == 200) {
         var payload = jsonDecode(phResponse.body) as List<dynamic>;
         deviceData.ph = payload;
@@ -121,7 +121,7 @@ class DFDataProvider implements DataProvider {
               'endDate': currentDate,
             }),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(timeoutSeconds);
       if (moistResponse.statusCode == 200) {
         var payload = jsonDecode(moistResponse.body) as List<dynamic>;
         deviceData.moisture = payload;
@@ -190,8 +190,7 @@ class DFDataProvider implements DataProvider {
               'gps': coordinates,
             }),
           )
-          .timeout(
-              const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -210,7 +209,7 @@ class DFDataProvider implements DataProvider {
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
-      ).timeout(const Duration(seconds: 5)); // Timeout for the entire request
+      ).timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -236,8 +235,7 @@ class DFDataProvider implements DataProvider {
               'userEmail': email,
             }),
           )
-          .timeout(
-              const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -260,8 +258,7 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{'email': email}),
           )
-          .timeout(
-              const Duration(seconds: 5)); // Timeout for the entire request
+          .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -281,7 +278,7 @@ class DFDataProvider implements DataProvider {
           'X-API-Key': apiKey,
           'Content-Type': 'application/json',
         },
-      ).timeout(const Duration(seconds: 10)); // Timeout for the entire request
+      ).timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -295,7 +292,8 @@ class DFDataProvider implements DataProvider {
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
       var response = await makeRequest(
-          '${appSettings.host}/$getUserPaddocksEndPoint/$email');
+              '${appSettings.host}/$getUserPaddocksEndPoint/$email')
+          .timeout(timeoutSeconds);
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Paddock> userPaddocks = List.empty(growable: true);
@@ -307,6 +305,9 @@ class DFDataProvider implements DataProvider {
       } else {
         throw Exception('Failed to fetch user devices');
       }
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow;
     }

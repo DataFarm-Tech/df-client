@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
+import 'package:datafarm/utils/dialogs/timeout_dialog.dart';
 import 'package:datafarm/utils/generics/custom_dropdown.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:http/http.dart';
 
 enum MenuAction { delete, export }
 
@@ -58,18 +62,29 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     }
   }
 
-  Future<String> handleExportData() async {
+  Future<String> handleExportData(context) async {
+    Response? res;
     setState(() {
       isLoading = true;
     });
 
-    final res = await DFDataProvider().exportNodeData(widget.nodeId);
+    try {
+      res = await DFDataProvider().exportNodeData(widget.nodeId);
+    } on TimeoutException catch (_) {
+      // show dialog for timeout
+      if (context.mounted) {
+        await showTimeoutDialog(context);
+      }
+    } catch (e) {
+      // Handle other exceptions
+      print("An error occurred: $e");
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
 
-    setState(() {
-      isLoading = false;
-    });
-
-    return res.body;
+    return res!.body;
   }
 
   @override
@@ -115,40 +130,51 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           if (!context.mounted) return;
                           final shouldExport =
                               await showExportDataDialog(context);
-                          if (shouldExport) {
-                            emailRes = await handleExportData();
+                          if (shouldExport && context.mounted) {
+                            emailRes = await handleExportData(context);
                           }
 
                           setState(() {
                             isLoading = true;
                           });
-                          // Delete API call, Code goes here
-                          DFDataProvider()
-                              .deleteNode(widget.nodeId)
-                              .then((res) async {
-                            //handle dialog response for user based on user selections
-                            String message;
-                            if (shouldExport && shouldDelete) {
-                              message = "${res.body} and $emailRes";
-                            } else {
-                              message = res.body;
+                          try {
+                            // Delete API call, Code goes here
+                            await DFDataProvider()
+                                .deleteNode(widget.nodeId)
+                                .then((res) async {
+                              // handle dialog response for user based on user selections
+                              String message;
+                              if (shouldExport && shouldDelete) {
+                                message = "${res.body} and $emailRes";
+                              } else {
+                                message = res.body;
+                              }
+
+                              // display dialog confirming email has been sent
+                              await showExportEmailResponseDialog(
+                                  context, message);
+                              // navigate back to devices view
+                              if (!context.mounted) return;
+                              Navigator.of(context).pop();
+                            });
+                          } on TimeoutException catch (_) {
+                            // show dialog for timeout
+                            if (context.mounted) {
+                              await showTimeoutDialog(context);
                             }
-
-                            //display dialog confirming email has been send
-                            await showExportEmailResponseDialog(
-                                context, message);
-                            //navigate back to devices view
-                            if (!context.mounted) return;
-                            Navigator.of(context).pop();
-
+                          } catch (e) {
+                            // Handle other exceptions
+                            print("An error occurred: $e");
+                          } finally {
                             setState(() {
                               isLoading = false;
                             });
-                          });
+                          }
                         }
                       case MenuAction.export:
-                        if (await showExportDataDialog(context)) {
-                          final emailRes = await handleExportData();
+                        if (await showExportDataDialog(context) &&
+                            context.mounted) {
+                          final emailRes = await handleExportData(context);
                           if (!context.mounted) return;
                           await showExportEmailResponseDialog(
                               context, emailRes);

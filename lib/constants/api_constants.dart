@@ -26,5 +26,5 @@ const postNewUserEndPoint = 'user/add';
 // DELETE
 const deleteNodeEndPoint = 'node/delete';
 
-//connection timeout duration
-const timeoutTimeSeconds = Duration(seconds: 5);
+//connection timeout duration limit
+const timeoutSeconds = Duration(seconds: 10);
