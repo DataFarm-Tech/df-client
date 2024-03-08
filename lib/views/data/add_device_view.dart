@@ -179,7 +179,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   }
 
   //to display popup after adding device
-  void _showSuccessDialog(String res) {
+  Future<void> _showSuccessDialog(String res) async {
     res = res.replaceAll('"', '');
 
     String title = "";
@@ -189,7 +189,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     } else {
       title = "Failed";
     }
-    showDialog(
+    await showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -314,7 +314,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                 _isLoading = false;
                               });
                               if (res != "") {
-                                _showSuccessDialog(res);
+                                await _showSuccessDialog(res);
                               }
                             },
                             child: const Text('Add'),
