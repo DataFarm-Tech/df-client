@@ -40,9 +40,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   }
 
   Future<void> refresh() async {
-    setState(() {
-      initAllNodes();
-    });
+    await initAllNodes();
+    setState(() {});
   }
 
   @override
@@ -137,14 +136,14 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           ],
         ),
       ),
-      body: Center(
-        child: FutureBuilder<bool>(
-          future: initAllNodes(),
-          builder: (context, snapshot) {
-            if (snapshot.hasData && snapshot.data!) {
-              return RefreshIndicator(
-                onRefresh: refresh,
-                child: ListView.builder(
+      body: RefreshIndicator(
+        onRefresh: refresh,
+        child: Center(
+          child: FutureBuilder<bool>(
+            future: initAllNodes(),
+            builder: (context, snapshot) {
+              if (snapshot.hasData && snapshot.data!) {
+                return ListView.builder(
                   itemBuilder: (context, index) {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
@@ -159,14 +158,14 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     );
                   },
                   itemCount: userPaddocks.length,
-                ),
-              );
-            } else if (snapshot.hasError) {
-              return Text('${snapshot.error}');
-            } else {
-              return const CircularProgressIndicator();
-            }
-          },
+                );
+              } else if (snapshot.hasError) {
+                return Text('${snapshot.error}');
+              } else {
+                return const CircularProgressIndicator();
+              }
+            },
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
