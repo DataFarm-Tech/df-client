@@ -27,7 +27,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   bool _isLoading = false; //bool variable created
   final bool _isLoadingPaddock = false; //bool variable created
 
-  //TODO get paddock list from users table
   List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
   late List<String?> _paddockDropDownString;
@@ -315,6 +314,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                               });
                               if (res != "") {
                                 await _showSuccessDialog(res);
+                                if (context.mounted) {
+                                  Navigator.of(context).pop();
+                                }
                               }
                             },
                             child: const Text('Add'),
