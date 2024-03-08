@@ -159,7 +159,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           } catch (e) {
                             // Handle other exceptions
                             if (context.mounted) {
-                              showErrorDialog(context, e.toString());
+                              await showErrorDialog(context, e.toString());
                             }
                           } finally {
                             setState(() {

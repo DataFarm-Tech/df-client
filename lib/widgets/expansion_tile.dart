@@ -7,11 +7,12 @@ class MyExpansionTile extends StatelessWidget {
   final String title;
   final List<Node> nodes;
   final Function refresh;
-  const MyExpansionTile(
-      {super.key,
-      required this.title,
-      required this.nodes,
-      required this.refresh});
+  const MyExpansionTile({
+    super.key,
+    required this.title,
+    required this.nodes,
+    required this.refresh,
+  });
 
   @override
   Widget build(BuildContext context) {
