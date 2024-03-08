@@ -15,6 +15,8 @@ const getMoistureEndPoint = 'node/get/moisture';
 const getUserPaddocksEndPoint = 'user/get/paddock';
 const getPaddockNodesEndPoint = 'node/get/paddockId';
 const exportNodeDataEndPoint = 'node/data/export';
+//GET BY POSTING (to send payloads)
+const postPhMoistureByTimeEndPoint = 'node/get/data-time';
 
 // POST
 const postNewNodeEndPoint = 'node/add';
@@ -24,5 +26,5 @@ const postNewUserEndPoint = 'user/add';
 // DELETE
 const deleteNodeEndPoint = 'node/delete';
 
-//connection timeout duration
-const timeoutTimeSeconds = Duration(seconds: 5);
+//connection timeout duration limit
+const timeoutSeconds = Duration(seconds: 10);

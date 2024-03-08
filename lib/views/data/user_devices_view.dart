@@ -152,6 +152,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                         child: MyExpansionTile(
                           title: userPaddocks[index].paddockName,
                           nodes: allNodes[index],
+                          refresh: refresh,
                         ),
                       ),
                     );

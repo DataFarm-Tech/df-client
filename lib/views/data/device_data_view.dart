@@ -1,10 +1,17 @@
+import 'dart:async';
+
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
+import 'package:datafarm/utils/dialogs/timeout_dialog.dart';
+import 'package:datafarm/utils/generics/custom_dropdown.dart';
+import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:http/http.dart';
 
 enum MenuAction { delete, export }
 
@@ -24,28 +31,60 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   //for indicate loading for deleting device
   bool isLoading = false;
 
+  //for the dropdown
+  List<String> levels = ["level1", "level2", "level3"];
+  String selectedLevel = "level1";
+
+  List<String> times = ["Past Day", "Past Week", "Past Month", "Past Year"];
+  String selectedTime = "Past Year";
+
   @override
   void initState() {
-    deviceData = DFDataProvider().getDeviceData(widget.nodeId);
+    deviceData = DFDataProvider()
+        .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
   }
 
   Future<void> refresh() async {
-    deviceData = DFDataProvider().getDeviceData(widget.nodeId);
+    setState(() {
+      isLoading = true; // Set loading to true while awaiting
+    });
+
+    try {
+      deviceData = DFDataProvider()
+          .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+
+      await deviceData; // Await the Future to wait for completion
+    } finally {
+      setState(() {
+        isLoading = false; // Set loading to false after the Future is complete
+      });
+    }
   }
 
-  Future<String> handleExportData() async {
+  Future<String> handleExportData(context) async {
+    Response? res;
     setState(() {
       isLoading = true;
     });
 
-    final res = await DFDataProvider().exportNodeData(widget.nodeId);
+    try {
+      res = await DFDataProvider().exportNodeData(widget.nodeId);
+    } on TimeoutException catch (_) {
+      // show dialog for timeout
+      if (context.mounted) {
+        await showTimeoutDialog(context);
+      }
+    } catch (e) {
+      // Handle other exceptions
+      print("An error occurred: $e");
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
 
-    setState(() {
-      isLoading = false;
-    });
-
-    return res.body;
+    return res!.body;
   }
 
   @override
@@ -89,44 +128,60 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
                           //display export data or not dialog
                           if (!context.mounted) return;
-                          final shouldExport = await showExportDataDialog(context);
-                          if (shouldExport) {
-                            emailRes = await handleExportData();
+                          final shouldExport =
+                              await showExportDataDialog(context);
+                          if (shouldExport && context.mounted) {
+                            emailRes = await handleExportData(context);
                           }
 
                           setState(() {
                             isLoading = true;
                           });
-                          // Delete API call, Code goes here
-                          DFDataProvider().deleteNode(widget.nodeId).then((res) async {
-                            //handle dialog response for user based on user selections
-                            String message;
-                            if (shouldExport && shouldDelete) {
-                              message = "${res.body} and $emailRes";
-                            } else {
-                              message = res.body;
+                          try {
+                            // Delete API call, Code goes here
+                            await DFDataProvider()
+                                .deleteNode(widget.nodeId)
+                                .then((res) async {
+                              // handle dialog response for user based on user selections
+                              String message;
+                              if (shouldExport && shouldDelete) {
+                                message = "${res.body} and $emailRes";
+                              } else {
+                                message = res.body;
+                              }
+
+                              // display dialog confirming email has been sent
+                              await showExportEmailResponseDialog(
+                                  context, message);
+                              // navigate back to devices view
+                              if (!context.mounted) return;
+                              Navigator.of(context).pop();
+                            });
+                          } on TimeoutException catch (_) {
+                            // show dialog for timeout
+                            if (context.mounted) {
+                              await showTimeoutDialog(context);
                             }
-
-                            //display dialog confirming email has been send
-                            await showExportEmailResponseDialog(context, message);
-                            //navigate back to devices view
-                            if (!context.mounted) return;
-                            Navigator.of(context).pop();
-
+                          } catch (e) {
+                            // Handle other exceptions
+                            print("An error occurred: $e");
+                          } finally {
                             setState(() {
                               isLoading = false;
                             });
-                          });
+                          }
                         }
                       case MenuAction.export:
-                        if (await showExportDataDialog(context)) {
-                          final emailRes = await handleExportData();
+                        if (await showExportDataDialog(context) &&
+                            context.mounted) {
+                          final emailRes = await handleExportData(context);
                           if (!context.mounted) return;
-                          await showExportEmailResponseDialog(context, emailRes);
+                          await showExportEmailResponseDialog(
+                              context, emailRes);
                         }
                     }
                   },
-                )
+                ),
               ],
               bottom: const TabBar(
                 tabs: [
@@ -135,44 +190,82 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                 ],
               ),
             ),
-            body: FutureBuilder<DeviceData>(
-              future: deviceData,
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  final deviceData = snapshot.data!;
+            body: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomDropdown(
+                        items: levels,
+                        selectedItem: selectedLevel,
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            setState(() async {
+                              selectedLevel = value;
+                              await refresh();
+                            });
+                            print("Selected item: $value");
+                            // You can perform any actions based on the selected value here
+                          }
+                        }),
+                    const SizedBox(width: 60.0),
+                    CustomDropdown(
+                        items: times,
+                        selectedItem: selectedTime,
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            setState(() async {
+                              selectedTime = value;
+                              await refresh();
+                            });
+                          }
+                        }),
+                  ],
+                ),
+                Expanded(
+                  child: FutureBuilder<DeviceData>(
+                    future: deviceData,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        final deviceData = snapshot.data!;
 
-                  return RefreshIndicator(
-                      onRefresh: refresh,
-                      child: SingleChildScrollView(
-                        child: SizedBox(
-                          height: MediaQuery.of(context).size.height,
-                          width: MediaQuery.of(context).size.width,
-                          child: TabBarView(
-                            children: [
-                              if (deviceData.ph.isNotEmpty)
-                                DataGraphicWidget(
-                                  sensorData: deviceData.ph,
-                                  sensorName: 'pH',
-                                )
-                              else
-                                const Text("No pH data available in node"),
-                              if (deviceData.moisture.isNotEmpty)
-                                DataGraphicWidget(
-                                  sensorData: deviceData.moisture,
-                                  sensorName: 'Moisture',
-                                )
-                              else
-                                const Text("No Moisture data available in node"),
-                            ],
-                          ),
-                        ),
-                      ));
-                } else if (snapshot.hasError) {
-                  return Text('${snapshot.error}');
-                } else {
-                  return const Center(child: CircularProgressIndicator());
-                }
-              },
+                        return RefreshIndicator(
+                            onRefresh: refresh,
+                            child: SingleChildScrollView(
+                              child: SizedBox(
+                                height: MediaQuery.of(context).size.height,
+                                width: MediaQuery.of(context).size.width,
+                                child: TabBarView(
+                                  children: [
+                                    if (deviceData.ph.isNotEmpty)
+                                      DataGraphicWidget(
+                                        sensorData: deviceData.ph,
+                                        sensorName: 'pH',
+                                      )
+                                    else
+                                      const Text(
+                                          "No pH data available in node"),
+                                    if (deviceData.moisture.isNotEmpty)
+                                      DataGraphicWidget(
+                                        sensorData: deviceData.moisture,
+                                        sensorName: 'Moisture',
+                                      )
+                                    else
+                                      const Text(
+                                          "No Moisture data available in node"),
+                                  ],
+                                ),
+                              ),
+                            ));
+                      } else if (snapshot.hasError) {
+                        return Text('${snapshot.error}');
+                      } else {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
