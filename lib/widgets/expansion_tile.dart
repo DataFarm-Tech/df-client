@@ -1,5 +1,6 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/theme.dart';
+import 'package:datafarm/utils/dialogs/edit_paddock_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 
@@ -32,7 +33,14 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                 icon: const Icon(
                   Icons.edit,
                 ),
-                onPressed: () async {},
+                onPressed: () async {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return const EditPaddockDialog();
+                    },
+                  );
+                },
               )
             : const Spacer(),
       ]),
