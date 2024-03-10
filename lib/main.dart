@@ -55,7 +55,6 @@ void main() {
         ),
         routes: {
           forgotPasswordRoute: (context) => const ForgotPasswordView(),
-          addDeviceRoute: (context) => const AddDeviceView(),
         },
       ),
     ),

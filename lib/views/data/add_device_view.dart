@@ -9,7 +9,8 @@ import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {
-  const AddDeviceView({super.key});
+  final List<Paddock> userPaddocks;
+  const AddDeviceView({super.key, required this.userPaddocks});
 
   @override
   State<AddDeviceView> createState() => _AddDeviceViewState();
@@ -79,8 +80,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
-      userPaddocks =
-          await DFDataProvider().getUserPaddocks(FirebaseAuthProvider().currentUser!.email);
+      userPaddocks = widget.userPaddocks;
 
       // Create a list of DropdownMenuItem widgets with the values from the userPaddocks list as strings
       List<DropdownMenuItem<String>> items = userPaddocks.map((Paddock userPaddock) {
