@@ -24,21 +24,28 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
   @override
   Widget build(BuildContext context) {
     return ExpansionTile(
-      title: Text(widget.title),
+      title: Row(children: [
+        Text(widget.title),
+        const Spacer(),
+        expanded
+            ? IconButton(
+                icon: const Icon(
+                  Icons.edit,
+                ),
+                onPressed: () async {},
+              )
+            : const Spacer(),
+      ]),
       shape: Border.all(color: Colors.transparent),
-      onExpansionChanged: (value) => expanded = value,
+      onExpansionChanged: (value) {
+        setState(() {
+          expanded = value;
+        });
+      },
       leading: CircleAvatar(
         backgroundColor: MyTheme.primaryColor,
         child: const Text('P'),
       ),
-      trailing: expanded
-          ? IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () {
-                // Handle edit button press
-              },
-            )
-          : null,
       children: <Widget>[
         ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
