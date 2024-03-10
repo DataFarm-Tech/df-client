@@ -7,8 +7,8 @@ import 'package:datafarm/services/auth/auth_exceptions.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
-import 'package:datafarm/helpers/loading/loading_screen.dart';
-import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/utils/loading/loading_screen.dart';
+import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
 class RegisterView extends StatefulWidget {

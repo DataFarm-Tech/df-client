@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
