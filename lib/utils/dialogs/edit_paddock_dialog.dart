@@ -1,0 +1,87 @@
+import 'dart:async';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/dialogs/delete_dialog.dart';
+import 'package:flutter/material.dart';
+
+class EditPaddockDialog extends StatefulWidget {
+  const EditPaddockDialog({Key? key}) : super(key: key);
+
+  @override
+  EditPaddockDialogState createState() => EditPaddockDialogState();
+}
+
+class EditPaddockDialogState extends State<EditPaddockDialog> {
+  final TextEditingController paddockNameController = TextEditingController();
+
+  //handle adding new paddock
+  Future<String> handleEditPaddock() async {
+    try {
+      return "success";
+    } on TimeoutException catch (_) {
+      return "Request timed out";
+    } catch (e) {
+      return "Error occurred: $e";
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Text('Edit Paddock'),
+          const Spacer(),
+          IconButton(
+            onPressed: () async {
+              final shouldDelete = await showDeletePaddockDialog(context);
+              if (shouldDelete) {
+                // Call Delete API
+              }
+            },
+            icon: const Icon(
+              Icons.delete,
+            ),
+          ),
+        ],
+      ),
+      content: IntrinsicHeight(
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: paddockNameController,
+              validator: (value) {
+                if (value != null && value.isEmpty) {
+                  return "Please enter a name";
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                labelText: 'New Paddock Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            Navigator.pop(context, true);
+
+            //handle adding new paddock
+            final response = await handleEditPaddock();
+          },
+          child: const Text('Update'),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context, false);
+          },
+          child: const Text('Cancel'),
+        ),
+      ],
+    );
+  }
+}

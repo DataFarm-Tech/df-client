@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
-import 'package:datafarm/themes/theme.dart';
+import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
 class LoginView extends StatefulWidget {

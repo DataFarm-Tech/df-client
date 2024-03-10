@@ -119,7 +119,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   onSelected: (value) async {
                     switch (value) {
                       case MenuAction.delete:
-                        final shouldDelete = await showDeleteDialog(context);
+                        final shouldDelete = await showDeleteDeviceDialog(context);
                         if (shouldDelete) {
                           String emailRes = '';
 

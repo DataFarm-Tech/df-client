@@ -1,10 +1,10 @@
-import 'package:datafarm/constants/routes.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
+import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/views/other/setup_view.dart';
@@ -170,7 +170,14 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.of(context).pushNamed(addDeviceRoute).then((_) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AddDeviceView(
+                userPaddocks: userPaddocks,
+              ),
+            ),
+          ).then((_) {
             refresh();
           });
         },
