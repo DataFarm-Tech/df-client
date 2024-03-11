@@ -306,7 +306,6 @@ class DFDataProvider implements DataProvider {
         var response = await makeRequest(
           '${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
         );
-        // print('${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}');
         if (response.statusCode == 200) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
           List<Node> paddockNodes = List.empty(growable: true);
@@ -324,6 +323,53 @@ class DFDataProvider implements DataProvider {
       return allNodes;
     } catch (e) {
       rethrow;
+    }
+  }
+
+  @override
+  Future<String> updatePaddock(String paddockId, String paddockName) async {
+    try {
+      final response = await http
+          .patch(
+            Uri.parse('${appSettings.host}/$updatePaddockEndPoint'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'paddockId': paddockId,
+              'paddockName': paddockName,
+            }),
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+      return "Paddock update failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<String> deletePaddock(String paddockId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('${appSettings.host}/$deletePaddockEndPoint/$paddockId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+      return "Paddock delete failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
     }
   }
 }

@@ -150,7 +150,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                       child: Card(
                         elevation: 4,
                         child: MyExpansionTile(
-                          title: userPaddocks[index].paddockName,
+                          paddock: userPaddocks[index],
                           nodes: allNodes[index],
                           refresh: refresh,
                         ),

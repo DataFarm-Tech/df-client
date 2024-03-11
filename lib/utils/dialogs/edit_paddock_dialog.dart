@@ -1,11 +1,12 @@
 import 'dart:async';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
 class EditPaddockDialog extends StatefulWidget {
-  const EditPaddockDialog({Key? key}) : super(key: key);
+  final String paddockId;
+  const EditPaddockDialog({Key? key, required this.paddockId}) : super(key: key);
 
   @override
   EditPaddockDialogState createState() => EditPaddockDialogState();
@@ -14,10 +15,24 @@ class EditPaddockDialog extends StatefulWidget {
 class EditPaddockDialogState extends State<EditPaddockDialog> {
   final TextEditingController paddockNameController = TextEditingController();
 
-  //handle adding new paddock
   Future<String> handleEditPaddock() async {
     try {
-      return "success";
+      return await DFDataProvider().updatePaddock(
+        widget.paddockId,
+        paddockNameController.text,
+      );
+    } on TimeoutException catch (_) {
+      return "Request timed out";
+    } catch (e) {
+      return "Error occurred: $e";
+    }
+  }
+
+  Future<String> handleDeletePaddock() async {
+    try {
+      return await DFDataProvider().deletePaddock(
+        widget.paddockId,
+      );
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
@@ -36,12 +51,16 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
             onPressed: () async {
               final shouldDelete = await showDeletePaddockDialog(context);
               if (shouldDelete) {
-                // Call Delete API
+                final response = await handleDeletePaddock();
+                if (context.mounted) {
+                  Navigator.of(context).pop(true);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    mySnackBar(response),
+                  );
+                }
               }
             },
-            icon: const Icon(
-              Icons.delete,
-            ),
+            icon: const Icon(Icons.delete),
           ),
         ],
       ),
@@ -68,10 +87,13 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
       actions: [
         TextButton(
           onPressed: () async {
-            Navigator.pop(context, true);
-
-            //handle adding new paddock
             final response = await handleEditPaddock();
+            if (context.mounted) {
+              Navigator.of(context).pop(true);
+              ScaffoldMessenger.of(context).showSnackBar(
+                mySnackBar(response),
+              );
+            }
           },
           child: const Text('Update'),
         ),
