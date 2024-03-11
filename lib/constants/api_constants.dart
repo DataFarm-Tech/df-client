@@ -22,6 +22,7 @@ const postPhMoistureByTimeEndPoint = 'node/get/data-time';
 const postNewNodeEndPoint = 'node/add';
 const postNewPaddockEndPoint = 'paddock/add';
 const postNewUserEndPoint = 'user/add';
+const updatePaddockEndPoint = 'paddock/update';
 
 // DELETE
 const deleteNodeEndPoint = 'node/delete';

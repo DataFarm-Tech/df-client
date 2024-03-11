@@ -26,16 +26,14 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceDataByTime(
-      String nodeId, String level, String duration) {
+  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration) {
     return provider.getDeviceDataByTime(nodeId, level, duration);
   }
 
   @override
-  Future<http.Response> postNewNode(String nodeId, String email,
-      String nodeName, String coordinates, String paddockName) {
-    return provider.postNewNode(
-        nodeId, email, nodeName, coordinates, paddockName);
+  Future<http.Response> postNewNode(
+      String nodeId, String email, String nodeName, String coordinates, String paddockName) {
+    return provider.postNewNode(nodeId, email, nodeName, coordinates, paddockName);
   }
 
   @override
@@ -61,5 +59,10 @@ class DataService implements DataProvider {
   @override
   Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks) {
     return provider.getPaddockNodes(paddocks);
+  }
+
+  @override
+  Future<String> updatePaddock(String paddockId, String paddockName) {
+    return provider.updatePaddock(paddockId, paddockName);
   }
 }

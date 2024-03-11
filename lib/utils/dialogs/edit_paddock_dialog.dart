@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:flutter/material.dart';
 
 class EditPaddockDialog extends StatefulWidget {
-  const EditPaddockDialog({Key? key}) : super(key: key);
+  final String paddockId;
+  const EditPaddockDialog({Key? key, required this.paddockId}) : super(key: key);
 
   @override
   EditPaddockDialogState createState() => EditPaddockDialogState();
@@ -14,8 +14,20 @@ class EditPaddockDialog extends StatefulWidget {
 class EditPaddockDialogState extends State<EditPaddockDialog> {
   final TextEditingController paddockNameController = TextEditingController();
 
-  //handle adding new paddock
   Future<String> handleEditPaddock() async {
+    try {
+      return await DFDataProvider().updatePaddock(
+        widget.paddockId,
+        paddockNameController.text,
+      );
+    } on TimeoutException catch (_) {
+      return "Request timed out";
+    } catch (e) {
+      return "Error occurred: $e";
+    }
+  }
+
+  Future<String> handleDeletePaddock() async {
     try {
       return "success";
     } on TimeoutException catch (_) {
@@ -39,9 +51,7 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
                 // Call Delete API
               }
             },
-            icon: const Icon(
-              Icons.delete,
-            ),
+            icon: const Icon(Icons.delete),
           ),
         ],
       ),
