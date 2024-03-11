@@ -31,4 +31,6 @@ abstract class DataProvider {
   Future<http.Response> exportNodeData(String nodeId);
 
   Future<String> updatePaddock(String paddockId, String paddockName);
+
+  Future<String> deletePaddock(String paddockId);
 }

@@ -30,7 +30,9 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
 
   Future<String> handleDeletePaddock() async {
     try {
-      return "success";
+      return await DFDataProvider().deletePaddock(
+        widget.paddockId,
+      );
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
@@ -49,7 +51,13 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
             onPressed: () async {
               final shouldDelete = await showDeletePaddockDialog(context);
               if (shouldDelete) {
-                // Call Delete API
+                final response = await handleDeletePaddock();
+                if (context.mounted) {
+                  Navigator.of(context).pop(true);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    mySnackBar(response),
+                  );
+                }
               }
             },
             icon: const Icon(Icons.delete),
@@ -81,10 +89,10 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
           onPressed: () async {
             final response = await handleEditPaddock();
             if (context.mounted) {
+              Navigator.of(context).pop(true);
               ScaffoldMessenger.of(context).showSnackBar(
                 mySnackBar(response),
               );
-              Navigator.of(context).pop(true);
             }
           },
           child: const Text('Update'),
