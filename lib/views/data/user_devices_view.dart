@@ -7,7 +7,6 @@ import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
-import 'package:datafarm/views/other/setup_view.dart';
 import 'package:datafarm/widgets/expansion_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -88,16 +87,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               leading: const Icon(Icons.account_circle),
               onTap: () {
                 Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('Setup'),
-              leading: const Icon(Icons.phonelink_setup),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SetupView()),
-                );
               },
             ),
             ListTile(

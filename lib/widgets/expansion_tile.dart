@@ -34,7 +34,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                   Icons.edit,
                 ),
                 onPressed: () async {
-                  showDialog(
+                  await showDialog(
                     context: context,
                     builder: (BuildContext context) {
                       return EditPaddockDialog(

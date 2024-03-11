@@ -1,3 +1,6 @@
+import 'package:datafarm/main.dart';
+import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
+import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 
@@ -9,7 +12,7 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  bool useMetricSystem = true;
+  bool darkMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -20,45 +23,58 @@ class _SettingsViewState extends State<SettingsView> {
       body: SettingsList(
         sections: [
           SettingsSection(
-            title: const Text('General'),
-            tiles: <SettingsTile>[
-              SettingsTile.navigation(
-                leading: const Icon(Icons.language),
-                title: const Text('Language'),
-                value: const Text('English'),
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.brightness_4_outlined),
-                title: const Text('Theme'),
-                value: const Text('Light'),
-              ),
-            ],
-          ),
-          SettingsSection(
-            title: const Text('Units'),
+            title: const Text('Theme'),
             tiles: <SettingsTile>[
               SettingsTile.switchTile(
                 onToggle: (value) {
                   setState(() {
-                    useMetricSystem = !useMetricSystem;
+                    darkMode = !darkMode;
                   });
                 },
-                initialValue: useMetricSystem,
-                leading: const Icon(Icons.numbers),
-                title: const Text('Use metric system'),
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.dew_point),
-                title: const Text('Degree units'),
-                value: const Text('Celcius'),
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.star_border_outlined),
-                title: const Text('Some setting'),
-                value: const Text('Default'),
+                initialValue: darkMode,
+                leading: const Icon(Icons.brightness_4),
+                title: const Text('Dark mode'),
               ),
             ],
-          )
+          ),
+          SettingsSection(
+            title: const Text('Bridge Setup'),
+            tiles: <SettingsTile>[
+              SettingsTile.navigation(
+                leading: const Icon(Icons.bluetooth),
+                title: const Text('Connect to Bridge'),
+                value: const Text('Not connected'),
+                onPressed: (context) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BTScanner(),
+                    ),
+                  );
+                  return true;
+                },
+              ),
+              SettingsTile.navigation(
+                leading: const Icon(Icons.upload_rounded),
+                title: const Text('Send to Bridge'),
+                // value: const Text('Not connected'),
+              ),
+              SettingsTile.navigation(
+                leading: const Icon(Icons.numbers),
+                title: const Text('Bridge Serial Number'),
+                value: Text(appSettings.bridgeSerialNumber),
+                onPressed: (context) async {
+                  await showDialog(
+                    context: context,
+                    builder: (context) {
+                      return const EditSerialNumberDialog();
+                    },
+                  );
+                  setState(() {});
+                },
+              ),
+            ],
+          ),
         ],
       ),
     );
