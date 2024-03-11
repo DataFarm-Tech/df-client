@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
 class EditPaddockDialog extends StatefulWidget {
@@ -78,10 +79,13 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
       actions: [
         TextButton(
           onPressed: () async {
-            Navigator.pop(context, true);
-
-            //handle adding new paddock
             final response = await handleEditPaddock();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                mySnackBar(response),
+              );
+              Navigator.of(context).pop(true);
+            }
           },
           child: const Text('Update'),
         ),

@@ -41,7 +41,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                         paddockId: widget.paddock.paddockId,
                       );
                     },
-                  );
+                  ).then((_) => widget.refresh());
                 },
               )
             : const Spacer(),
