@@ -57,6 +57,20 @@ class DFDataProvider implements DataProvider {
     String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     String startDate;
+    if (level == "Top Soil") 
+    {
+      level = 'level1';  
+    }
+
+    else if (level == "Middle Soil")
+    {
+      level = 'level2';
+    }
+
+    else if (level == "Bottom Soil")
+    {
+      level = 'level3';
+    }
 
     if (duration == "Past Day") {
       // If Past Day, set start date to yesterday
