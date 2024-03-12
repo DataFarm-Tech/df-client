@@ -3,7 +3,8 @@
 	"files.autoSave": "off",
 	"editor.codeActionsOnSave": {
 		"source.fixAll": "explicit"
-	}
+	},
+	"colorWheel.settings.workspaceColor": "hsl(307,87%,22%)"
 	
 	
 }

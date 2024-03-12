@@ -31,8 +31,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   bool isLoading = false;
 
   //for the dropdown
-  List<String> levels = ["level1", "level2", "level3"];
-  String selectedLevel = "level1";
+  List<String> levels = ["Top Soil", "Middle Soil", "Bottom Soil"];
+  String selectedLevel = "Top Soil";
 
   List<String> times = ["Past Day", "Past Week", "Past Month", "Past Year"];
   String selectedTime = "Past Year";
