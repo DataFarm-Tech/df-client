@@ -192,7 +192,7 @@ class DFDataProvider implements DataProvider {
               'paddockName': paddockName,
               'email': email,
               'gps': coordinates,
-              'bsn': bridgeSerialNumber,
+              'bridgeId': bridgeSerialNumber,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
