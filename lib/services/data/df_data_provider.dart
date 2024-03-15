@@ -57,18 +57,11 @@ class DFDataProvider implements DataProvider {
     String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     String startDate;
-    if (level == "Top Soil") 
-    {
-      level = 'level1';  
-    }
-
-    else if (level == "Middle Soil")
-    {
+    if (level == "Top Soil") {
+      level = 'level1';
+    } else if (level == "Middle Soil") {
       level = 'level2';
-    }
-
-    else if (level == "Bottom Soil")
-    {
+    } else if (level == "Bottom Soil") {
       level = 'level3';
     }
 
@@ -177,7 +170,13 @@ class DFDataProvider implements DataProvider {
   //       }));
   // }
   Future<http.Response> postNewNode(
-      String nodeId, String email, String nodeName, String coordinates, String paddockName) async {
+    String nodeId,
+    String email,
+    String nodeName,
+    String coordinates,
+    String paddockName,
+    String bridgeSerialNumber,
+  ) async {
     //perform post request
     try {
       final response = await http
@@ -193,6 +192,7 @@ class DFDataProvider implements DataProvider {
               'paddockName': paddockName,
               'email': email,
               'gps': coordinates,
+              'bsn': bridgeSerialNumber,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request

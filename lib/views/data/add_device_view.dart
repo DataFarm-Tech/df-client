@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:datafarm/main.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
@@ -165,8 +166,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         String locationCoord =
             await SaveLocToggleBar.toggleBarKey.currentState?.getCoordinates() ?? "disabled";
 
-        final response = await DFDataProvider().postNewNode(_serialNum.text,
-            FirebaseAuthProvider().currentUser!.email, _nodeName.text, locationCoord, paddock!);
+        final response = await DFDataProvider().postNewNode(
+            _serialNum.text,
+            FirebaseAuthProvider().currentUser!.email,
+            _nodeName.text,
+            locationCoord,
+            paddock!,
+            appSettings.bridgeSerialNumber);
         return response.body;
       }
       return ""; // Return an empty string if validation fails

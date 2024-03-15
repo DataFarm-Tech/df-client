@@ -18,6 +18,7 @@ abstract class DataProvider {
     String nodeName,
     String coordinates,
     String paddockName,
+    String bridgeSerialNumber,
   );
 
   Future<List<Paddock>> getUserPaddocks(String email);
