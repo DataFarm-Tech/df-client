@@ -27,13 +27,14 @@ class _BTScannerState extends State<BTScanner> {
   Future<void> scanDevices() async {
     await FlutterBluePlus.startScan(androidUsesFineLocation: false);
     FlutterBluePlus.scanResults.listen((results) {
+      devices.clear();
       for (ScanResult result in results) {
-        if (!devices.contains(result.device)) {
-          setState(() {
-            devices.add(result.device);
-          });
+        var device = result.device;
+        if (device.advName.isNotEmpty && devices.every((e) => e.advName != device.advName)) {
+          devices.add(device);
         }
       }
+      setState(() {});
     });
   }
 
