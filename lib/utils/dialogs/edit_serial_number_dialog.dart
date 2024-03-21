@@ -39,7 +39,7 @@ class _EditSerialNumberDialogState extends State<EditSerialNumberDialog> {
       actions: [
         TextButton(
           onPressed: () async {
-            appSettings.bridgeSerialNumber = serialNumberController.text;
+            appSettings.bridgeId = serialNumberController.text;
             if (context.mounted) {
               Navigator.of(context).pop(true);
               ScaffoldMessenger.of(context).showSnackBar(

@@ -62,7 +62,7 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsTile.navigation(
                 leading: const Icon(Icons.numbers),
                 title: const Text('Bridge Serial Number'),
-                value: Text(appSettings.bridgeSerialNumber),
+                value: Text(appSettings.bridgeId),
                 onPressed: (context) async {
                   await showDialog(
                     context: context,

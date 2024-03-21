@@ -172,7 +172,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
             _nodeName.text,
             locationCoord,
             paddock!,
-            appSettings.bridgeSerialNumber);
+            appSettings.bridgeId);
         return response.body;
       }
       return ""; // Return an empty string if validation fails
