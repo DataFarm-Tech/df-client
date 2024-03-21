@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/main.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
