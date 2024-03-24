@@ -14,6 +14,7 @@ class EditPaddockDialog extends StatefulWidget {
 
 class EditPaddockDialogState extends State<EditPaddockDialog> {
   final TextEditingController paddockNameController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>(); // Add form key
 
   Future<String> handleEditPaddock() async {
     try {
@@ -64,35 +65,40 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
           ),
         ],
       ),
-      content: IntrinsicHeight(
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: paddockNameController,
-              validator: (value) {
-                if (value != null && value.isEmpty) {
-                  return "Please enter a name";
-                }
-                return null;
-              },
-              decoration: const InputDecoration(
-                labelText: 'New Paddock Name',
-                border: OutlineInputBorder(),
+      content: Form( // Wrap with Form widget
+        key: _formKey, // Assign the key
+        child: IntrinsicHeight(
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              TextFormField(
+                controller: paddockNameController,
+                validator: (value) {
+                  if (value != null && value.isEmpty) {
+                    return "Please enter a name";
+                  }
+                  return null;
+                },
+                decoration: const InputDecoration(
+                  labelText: 'New Paddock Name',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () async {
-            final response = await handleEditPaddock();
-            if (context.mounted) {
-              Navigator.of(context).pop(true);
-              ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar(response),
-              );
+            if (_formKey.currentState!.validate()) { // Validate form
+              final response = await handleEditPaddock();
+              if (context.mounted) {
+                Navigator.of(context).pop(true);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  mySnackBar(response),
+                );
+              }
             }
           },
           child: const Text('Update'),
