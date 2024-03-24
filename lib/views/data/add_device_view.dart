@@ -8,6 +8,7 @@ import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   //to store api response after adding new node
   bool _isLoading = false; //bool variable created
-  final bool _isLoadingPaddock = false; //bool variable created
 
   List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
@@ -185,36 +185,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     }
   }
 
-  //to display popup after adding device
-  Future<void> _showSuccessDialog(String res) async {
-    res = res.replaceAll('"', '');
-
-    String title = "";
-    //request was successful
-    if (res.toLowerCase().contains('successfully')) {
-      title = "Successful";
-    } else {
-      title = "Failed";
-    }
-    await showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(res),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close the dialog
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -268,39 +238,38 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    if (!_isLoadingPaddock)
-                      FutureBuilder(
-                          future: _paddockDropDown,
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) {
-                              return const CircularProgressIndicator(); // Show a loader while data is being fetched
-                            } else if (snapshot.hasError) {
-                              return Text('Error: ${snapshot.error}');
-                            } else {
-                              return DropdownButtonFormField<String>(
-                                value: paddock,
-                                onChanged: (String? newValue) {
-                                  // When a new item is selected from the dropdown
-                                  if (newValue != 'Add Paddock') {
-                                    paddock = newValue;
-                                  } else {
-                                    previousPaddock = paddock;
-                                    setState(() {
-                                      paddock = null;
-                                    });
-                                    _handleAddPaddockBtnClick(
-                                        context); // Handle the "Add Paddock" action here
-                                  }
-                                },
-                                items: snapshot.data ?? [],
-                                decoration: InputDecoration(
-                                  labelText:
-                                      paddock == null ? 'Create New Paddock' : 'Select Paddock',
-                                  border: const OutlineInputBorder(),
-                                ),
-                              );
-                            }
-                          })
+                    FutureBuilder(
+                        future: _paddockDropDown,
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const CircularProgressIndicator(); // Show a loader while data is being fetched
+                          } else if (snapshot.hasError) {
+                            return Text('Error: ${snapshot.error}');
+                          } else {
+                            return DropdownButtonFormField<String>(
+                              value: paddock,
+                              onChanged: (String? newValue) {
+                                // When a new item is selected from the dropdown
+                                if (newValue != 'Add Paddock') {
+                                  paddock = newValue;
+                                } else {
+                                  previousPaddock = paddock;
+                                  setState(() {
+                                    paddock = null;
+                                  });
+                                  _handleAddPaddockBtnClick(
+                                      context); // Handle the "Add Paddock" action here
+                                }
+                              },
+                              items: snapshot.data ?? [],
+                              decoration: InputDecoration(
+                                labelText:
+                                    paddock == null ? 'Create New Paddock' : 'Select Paddock',
+                                border: const OutlineInputBorder(),
+                              ),
+                            );
+                          }
+                        })
                   ],
                 ),
               ),
@@ -321,14 +290,16 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                   await showBridgeIdNotConfiguredDialog(context);
                                 }
                               } else {
-                                String res = await handleAddDevice();
+                                String response = await handleAddDevice();
                                 setState(() {
                                   _isLoading = false;
                                 });
-                                if (res != "") {
-                                  await _showSuccessDialog(res);
+                                if (response.isNotEmpty) {
                                   if (context.mounted) {
                                     Navigator.of(context).pop();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      mySnackBar(response),
+                                    );
                                   }
                                 }
                               }
