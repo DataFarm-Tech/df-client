@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/utils/dialogs/generic_dialog.dart';
 
-Future<void> showPasswordResetEmailSentDialog(BuildContext context) {
+Future<void> showBridgeIdNotConfiguredDialog(BuildContext context) {
   return showGenericDialog(
     context: context,
     title: 'Bridge not configured',

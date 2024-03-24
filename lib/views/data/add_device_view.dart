@@ -7,6 +7,7 @@ import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
+import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
 import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -315,14 +316,18 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                 _isLoading = true;
                               });
 
-                              String res = await handleAddDevice();
-                              setState(() {
-                                _isLoading = false;
-                              });
-                              if (res != "") {
-                                await _showSuccessDialog(res);
-                                if (context.mounted) {
-                                  Navigator.of(context).pop();
+                              if (appSettings.bridgeId == defaultBridgeId) {
+                                await showBridgeIdNotConfiguredDialog(context);
+                              } else {
+                                String res = await handleAddDevice();
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                                if (res != "") {
+                                  await _showSuccessDialog(res);
+                                  if (context.mounted) {
+                                    Navigator.of(context).pop();
+                                  }
                                 }
                               }
                             },
