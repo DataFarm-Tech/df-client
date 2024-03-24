@@ -31,6 +31,9 @@ const deletePaddockEndPoint = 'paddock/delete';
 //connection timeout duration limit
 const timeoutSeconds = Duration(seconds: 10);
 
-// BRIDGE CONSTANTS
+// BRIDGE
 const bridgeIdFile = 'bridgeId.txt';
 const defaultBridgeId = 'bsn123';
+
+// SNACKBAR
+const defaultSnackBarDuration = 3;
