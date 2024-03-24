@@ -30,3 +30,6 @@ const deletePaddockEndPoint = 'paddock/delete';
 
 //connection timeout duration limit
 const timeoutSeconds = Duration(seconds: 10);
+
+// LOCAL STORAGE CONSTANTS
+const bridgeIdFile = 'bridgeId.txt';
