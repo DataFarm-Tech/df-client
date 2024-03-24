@@ -1,4 +1,4 @@
-import 'package:datafarm/main.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
@@ -39,7 +39,7 @@ class _EditSerialNumberDialogState extends State<EditSerialNumberDialog> {
       actions: [
         TextButton(
           onPressed: () async {
-            appSettings.bridgeId = serialNumberController.text;
+            await AppSettings().setBridgeId(serialNumberController.text);
             if (context.mounted) {
               Navigator.of(context).pop(true);
               ScaffoldMessenger.of(context).showSnackBar(
