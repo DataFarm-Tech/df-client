@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:datafarm/constants/app_contansts.dart';
-import 'package:datafarm/main.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
@@ -174,7 +174,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
             _nodeName.text,
             locationCoord,
             paddock!,
-            await appSettings.getBridgeId());
+            await AppSettings().getBridgeId());
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -316,7 +316,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                                 _isLoading = true;
                               });
 
-                              if (await appSettings.getBridgeId() == defaultBridgeId) {
+                              if (await AppSettings().getBridgeId() == defaultBridgeId) {
                                 if (context.mounted) {
                                   await showBridgeIdNotConfiguredDialog(context);
                                 }

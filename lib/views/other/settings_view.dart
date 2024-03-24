@@ -1,4 +1,4 @@
-import 'package:datafarm/main.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +17,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   void initState() async {
-    bridgeId = await appSettings.getBridgeId();
+    bridgeId = await AppSettings().getBridgeId();
     super.initState();
   }
 

@@ -18,13 +18,12 @@ import 'package:datafarm/views/auth/register_view.dart';
 import 'package:datafarm/views/auth/verify_email_view.dart';
 import 'package:provider/provider.dart';
 
-final AppSettings appSettings = AppSettings();
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   runApp(
     ChangeNotifierProvider(
-      create: (context) => appSettings,
+      create: (context) => AppSettings(),
       child: MaterialApp(
         title: 'My Notes',
         theme: ThemeData(

@@ -1,5 +1,4 @@
 import 'package:datafarm/constants/app_settings.dart';
-import 'package:datafarm/main.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -37,7 +36,7 @@ class _DevToolsViewState extends State<DevToolsView> {
               ),
               ElevatedButton(
                 onPressed: () {
-                  appSettings.host = hostController.text;
+                  AppSettings().host = hostController.text;
                 },
                 child: const Text('Update Host'),
               ),
