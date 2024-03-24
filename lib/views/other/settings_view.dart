@@ -13,11 +13,16 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
-  var bridgeId = "";
+  late Future<String> bridgeId;
+
+  void refresh() {
+    bridgeId = AppSettings().getBridgeId();
+    setState(() {});
+  }
 
   @override
-  void initState() async {
-    bridgeId = await AppSettings().getBridgeId();
+  void initState() {
+    refresh();
     super.initState();
   }
 
@@ -69,15 +74,21 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsTile.navigation(
                 leading: const Icon(Icons.numbers),
                 title: const Text('Bridge Serial Number'),
-                value: Text(bridgeId),
+                value: FutureBuilder<String>(
+                  future: bridgeId,
+                  builder: (context, snapshot) {
+                    return Text(snapshot.hasData ? snapshot.data! : '');
+                  },
+                ),
                 onPressed: (context) async {
                   await showDialog(
                     context: context,
                     builder: (context) {
                       return const EditSerialNumberDialog();
                     },
-                  );
-                  setState(() {});
+                  ).then((_) {
+                    refresh();
+                  });
                 },
               ),
             ],
