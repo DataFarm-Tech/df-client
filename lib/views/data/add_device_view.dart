@@ -28,9 +28,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //form keys
   final _addDeviceFormkey = GlobalKey<FormState>();
 
-  //to store api response after adding new node
-  bool _isLoading = false; //bool variable created
-
   List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
   late List<String?> _paddockDropDownString;
@@ -278,36 +275,26 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               Column(
                 children: [
                   Center(
-                    child: !_isLoading
-                        ? ElevatedButton(
-                            onPressed: () async {
-                              setState(() {
-                                _isLoading = true;
-                              });
-
-                              if (await AppSettings().getBridgeId() == defaultBridgeId) {
-                                if (context.mounted) {
-                                  await showBridgeIdNotConfiguredDialog(context);
-                                }
-                              } else {
-                                String response = await handleAddDevice();
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                                if (response.isNotEmpty) {
-                                  if (context.mounted) {
-                                    Navigator.of(context).pop();
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      mySnackBar(response),
-                                    );
-                                  }
-                                }
-                              }
-                            },
-                            child: const Text('Add'),
-                          )
-                        : const CircularProgressIndicator(),
-                  ),
+                      child: ElevatedButton(
+                    onPressed: () async {
+                      if (await AppSettings().getBridgeId() == defaultBridgeId) {
+                        if (context.mounted) {
+                          await showBridgeIdNotConfiguredDialog(context);
+                        }
+                      } else {
+                        String response = await handleAddDevice();
+                        if (response.isNotEmpty) {
+                          if (context.mounted) {
+                            Navigator.of(context).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              mySnackBar(response),
+                            );
+                          }
+                        }
+                      }
+                    },
+                    child: const Text('Add'),
+                  )),
                 ],
               )
             ],
