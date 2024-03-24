@@ -10,7 +10,8 @@ abstract class DataProvider {
 
   Future<DeviceData> getDeviceData(String nodeId);
 
-  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration);
+  Future<DeviceData> getDeviceDataByTime(
+      String nodeId, String level, String duration);
 
   Future<http.Response> postNewNode(
     String nodeId,
@@ -32,6 +33,7 @@ abstract class DataProvider {
   Future<http.Response> exportNodeData(String nodeId);
 
   Future<String> updatePaddock(String paddockId, String paddockName);
+  Future<String> updateNodeName(String nodeId, String newNodeName);
 
   Future<String> deletePaddock(String paddockId);
 }
