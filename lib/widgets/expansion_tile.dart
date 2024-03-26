@@ -1,5 +1,6 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/theme.dart';
+import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/edit_paddock_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
@@ -66,24 +67,38 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
             return Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 0, 0),
               child: ListTile(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => DeviceDataView(
-                        nodeId: widget.nodes[index].nodeId,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => DeviceDataView(
+                          nodeId: widget.nodes[index].nodeId,
+                        ),
                       ),
+                    ).then((_) => widget.refresh());
+                  },
+                  title: Text(
+                    widget.nodes[index].nodeName,
+                  ),
+                  leading: CircleAvatar(
+                    backgroundColor: MyTheme.secondaryColor,
+                    child: const Text('N'),
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(
+                      Icons.edit,
                     ),
-                  ).then((_) => widget.refresh());
-                },
-                title: Text(
-                  widget.nodes[index].nodeName,
-                ),
-                leading: CircleAvatar(
-                  backgroundColor: MyTheme.secondaryColor,
-                  child: const Text('N'),
-                ),
-              ),
+                    onPressed: () async {
+                      await showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return EditNodeNameDialog(
+                              nodeId: widget.nodes[index].nodeId,
+                              nodes: widget.nodes);
+                        },
+                      ).then((_) => widget.refresh());
+                    },
+                  )),
             );
           },
         ),

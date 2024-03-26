@@ -39,17 +39,21 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   @override
   void initState() {
-    deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+    deviceData = DFDataProvider()
+        .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
   }
 
-  Future<void> refresh() async {
-    setState(() {
-      isLoading = true; // Set loading to true while awaiting
-    });
+  Future<void> refresh({bool pullDown = true}) async {
+    if (!pullDown) {
+      setState(() {
+        isLoading = true; // Set loading to true while awaiting
+      });
+    }
 
     try {
-      deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+      deviceData = DFDataProvider()
+          .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
 
       await deviceData; // Await the Future to wait for completion
     } finally {
@@ -119,13 +123,15 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   onSelected: (value) async {
                     switch (value) {
                       case MenuAction.delete:
-                        final shouldDelete = await showDeleteDeviceDialog(context);
+                        final shouldDelete =
+                            await showDeleteDeviceDialog(context);
                         if (shouldDelete) {
                           String emailRes = '';
 
                           //display export data or not dialog
                           if (!context.mounted) return;
-                          final shouldExport = await showExportDataDialog(context);
+                          final shouldExport =
+                              await showExportDataDialog(context);
                           if (shouldExport && context.mounted) {
                             emailRes = await handleExportData(context);
                           }
@@ -135,7 +141,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           });
                           try {
                             // Delete API call, Code goes here
-                            await DFDataProvider().deleteNode(widget.nodeId).then((res) async {
+                            await DFDataProvider()
+                                .deleteNode(widget.nodeId)
+                                .then((res) async {
                               // handle dialog response for user based on user selections
                               String message;
                               if (shouldExport && shouldDelete) {
@@ -145,7 +153,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                               }
 
                               // display dialog confirming email has been sent
-                              await showExportEmailResponseDialog(context, message);
+                              await showExportEmailResponseDialog(
+                                  context, message);
                               // navigate back to devices view
                               if (context.mounted) {
                                 Navigator.of(context).pop();
@@ -168,10 +177,12 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           }
                         }
                       case MenuAction.export:
-                        if (await showExportDataDialog(context) && context.mounted) {
+                        if (await showExportDataDialog(context) &&
+                            context.mounted) {
                           final emailRes = await handleExportData(context);
                           if (!context.mounted) return;
-                          await showExportEmailResponseDialog(context, emailRes);
+                          await showExportEmailResponseDialog(
+                              context, emailRes);
                         }
                     }
                   },
@@ -196,7 +207,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           if (value != null) {
                             setState(() async {
                               selectedLevel = value;
-                              await refresh();
+                              await refresh(pullDown: false);
                             });
                             // You can perform any actions based on the selected value here
                           }
@@ -209,7 +220,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           if (value != null) {
                             setState(() async {
                               selectedTime = value;
-                              await refresh();
+                              await refresh(pullDown: false);
                             });
                           }
                         }),
@@ -236,14 +247,16 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                                         sensorName: 'pH',
                                       )
                                     else
-                                      const Text("No pH data available in node"),
+                                      const Text(
+                                          "No pH data available in node"),
                                     if (deviceData.moisture.isNotEmpty)
                                       DataGraphicWidget(
                                         sensorData: deviceData.moisture,
                                         sensorName: 'Moisture',
                                       )
                                     else
-                                      const Text("No Moisture data available in node"),
+                                      const Text(
+                                          "No Moisture data available in node"),
                                   ],
                                 ),
                               ),

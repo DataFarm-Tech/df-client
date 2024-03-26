@@ -368,6 +368,37 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
+  Future<String> updateNodeName(String nodeId, String newNodeName) async {
+    try {
+      final response = await http
+          .patch(
+            Uri.parse('${appSettings.host}/$updateNodeNameEndPoint'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'nodeId': nodeId,
+              'newNodeName': newNodeName,
+            }),
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        if (response.body.contains('Duplicate entry')) {
+          return 'This entry already exists';
+        }
+        return jsonDecode(response.body);
+      }
+      return "Node name update failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      print(e);
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
   Future<String> deletePaddock(String paddockId) async {
     try {
       final response = await http.delete(

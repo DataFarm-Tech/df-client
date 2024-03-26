@@ -82,13 +82,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 ],
               ),
             ),
-            ListTile(
-              title: const Text('Profile'),
-              leading: const Icon(Icons.account_circle),
-              onTap: () {
-                Navigator.pop(context);
-              },
-            ),
+            
             ListTile(
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),
