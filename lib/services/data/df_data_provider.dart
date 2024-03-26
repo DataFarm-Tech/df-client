@@ -4,7 +4,7 @@ import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
-import 'package:datafarm/constants/app_contansts.dart';
+import 'package:datafarm/constants/app_constants.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 

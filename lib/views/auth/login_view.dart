@@ -1,4 +1,4 @@
-import 'package:datafarm/constants/app_contansts.dart';
+import 'package:datafarm/constants/app_constants.dart';
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
