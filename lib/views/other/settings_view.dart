@@ -1,4 +1,4 @@
-import 'package:datafarm/main.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +13,18 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
+  late Future<String> bridgeId;
+
+  void refresh() {
+    bridgeId = AppSettings().getBridgeId();
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    refresh();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,15 +74,21 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsTile.navigation(
                 leading: const Icon(Icons.numbers),
                 title: const Text('Bridge Serial Number'),
-                value: Text(appSettings.bridgeSerialNumber),
+                value: FutureBuilder<String>(
+                  future: bridgeId,
+                  builder: (context, snapshot) {
+                    return Text(snapshot.hasData ? snapshot.data! : '');
+                  },
+                ),
                 onPressed: (context) async {
                   await showDialog(
                     context: context,
                     builder: (context) {
                       return const EditSerialNumberDialog();
                     },
-                  );
-                  setState(() {});
+                  ).then((_) {
+                    refresh();
+                  });
                 },
               ),
             ],

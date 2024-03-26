@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:datafarm/main.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
-import 'package:datafarm/constants/api_constants.dart';
+import 'package:datafarm/constants/app_constants.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
@@ -29,8 +29,7 @@ class DFDataProvider implements DataProvider {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
-      var response =
-          await makeRequest('${appSettings.host}/$getPHEndPoint/$nodeId');
+      var response = await makeRequest('${AppSettings().host}/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.ph = payload;
@@ -38,8 +37,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch device data');
       }
 
-      response =
-          await makeRequest('${appSettings.host}/$getMoistureEndPoint/$nodeId');
+      response = await makeRequest('${AppSettings().host}/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.moisture = payload;
@@ -54,8 +52,7 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceDataByTime(
-      String nodeId, String level, String duration) async {
+  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
     String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
@@ -70,20 +67,18 @@ class DFDataProvider implements DataProvider {
 
     if (duration == "Past Day") {
       // If Past Day, set start date to yesterday
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 1)));
+      startDate = DateFormat('yyyy-MM-dd').format(DateTime.now().subtract(const Duration(days: 1)));
     } else if (duration == "Past Week") {
       // If Past Week, set start date to a week ago
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 7)));
+      startDate = DateFormat('yyyy-MM-dd').format(DateTime.now().subtract(const Duration(days: 7)));
     } else if (duration == "Past Month") {
       // If Past Month, set start date to a month ago
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 30)));
+      startDate =
+          DateFormat('yyyy-MM-dd').format(DateTime.now().subtract(const Duration(days: 30)));
     } else if (duration == "Past Year") {
       // If Past Year, set start date to a year ago
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 365)));
+      startDate =
+          DateFormat('yyyy-MM-dd').format(DateTime.now().subtract(const Duration(days: 365)));
     } else {
       // Handle unknown duration (optional)
       throw ArgumentError('Unknown duration: $duration');
@@ -92,7 +87,7 @@ class DFDataProvider implements DataProvider {
     try {
       final phResponse = await http
           .post(
-            Uri.parse('${appSettings.host}/$postPhMoistureByTimeEndPoint'),
+            Uri.parse('${AppSettings().host}/$postPhMoistureByTimeEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -115,7 +110,7 @@ class DFDataProvider implements DataProvider {
 
       final moistResponse = await http
           .post(
-            Uri.parse('${appSettings.host}/$postPhMoistureByTimeEndPoint'),
+            Uri.parse('${AppSettings().host}/$postPhMoistureByTimeEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -145,8 +140,7 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Node>> getUserNodes(String userEmail) async {
     try {
-      var response = await makeRequest(
-          '${appSettings.host}/$getUserNodesEndPoint/$userEmail');
+      var response = await makeRequest('${AppSettings().host}/$getUserNodesEndPoint/$userEmail');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Node> userDevices = List.empty(growable: true);
@@ -165,7 +159,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   // Future<http.Response> postNewNode(String nodeId, String email) async {
-  //   return http.post(Uri.parse('${appSettings.host}:$port/$postNewNodeEndPoint/'),
+  //   return http.post(Uri.parse('${AppSettings().host}:$port/$postNewNodeEndPoint/'),
   //       headers: <String, String>{
   //         'X-API-Key': apiKey,
   //         'Content-Type': 'application/json',
@@ -187,7 +181,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('${appSettings.host}/$postNewNodeEndPoint'),
+            Uri.parse('${AppSettings().host}/$postNewNodeEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -204,8 +198,7 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -216,15 +209,14 @@ class DFDataProvider implements DataProvider {
     //perform post request
     try {
       final response = await http.delete(
-        Uri.parse('${appSettings.host}/$deleteNodeEndPoint/$nodeId'),
+        Uri.parse('${AppSettings().host}/$deleteNodeEndPoint/$nodeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
       ).timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -236,7 +228,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('${appSettings.host}/$postNewPaddockEndPoint'),
+            Uri.parse('${AppSettings().host}/$postNewPaddockEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -249,8 +241,7 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -262,7 +253,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .post(
-            Uri.parse('${appSettings.host}/$postNewUserEndPoint'),
+            Uri.parse('${AppSettings().host}/$postNewUserEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -272,8 +263,7 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -284,7 +274,7 @@ class DFDataProvider implements DataProvider {
     //perform post request
     try {
       final response = await http.get(
-        Uri.parse('${appSettings.host}/$exportNodeDataEndPoint/$nodeId'),
+        Uri.parse('${AppSettings().host}/$exportNodeDataEndPoint/$nodeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
           'Content-Type': 'application/json',
@@ -292,8 +282,7 @@ class DFDataProvider implements DataProvider {
       ).timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -302,8 +291,7 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
-      var response = await makeRequest(
-              '${appSettings.host}/$getUserPaddocksEndPoint/$email')
+      var response = await makeRequest('${AppSettings().host}/$getUserPaddocksEndPoint/$email')
           .timeout(timeoutSeconds);
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
@@ -317,8 +305,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch user devices');
       }
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow;
     }
@@ -331,7 +318,7 @@ class DFDataProvider implements DataProvider {
 
       for (Paddock paddock in paddocks) {
         var response = await makeRequest(
-          '${appSettings.host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
+          '${AppSettings().host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
         );
         if (response.statusCode == 200) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
@@ -358,7 +345,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .patch(
-            Uri.parse('${appSettings.host}/$updatePaddockEndPoint'),
+            Uri.parse('${AppSettings().host}/$updatePaddockEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -374,8 +361,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Paddock update failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -386,7 +372,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .patch(
-            Uri.parse('${appSettings.host}/$updateNodeNameEndPoint'),
+            Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -405,8 +391,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Node name update failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       print(e);
       rethrow; // Rethrow the exception for further handling or logging
@@ -417,7 +402,7 @@ class DFDataProvider implements DataProvider {
   Future<String> deletePaddock(String paddockId) async {
     try {
       final response = await http.delete(
-        Uri.parse('${appSettings.host}/$deletePaddockEndPoint/$paddockId'),
+        Uri.parse('${AppSettings().host}/$deletePaddockEndPoint/$paddockId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
@@ -427,8 +412,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Paddock delete failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }

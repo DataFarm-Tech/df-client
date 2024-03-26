@@ -1,11 +1,14 @@
 import 'dart:async';
 
-import 'package:datafarm/main.dart';
+import 'package:datafarm/constants/app_constants.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
+import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/widgets/location_toggle_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -24,10 +27,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   //form keys
   final _addDeviceFormkey = GlobalKey<FormState>();
-
-  //to store api response after adding new node
-  bool _isLoading = false; //bool variable created
-  final bool _isLoadingPaddock = false; //bool variable created
 
   List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
@@ -172,7 +171,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
             _nodeName.text,
             locationCoord,
             paddock!,
-            appSettings.bridgeSerialNumber);
+            await AppSettings().getBridgeId());
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -181,36 +180,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     } catch (e) {
       return "Error occurred: $e";
     }
-  }
-
-  //to display popup after adding device
-  Future<void> _showSuccessDialog(String res) async {
-    res = res.replaceAll('"', '');
-
-    String title = "";
-    //request was successful
-    if (res.toLowerCase().contains('successfully')) {
-      title = "Successful";
-    } else {
-      title = "Failed";
-    }
-    await showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(res),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close the dialog
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -266,39 +235,38 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    if (!_isLoadingPaddock)
-                      FutureBuilder(
-                          future: _paddockDropDown,
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) {
-                              return const CircularProgressIndicator(); // Show a loader while data is being fetched
-                            } else if (snapshot.hasError) {
-                              return Text('Error: ${snapshot.error}');
-                            } else {
-                              return DropdownButtonFormField<String>(
-                                value: paddock,
-                                onChanged: (String? newValue) {
-                                  // When a new item is selected from the dropdown
-                                  if (newValue != 'Add Paddock') {
-                                    paddock = newValue;
-                                  } else {
-                                    previousPaddock = paddock;
-                                    setState(() {
-                                      paddock = null;
-                                    });
-                                    _handleAddPaddockBtnClick(
-                                        context); // Handle the "Add Paddock" action here
-                                  }
-                                },
-                                items: snapshot.data ?? [],
-                                decoration: InputDecoration(
-                                  labelText:
-                                      paddock == null ? 'Create New Paddock' : 'Select Paddock',
-                                  border: const OutlineInputBorder(),
-                                ),
-                              );
-                            }
-                          })
+                    FutureBuilder(
+                        future: _paddockDropDown,
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const CircularProgressIndicator(); // Show a loader while data is being fetched
+                          } else if (snapshot.hasError) {
+                            return Text('Error: ${snapshot.error}');
+                          } else {
+                            return DropdownButtonFormField<String>(
+                              value: paddock,
+                              onChanged: (String? newValue) {
+                                // When a new item is selected from the dropdown
+                                if (newValue != 'Add Paddock') {
+                                  paddock = newValue;
+                                } else {
+                                  previousPaddock = paddock;
+                                  setState(() {
+                                    paddock = null;
+                                  });
+                                  _handleAddPaddockBtnClick(
+                                      context); // Handle the "Add Paddock" action here
+                                }
+                              },
+                              items: snapshot.data ?? [],
+                              decoration: InputDecoration(
+                                labelText:
+                                    paddock == null ? 'Create New Paddock' : 'Select Paddock',
+                                border: const OutlineInputBorder(),
+                              ),
+                            );
+                          }
+                        })
                   ],
                 ),
               ),
@@ -307,28 +275,26 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               Column(
                 children: [
                   Center(
-                    child: !_isLoading
-                        ? ElevatedButton(
-                            onPressed: () async {
-                              setState(() {
-                                _isLoading = true;
-                              });
-
-                              String res = await handleAddDevice();
-                              setState(() {
-                                _isLoading = false;
-                              });
-                              if (res != "") {
-                                await _showSuccessDialog(res);
-                                if (context.mounted) {
-                                  Navigator.of(context).pop();
-                                }
-                              }
-                            },
-                            child: const Text('Add'),
-                          )
-                        : const CircularProgressIndicator(),
-                  ),
+                      child: ElevatedButton(
+                    onPressed: () async {
+                      if (await AppSettings().getBridgeId() == defaultBridgeId) {
+                        if (context.mounted) {
+                          await showBridgeIdNotConfiguredDialog(context);
+                        }
+                      } else {
+                        String response = await handleAddDevice();
+                        if (response.isNotEmpty) {
+                          if (context.mounted) {
+                            Navigator.of(context).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              mySnackBar(response),
+                            );
+                          }
+                        }
+                      }
+                    },
+                    child: const Text('Add'),
+                  )),
                 ],
               )
             ],
