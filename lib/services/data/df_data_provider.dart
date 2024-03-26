@@ -372,7 +372,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .patch(
-            Uri.parse('${appSettings.host}/$updateNodeNameEndPoint'),
+            Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
