@@ -3,6 +3,7 @@ import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/dialogs/delete_account_dialog.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
@@ -82,7 +83,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 ],
               ),
             ),
-            
+
             ListTile(
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),
@@ -101,6 +102,23 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 final shouldLogout = await showLogOutDialog(context);
                 if (shouldLogout && context.mounted) {
                   context.read<AuthBloc>().add(const LogOut());
+                }
+              },
+            ),
+            ListTile(
+              title: const Text('Delete Account'),
+              leading: const Icon(Icons.delete_forever,
+                  color: Color.fromARGB(255, 138, 14, 14)),
+              onTap: () async {
+                Navigator.pop(context);
+                final shouldLogout = await showDeleteAccountDialog(context);
+                if (shouldLogout) {
+                  //call delete account function
+                  await DFDataProvider().deleteUser(userEmail);
+                  if (context.mounted) {
+                    //take user to login screen
+                    context.read<AuthBloc>().add(const LogOut());
+                  }
                 }
               },
             ),

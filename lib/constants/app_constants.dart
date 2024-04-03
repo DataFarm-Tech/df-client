@@ -30,6 +30,7 @@ const updateNodeNameEndPoint = 'node/update';
 // DELETE
 const deleteNodeEndPoint = 'node/delete';
 const deletePaddockEndPoint = 'paddock/delete';
+const deleteUserEndPoint = 'user/delete';
 
 //connection timeout duration limit
 const timeoutSeconds = Duration(seconds: 10);

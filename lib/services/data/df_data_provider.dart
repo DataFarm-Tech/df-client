@@ -432,4 +432,26 @@ class DFDataProvider implements DataProvider {
       rethrow; // Rethrow the exception for further handling or logging
     }
   }
+
+  @override
+  Future<String> deleteUser(String userEmail) async {
+    try {
+      // await Future.delayed(const Duration(seconds: 3));
+      final response = await http.delete(
+        Uri.parse('${AppSettings().host}/$deleteUserEndPoint/$userEmail'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+      return "user delete failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
 }

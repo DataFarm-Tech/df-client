@@ -89,4 +89,9 @@ class DataService implements DataProvider {
   Future<String> deletePaddock(String paddockId) {
     return provider.deletePaddock(paddockId);
   }
+
+  @override
+  Future<String> deleteUser(String userEmail) {
+    return provider.deleteUser(userEmail);
+  }
 }
