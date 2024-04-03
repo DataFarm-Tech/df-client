@@ -7,10 +7,12 @@ Future<T?> showGenericDialog<T>({
   required String title,
   required String content,
   required DialogOptionBuilder optionBuilder,
+  bool dismissibleBool = true, //on default dialog can be dismissed
 }) {
   final options = optionBuilder();
   return showDialog(
     context: context,
+    barrierDismissible: dismissibleBool,
     builder: (context) {
       return AlertDialog(
         title: Text(title),
