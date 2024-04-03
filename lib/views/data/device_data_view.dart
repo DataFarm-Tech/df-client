@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
+import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
@@ -129,7 +130,12 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   onSelected: (value) async {
                     switch (value) {
                       case MenuAction.rename:
-                        // Code goes here
+                        await showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return EditNodeNameDialog(nodeId: widget.nodeId);
+                          },
+                        );
                         break;
                       case MenuAction.delete:
                         final shouldDelete =
