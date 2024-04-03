@@ -9,6 +9,7 @@ import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
 import 'package:datafarm/utils/dialogs/timeout_dialog.dart';
 import 'package:datafarm/utils/generics/custom_dropdown.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
@@ -196,8 +197,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             context.mounted) {
                           final emailRes = await handleExportData(context);
                           if (!context.mounted) return;
-                          await showExportEmailResponseDialog(
-                              context, emailRes);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            mySnackBar(emailRes),
+                          );
                         }
                     }
                   },
