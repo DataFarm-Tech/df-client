@@ -92,9 +92,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                       await showDialog(
                         context: context,
                         builder: (BuildContext context) {
-                          return EditNodeNameDialog(
-                              nodeId: widget.nodes[index].nodeId,
-                              nodes: widget.nodes);
+                          return EditNodeNameDialog(node: widget.nodes[index]);
                         },
                       ).then((_) => widget.refresh());
                     },

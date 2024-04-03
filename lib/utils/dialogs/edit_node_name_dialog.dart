@@ -5,11 +5,8 @@ import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
 class EditNodeNameDialog extends StatefulWidget {
-  final String nodeId;
-  final List<Node> nodes;
-  const EditNodeNameDialog(
-      {Key? key, required this.nodeId, required this.nodes})
-      : super(key: key);
+  final Node node;
+  const EditNodeNameDialog({Key? key, required this.node}) : super(key: key);
 
   @override
   EditNodeNameDialogState createState() => EditNodeNameDialogState();
@@ -34,7 +31,7 @@ class EditNodeNameDialogState extends State<EditNodeNameDialog> {
       try {
         return await DFDataProvider()
             .updateNodeName(
-          widget.nodeId,
+          widget.node.nodeId,
           nodeNameController.text,
         )
             .then((response) {
@@ -71,9 +68,9 @@ class EditNodeNameDialogState extends State<EditNodeNameDialog> {
                   if (value != null && value.trim().isEmpty) {
                     return "Please enter a name";
                   }
-                  if (widget.nodes.any((node) => node.nodeName == value)) {
-                    return "Node name already exists";
-                  }
+                  // if (widget.nodes.any((node) => node.nodeName == value)) {
+                  //   return "Node name already exists";
+                  // }
                   return null;
                 },
                 decoration: InputDecoration(
