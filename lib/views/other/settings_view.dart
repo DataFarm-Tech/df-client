@@ -1,4 +1,5 @@
 import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +15,11 @@ class SettingsView extends StatefulWidget {
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
   late Future<String> bridgeId;
+  late Future<String> displayName;
 
   void refresh() {
     bridgeId = AppSettings().getBridgeId();
+    displayName = AppSettings().getDisplayName();
     setState(() {});
   }
 
@@ -34,6 +37,31 @@ class _SettingsViewState extends State<SettingsView> {
       ),
       body: SettingsList(
         sections: [
+          SettingsSection(
+            title: const Text('General'),
+            tiles: <SettingsTile>[
+              SettingsTile.navigation(
+                leading: const Icon(Icons.numbers),
+                title: const Text('Display Name'),
+                value: FutureBuilder<String>(
+                  future: displayName,
+                  builder: (context, snapshot) {
+                    return Text(snapshot.hasData ? snapshot.data! : '');
+                  },
+                ),
+                onPressed: (context) async {
+                  await showDialog(
+                    context: context,
+                    builder: (context) {
+                      return const EditDisplayNameDialog();
+                    },
+                  ).then((_) {
+                    refresh();
+                  });
+                },
+              ),
+            ],
+          ),
           SettingsSection(
             title: const Text('Theme'),
             tiles: <SettingsTile>[
