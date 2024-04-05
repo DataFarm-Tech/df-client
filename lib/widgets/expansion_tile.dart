@@ -1,6 +1,5 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/theme.dart';
-import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/edit_paddock_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
@@ -73,6 +72,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                       MaterialPageRoute(
                         builder: (context) => DeviceDataView(
                           nodeId: widget.nodes[index].nodeId,
+                          nodes: widget.nodes,
                         ),
                       ),
                     ).then((_) => widget.refresh());
@@ -88,16 +88,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                     icon: const Icon(
                       Icons.edit,
                     ),
-                    onPressed: () async {
-                      await showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return EditNodeNameDialog(
-                              nodeId: widget.nodes[index].nodeId,
-                              nodes: widget.nodes);
-                        },
-                      ).then((_) => widget.refresh());
-                    },
+                    onPressed: () async {},
                   )),
             );
           },

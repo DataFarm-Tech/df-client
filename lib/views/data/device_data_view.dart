@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
+import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
@@ -12,13 +13,14 @@ import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 
-enum MenuAction { delete, export }
+enum MenuAction { edit, export, delete }
 
 class DeviceDataView extends StatefulWidget {
   // final DeviceData deviceData;
   final String nodeId;
+  final List<Node> nodes;
 
-  const DeviceDataView({super.key, required this.nodeId});
+  const DeviceDataView({super.key, required this.nodeId, required this.nodes});
 
   @override
   State<DeviceDataView> createState() => _DeviceDataViewState();
@@ -39,8 +41,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   @override
   void initState() {
-    deviceData = DFDataProvider()
-        .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+    deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
   }
 
@@ -52,8 +53,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     }
 
     try {
-      deviceData = DFDataProvider()
-          .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+      deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
 
       await deviceData; // Await the Future to wait for completion
     } finally {
@@ -88,6 +88,66 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     return res!.body;
   }
 
+  Future<void> handleDeleteDevice(BuildContext context) async {
+    final shouldDelete = await showDeleteDeviceDialog(context);
+    if (shouldDelete) {
+      String emailRes = '';
+
+      //display export data or not dialog
+      if (!context.mounted) return;
+      final shouldExport = await showExportDataDialog(context);
+      if (shouldExport && context.mounted) {
+        emailRes = await handleExportData(context);
+      }
+
+      setState(() {
+        isLoading = true;
+      });
+      try {
+        // Delete API call, Code goes here
+        await DFDataProvider().deleteNode(widget.nodeId).then((res) async {
+          // handle dialog response for user based on user selections
+          String message;
+          if (shouldExport && shouldDelete) {
+            message = "${res.body} and $emailRes";
+          } else {
+            message = res.body;
+          }
+
+          // display dialog confirming email has been sent
+          await showExportEmailResponseDialog(context, message);
+          // navigate back to devices view
+          if (context.mounted) {
+            Navigator.of(context).pop();
+          }
+        });
+      } on TimeoutException catch (_) {
+        // show dialog for timeout
+        if (context.mounted) {
+          await showTimeoutDialog(context);
+        }
+      } catch (e) {
+        // Handle other exceptions
+        if (context.mounted) {
+          await showErrorDialog(context, e.toString());
+        }
+      } finally {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> handleEditDevice(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return EditNodeNameDialog(nodeId: widget.nodeId, nodes: widget.nodes);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -108,9 +168,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                     return const [
                       PopupMenuItem<MenuAction>(
                         // parameter value
-                        value: MenuAction.delete,
+                        value: MenuAction.edit,
                         // user displayed text
-                        child: Text('Delete'),
+                        child: Text('Edit'),
                       ),
                       PopupMenuItem<MenuAction>(
                         // parameter value
@@ -118,72 +178,26 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         // user displayed text
                         child: Text('Export Data'),
                       ),
+                      PopupMenuItem<MenuAction>(
+                        // parameter value
+                        value: MenuAction.delete,
+                        // user displayed text
+                        child: Text('Delete'),
+                      ),
                     ];
                   },
                   onSelected: (value) async {
                     switch (value) {
-                      case MenuAction.delete:
-                        final shouldDelete =
-                            await showDeleteDeviceDialog(context);
-                        if (shouldDelete) {
-                          String emailRes = '';
-
-                          //display export data or not dialog
-                          if (!context.mounted) return;
-                          final shouldExport =
-                              await showExportDataDialog(context);
-                          if (shouldExport && context.mounted) {
-                            emailRes = await handleExportData(context);
-                          }
-
-                          setState(() {
-                            isLoading = true;
-                          });
-                          try {
-                            // Delete API call, Code goes here
-                            await DFDataProvider()
-                                .deleteNode(widget.nodeId)
-                                .then((res) async {
-                              // handle dialog response for user based on user selections
-                              String message;
-                              if (shouldExport && shouldDelete) {
-                                message = "${res.body} and $emailRes";
-                              } else {
-                                message = res.body;
-                              }
-
-                              // display dialog confirming email has been sent
-                              await showExportEmailResponseDialog(
-                                  context, message);
-                              // navigate back to devices view
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                              }
-                            });
-                          } on TimeoutException catch (_) {
-                            // show dialog for timeout
-                            if (context.mounted) {
-                              await showTimeoutDialog(context);
-                            }
-                          } catch (e) {
-                            // Handle other exceptions
-                            if (context.mounted) {
-                              await showErrorDialog(context, e.toString());
-                            }
-                          } finally {
-                            setState(() {
-                              isLoading = false;
-                            });
-                          }
-                        }
+                      case MenuAction.edit:
+                        await handleEditDevice(context);
                       case MenuAction.export:
-                        if (await showExportDataDialog(context) &&
-                            context.mounted) {
+                        if (await showExportDataDialog(context) && context.mounted) {
                           final emailRes = await handleExportData(context);
                           if (!context.mounted) return;
-                          await showExportEmailResponseDialog(
-                              context, emailRes);
+                          await showExportEmailResponseDialog(context, emailRes);
                         }
+                      case MenuAction.delete:
+                        await handleDeleteDevice(context);
                     }
                   },
                 ),
@@ -247,16 +261,14 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                                         sensorName: 'pH',
                                       )
                                     else
-                                      const Text(
-                                          "No pH data available in node"),
+                                      const Text("No pH data available in node"),
                                     if (deviceData.moisture.isNotEmpty)
                                       DataGraphicWidget(
                                         sensorData: deviceData.moisture,
                                         sensorName: 'Moisture',
                                       )
                                     else
-                                      const Text(
-                                          "No Moisture data available in node"),
+                                      const Text("No Moisture data available in node"),
                                   ],
                                 ),
                               ),
