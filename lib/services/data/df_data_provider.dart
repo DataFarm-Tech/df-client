@@ -393,7 +393,6 @@ class DFDataProvider implements DataProvider {
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
-      print(e);
       rethrow; // Rethrow the exception for further handling or logging
     }
   }

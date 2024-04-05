@@ -9,6 +9,7 @@ import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/export_email_response.dart';
 import 'package:datafarm/utils/dialogs/timeout_dialog.dart';
 import 'package:datafarm/utils/generics/custom_dropdown.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
@@ -107,18 +108,19 @@ class _DeviceDataViewState extends State<DeviceDataView> {
         // Delete API call, Code goes here
         await DFDataProvider().deleteNode(widget.nodeId).then((res) async {
           // handle dialog response for user based on user selections
-          String message;
+          String response;
           if (shouldExport && shouldDelete) {
-            message = "${res.body} and $emailRes";
+            response = "${res.body} and $emailRes";
           } else {
-            message = res.body;
+            response = res.body;
           }
 
-          // display dialog confirming email has been sent
-          await showExportEmailResponseDialog(context, message);
           // navigate back to devices view
           if (context.mounted) {
             Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              mySnackBar(response),
+            );
           }
         });
       } on TimeoutException catch (_) {
@@ -192,9 +194,13 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         await handleEditDevice(context);
                       case MenuAction.export:
                         if (await showExportDataDialog(context) && context.mounted) {
-                          final emailRes = await handleExportData(context);
-                          if (!context.mounted) return;
-                          await showExportEmailResponseDialog(context, emailRes);
+                          final response = await handleExportData(context);
+                          if (context.mounted) {
+                            Navigator.of(context).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              mySnackBar(response),
+                            );
+                          }
                         }
                       case MenuAction.delete:
                         await handleDeleteDevice(context);
