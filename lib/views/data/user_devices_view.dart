@@ -1,3 +1,4 @@
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
@@ -20,6 +21,7 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
+  late Future<String> displayName;
   late List<Paddock> userPaddocks;
   late List<List<Node>> allNodes;
 
@@ -27,8 +29,9 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   @override
   void initState() {
     //post user to database if they do not exist already
-    DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email);
     userEmail = FirebaseAuthProvider().currentUser!.email;
+    DFDataProvider().postUser(userEmail);
+    displayName = AppSettings().getDisplayName();
     super.initState();
   }
 
@@ -74,15 +77,17 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   Positioned(
                     bottom: 2.0,
                     left: 4.0,
-                    child: Text(
-                      userEmail,
-                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    child: FutureBuilder<String>(
+                      future: displayName,
+                      builder: (context, snapshot) {
+                        return Text(snapshot.hasData ? snapshot.data! : '');
+                      },
                     ),
                   )
                 ],
               ),
             ),
-            
+
             ListTile(
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),

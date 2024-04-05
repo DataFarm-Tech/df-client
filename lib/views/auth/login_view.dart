@@ -1,5 +1,3 @@
-import 'package:datafarm/constants/app_constants.dart';
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/routes.dart';
@@ -33,9 +31,6 @@ class _LoginViewState extends State<LoginView> {
             _email.text,
             _password.text,
           ));
-
-      // set default bridge id
-      await AppSettings().setBridgeId(defaultBridgeId);
 
       // User check existence
       // Create User entry routine
