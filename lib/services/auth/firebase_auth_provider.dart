@@ -29,10 +29,10 @@ class FirebaseAuthProvider implements AuthProvider {
         throw UserNotFoundAuthException();
       }
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'invalid-email') {
-        throw InvalidEmailAuthException();
-      } else if (e.code == 'email-already-in-use') {
+      if (e.code == 'email-already-exists') {
         throw EmailAlreadyInUseAuthException();
+      } else if (e.code == 'invalid-email') {
+        throw InvalidEmailAuthException();
       } else if (e.code == 'weak-password') {
         throw WeakPasswordAuthException();
       } else {
