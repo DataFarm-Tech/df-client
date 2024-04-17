@@ -97,7 +97,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
       //display export data or not dialog
       if (!context.mounted) return;
-      final shouldExport = await showExportDataDialog(context);
+      final shouldExport =
+          await showExportDataDialog(context, dismissibleBool: false);
       if (shouldExport && context.mounted) {
         emailRes = await handleExportData(context);
       }
