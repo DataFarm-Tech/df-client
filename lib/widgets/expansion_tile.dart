@@ -94,7 +94,8 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                         context: context,
                         builder: (BuildContext context) {
                           return EditNodeNameDialog(
-                              nodeId: widget.nodes[index].nodeId, nodes: widget.nodes);
+                              nodeId: widget.nodes[index].nodeId,
+                              nodes: widget.nodes);
                         },
                       );
                     },

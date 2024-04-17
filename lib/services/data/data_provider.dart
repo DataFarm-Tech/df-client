@@ -36,4 +36,6 @@ abstract class DataProvider {
   Future<String> updateNodeName(String nodeId, String newNodeName);
 
   Future<String> deletePaddock(String paddockId);
+
+  Future<String> deleteUser(String userEmail);
 }

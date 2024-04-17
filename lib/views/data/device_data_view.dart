@@ -41,7 +41,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   @override
   void initState() {
-    deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+    deviceData = DFDataProvider()
+        .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
   }
 
@@ -53,7 +54,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     }
 
     try {
-      deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+      deviceData = DFDataProvider()
+          .getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
 
       await deviceData; // Await the Future to wait for completion
     } finally {
@@ -192,7 +194,8 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                       case MenuAction.edit:
                         await handleEditDevice(context);
                       case MenuAction.export:
-                        if (await showExportDataDialog(context) && context.mounted) {
+                        if (await showExportDataDialog(context) &&
+                            context.mounted) {
                           final response = await handleExportData(context);
                           if (context.mounted) {
                             Navigator.of(context).pop();
@@ -201,6 +204,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                             );
                           }
                         }
+
                       case MenuAction.delete:
                         await handleDeleteDevice(context);
                     }
@@ -266,14 +270,16 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                                         sensorName: 'pH',
                                       )
                                     else
-                                      const Text("No pH data available in node"),
+                                      const Text(
+                                          "No pH data available in node"),
                                     if (deviceData.moisture.isNotEmpty)
                                       DataGraphicWidget(
                                         sensorData: deviceData.moisture,
                                         sensorName: 'Moisture',
                                       )
                                     else
-                                      const Text("No Moisture data available in node"),
+                                      const Text(
+                                          "No Moisture data available in node"),
                                   ],
                                 ),
                               ),
