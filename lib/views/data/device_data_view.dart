@@ -14,7 +14,7 @@ import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 
-enum MenuAction { delete, export, rename }
+enum MenuAction { delete, export }
 
 class DeviceDataView extends StatefulWidget {
   // final DeviceData deviceData;
@@ -110,9 +110,9 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                     return const [
                       PopupMenuItem<MenuAction>(
                         // parameter value
-                        value: MenuAction.rename,
+                        value: MenuAction.delete,
                         // user displayed text
-                        child: Text('Rename'),
+                        child: Text('Delete'),
                       ),
                       PopupMenuItem<MenuAction>(
                         // parameter value
@@ -120,24 +120,10 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                         // user displayed text
                         child: Text('Export Data'),
                       ),
-                      PopupMenuItem<MenuAction>(
-                        // parameter value
-                        value: MenuAction.delete,
-                        // user displayed text
-                        child: Text('Delete'),
-                      ),
                     ];
                   },
                   onSelected: (value) async {
                     switch (value) {
-                      case MenuAction.rename:
-                        await showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return EditNodeNameDialog(nodeId: widget.nodeId);
-                          },
-                        );
-                        break;
                       case MenuAction.delete:
                         final shouldDelete =
                             await showDeleteDeviceDialog(context);
