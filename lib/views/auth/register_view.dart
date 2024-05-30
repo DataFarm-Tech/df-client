@@ -54,8 +54,7 @@ class _RegisterViewState extends State<RegisterView> {
           if (state.exception is WeakPasswordAuthException) {
             await showErrorDialog(context, 'Weak Password');
           } else if (state.exception is EmailAlreadyInUseAuthException) {
-            await showErrorDialog(
-                context, 'Verification email already sent. Please check your email.');
+            await showErrorDialog(context, 'Email already in use');
           } else if (state.exception is InvalidEmailAuthException) {
             await showErrorDialog(context, 'Invalid email');
           } else if (state.exception is GenericAuthException) {

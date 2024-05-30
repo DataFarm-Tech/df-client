@@ -32,3 +32,15 @@ class DeviceData {
 
   DeviceData(this.nodeId, this.ph, this.moisture);
 }
+
+class LocationCoords {
+  double latitude;
+  double longitude;
+
+  LocationCoords(this.latitude, this.longitude);
+
+  @override
+  String toString() {
+    return '$latitude,$longitude';
+  }
+}

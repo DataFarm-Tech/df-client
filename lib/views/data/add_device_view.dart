@@ -9,7 +9,7 @@ import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
-import 'package:datafarm/widgets/location_toggle_bar.dart';
+import 'package:datafarm/widgets/location_provider.dart';
 import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {
@@ -24,6 +24,8 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
   late final TextEditingController _serialNum;
   late final TextEditingController _nodeName;
+  final LocationCoords _locationCoords = LocationCoords(0.0, 0.0);
+  bool _saveLocationToggle = false;
 
   //form keys
   final _addDeviceFormkey = GlobalKey<FormState>();
@@ -51,6 +53,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     _nodeName = TextEditingController();
     _paddockDropDownString = <String?>[];
     _paddockDropDown = getPaddockDropdownItems();
+    MyLocationProvider().getLocation(_locationCoords);
   }
 
   @override
@@ -161,15 +164,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         if (paddock == null) {
           return "Please create a paddock";
         }
-        //get location coordinates
-        String locationCoord =
-            await SaveLocToggleBar.toggleBarKey.currentState?.getCoordinates() ?? "disabled";
 
         final response = await DFDataProvider().postNewNode(
             _serialNum.text,
             FirebaseAuthProvider().currentUser!.email,
             _nodeName.text,
-            locationCoord,
+            _locationCoords.toString(),
             paddock!,
             await AppSettings().getBridgeId());
         return response.body;
@@ -271,7 +271,29 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                 ),
               ),
               const SizedBox(height: 20),
-              SaveLocToggleBar(key: SaveLocToggleBar.toggleBarKey),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Save device location',
+                    style: TextStyle(fontSize: 16.0),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Switch(
+                      value: _saveLocationToggle,
+                      onChanged: (bool value) async {
+                        setState(() {
+                          _saveLocationToggle = value;
+                        });
+                        if (_saveLocationToggle) {
+                          await MyLocationProvider().getLocation(_locationCoords);
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
               Column(
                 children: [
                   Center(
