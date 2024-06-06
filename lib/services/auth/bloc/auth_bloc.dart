@@ -44,8 +44,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           if (user.emailVerified) {
             emit(const LoggedOut(exception: null, isLoading: false));
 
-            //
+            // get deviceId and apikey
             String? deviceId = await MyDeviceInfoProvider().getId();
+            String apiKey = MyDeviceInfoProvider().generateApiKey();
+
+            // handle case when device id not available
+            if (deviceId == null) {}
+
+            // make Net-Link call to update DB
 
             emit(LoggedIn(user: user, isLoading: false));
           } else {

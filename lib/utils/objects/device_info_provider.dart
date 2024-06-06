@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:uuid/uuid.dart';
 
 class MyDeviceInfoProvider {
   static final MyDeviceInfoProvider _shared = MyDeviceInfoProvider._internal();
@@ -16,5 +17,10 @@ class MyDeviceInfoProvider {
       return androidDeviceInfo.id;
     }
     return null;
+  }
+
+  String generateApiKey() {
+    Uuid uuid = const Uuid();
+    return uuid.v4();
   }
 }
