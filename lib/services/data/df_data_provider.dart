@@ -58,11 +58,11 @@ class DFDataProvider implements DataProvider {
 
     String startDate;
     if (level == "Top Soil") {
-      level = 'level1';
+      level = '1';
     } else if (level == "Middle Soil") {
-      level = 'level2';
+      level = '2';
     } else if (level == "Bottom Soil") {
-      level = 'level3';
+      level = '3';
     }
 
     if (duration == "Past Day") {
