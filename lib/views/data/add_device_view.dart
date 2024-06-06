@@ -9,7 +9,7 @@ import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
-import 'package:datafarm/widgets/location_provider.dart';
+import 'package:datafarm/utils/objects/location_provider.dart';
 import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {
