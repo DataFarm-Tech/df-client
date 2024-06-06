@@ -7,7 +7,7 @@ class MyDeviceInfoProvider {
   factory MyDeviceInfoProvider() => _shared;
   MyDeviceInfoProvider._internal();
 
-  Future<String?> getId() async {
+  Future<String?> getDeviceId() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
       var iosDeviceInfo = await deviceInfo.iosInfo;

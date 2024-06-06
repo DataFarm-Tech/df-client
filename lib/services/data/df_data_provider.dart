@@ -416,4 +416,9 @@ class DFDataProvider implements DataProvider {
       rethrow; // Rethrow the exception for further handling or logging
     }
   }
+
+  @override
+  Future<String> postApiKey(String deviceId, String apiKey) async {
+    return "success";
+  }
 }
