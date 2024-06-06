@@ -26,8 +26,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceDataByTime(
-      String nodeId, String level, String duration) {
+  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration) {
     return provider.getDeviceDataByTime(nodeId, level, duration);
   }
 
@@ -88,5 +87,10 @@ class DataService implements DataProvider {
   @override
   Future<String> deletePaddock(String paddockId) {
     return provider.deletePaddock(paddockId);
+  }
+
+  @override
+  Future<String> postApiKey(String deviceId, String apiKey) {
+    return provider.postApiKey(deviceId, apiKey);
   }
 }
