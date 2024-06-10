@@ -174,7 +174,7 @@ class DFDataProvider implements DataProvider {
     String email,
     String nodeName,
     String coordinates,
-    String paddockName,
+    String paddockId,
     String bridgeSerialNumber,
   ) async {
     //perform post request
@@ -188,9 +188,9 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
-              'nodeName': nodeName,
-              'paddockName': paddockName,
-              'email': email,
+              'name': nodeName,
+              'userEmail': email,
+              'paddockId': paddockId,
               'gps': coordinates,
               'bridgeId': bridgeSerialNumber,
             }),

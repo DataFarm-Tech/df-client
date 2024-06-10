@@ -22,7 +22,7 @@ class AddDeviceView extends StatefulWidget {
 
 class _AddDeviceViewState extends State<AddDeviceView> {
   // text fields controller
-  late final TextEditingController _serialNum;
+  late final TextEditingController _nodeId;
   late final TextEditingController _nodeName;
   final LocationCoords _locationCoords = LocationCoords(0.0, 0.0);
   bool _saveLocationToggle = false;
@@ -49,7 +49,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   void initState() {
     super.initState();
     // assigning the controllers as promised
-    _serialNum = TextEditingController();
+    _nodeId = TextEditingController();
     _nodeName = TextEditingController();
     _paddockDropDownString = <String?>[];
     _paddockDropDown = getPaddockDropdownItems();
@@ -58,7 +58,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
 
   @override
   void dispose() {
-    _serialNum.dispose();
+    _nodeId.dispose();
     _nodeName.dispose();
     super.dispose();
   }
@@ -88,7 +88,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       // Create a list of DropdownMenuItem widgets with the values from the userPaddocks list as strings
       List<DropdownMenuItem<String>> items = userPaddocks.map((Paddock userPaddock) {
         return DropdownMenuItem<String>(
-          value: userPaddock.paddockName,
+          value: userPaddock.paddockId,
           child: Text(userPaddock.paddockName),
         );
       }).toList();
@@ -104,7 +104,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       // Pass the items list to the function to add "Add Paddock" option
       addAddPaddockDropdownItem(items);
 
-      paddock = userPaddocks[0].paddockName;
+      paddock = userPaddocks[0].paddockId;
       // Extract the values from the items
       _paddockDropDownString = items.map((item) => item.value).toList();
       return items;
@@ -116,7 +116,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   }
 
   //to add new item to drop down paddocks
-  Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems(String newPaddockName) async {
+  Future<List<DropdownMenuItem<String>>> appendToPaddockDropdownItems(String newPaddockId) async {
     List<DropdownMenuItem<String>> items = await _paddockDropDown;
     // Insert the new item just before the last item
     int lastIndex;
@@ -124,19 +124,16 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     items.insert(
       lastIndex,
       DropdownMenuItem<String>(
-        value: newPaddockName,
-        child: Text(newPaddockName),
+        value: newPaddockId,
+        child: Text(newPaddockId),
       ),
     );
     //update the list of string in the drop down
     _paddockDropDownString = items.map((item) => item.value).toList();
 
     setState(() {
-      paddock = newPaddockName;
+      paddock = newPaddockId;
     });
-
-    //clear text field
-    // newPaddockName = '';
 
     return items;
   }
@@ -166,12 +163,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         }
 
         final response = await DFDataProvider().postNewNode(
-            _serialNum.text,
-            FirebaseAuthProvider().currentUser!.email,
-            _nodeName.text,
-            _locationCoords.toString(),
-            paddock!,
-            await AppSettings().getBridgeId());
+          _nodeId.text,
+          FirebaseAuthProvider().currentUser!.email,
+          _nodeName.text,
+          _locationCoords.toString(),
+          paddock!,
+          'hgtrrr',
+        );
         return response.body;
       }
       return ""; // Return an empty string if validation fails
@@ -204,7 +202,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                 child: Column(
                   children: [
                     TextFormField(
-                      controller: _serialNum,
+                      controller: _nodeId,
                       validator: (value) {
                         if (value != null && value.isEmpty) {
                           return "Please enter serial number";
