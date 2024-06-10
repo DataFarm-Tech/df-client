@@ -30,13 +30,15 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   void initState() {
     //post user to database if they do not exist already
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    DFDataProvider().postUser(userEmail);
+    // DFDataProvider().postUser(userEmail);
     displayName = AppSettings().getDisplayName();
     super.initState();
   }
 
   Future<bool> initAllNodes() async {
+    print('paddocks');
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
+    print('nodes');
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
   }

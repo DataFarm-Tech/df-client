@@ -291,10 +291,12 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
-      var response = await makeRequest('${AppSettings().host}/$getUserPaddocksEndPoint/$email')
-          .timeout(timeoutSeconds);
-      if (response.statusCode == 200) {
+      var response =
+          await makeRequest('${AppSettings().host}/$getUserPaddocksEndPoint?email=$email')
+              .timeout(timeoutSeconds);
+      if (response.statusCode == 200 || response.statusCode == 201) {
         final userData = jsonDecode(response.body) as List<dynamic>;
+        print(userData);
         List<Paddock> userPaddocks = List.empty(growable: true);
 
         for (var userPaddock in userData) {
@@ -302,13 +304,15 @@ class DFDataProvider implements DataProvider {
         }
         return userPaddocks;
       } else {
-        throw Exception('Failed to fetch user devices');
+        throw Exception('${response.statusCode} Failed to fetch user devices');
       }
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
+      print('oops');
       rethrow;
     }
+    print('user paddocks received');
   }
 
   @override
@@ -318,9 +322,9 @@ class DFDataProvider implements DataProvider {
 
       for (Paddock paddock in paddocks) {
         var response = await makeRequest(
-          '${AppSettings().host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
+          '${AppSettings().host}/$getPaddockNodesEndPoint?paddockId=${paddock.paddockId}',
         );
-        if (response.statusCode == 200) {
+        if (response.statusCode == 200 || response.statusCode == 201) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
           List<Node> paddockNodes = List.empty(growable: true);
 

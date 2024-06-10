@@ -40,8 +40,7 @@ class AppSettings extends ChangeNotifier {
     return await file.readAsString();
   }
 
-  String _host = 'http://45.79.239.100:8000';
-  // String _host = 'https://172.17.0.1:8000';
+  String _host = 'http://45.79.239.100:8001';
 
   String get host => _host;
 

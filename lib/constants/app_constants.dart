@@ -13,7 +13,7 @@ const getUserNodesEndPoint = 'node/get/userEmail';
 const getPHEndPoint = 'node/get/ph';
 const getMoistureEndPoint = 'node/get/moisture';
 const getUserPaddocksEndPoint = 'user/get/paddock';
-const getPaddockNodesEndPoint = 'node/get/paddockId';
+const getPaddockNodesEndPoint = 'paddock/get/node';
 const exportNodeDataEndPoint = 'node/data/export';
 //GET BY POSTING (to send payloads)
 const postPhMoistureByTimeEndPoint = 'node/get/data-time';
@@ -21,7 +21,7 @@ const postPhMoistureByTimeEndPoint = 'node/get/data-time';
 // POST
 const postNewNodeEndPoint = 'node/add';
 const postNewPaddockEndPoint = 'paddock/add';
-const postNewUserEndPoint = 'user/add';
+const postNewUserEndPoint = 'user/create';
 
 //PATCH
 const updatePaddockEndPoint = 'paddock/update';

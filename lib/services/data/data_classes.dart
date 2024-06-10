@@ -18,6 +18,7 @@ class Paddock {
   Paddock({required this.paddockId, required this.paddockName});
 
   factory Paddock.fromResponse(List<dynamic> response) {
+    print(response);
     return Paddock(
       paddockId: response[0].toString(),
       paddockName: response[1],
