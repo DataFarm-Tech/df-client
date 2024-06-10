@@ -296,7 +296,6 @@ class DFDataProvider implements DataProvider {
               .timeout(timeoutSeconds);
       if (response.statusCode == 200 || response.statusCode == 201) {
         final userData = jsonDecode(response.body) as List<dynamic>;
-        print(userData);
         List<Paddock> userPaddocks = List.empty(growable: true);
 
         for (var userPaddock in userData) {
@@ -309,10 +308,8 @@ class DFDataProvider implements DataProvider {
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
-      print('oops');
       rethrow;
     }
-    print('user paddocks received');
   }
 
   @override

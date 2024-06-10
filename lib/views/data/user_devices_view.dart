@@ -36,9 +36,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   }
 
   Future<bool> initAllNodes() async {
-    print('paddocks');
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
-    print('nodes');
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
   }
