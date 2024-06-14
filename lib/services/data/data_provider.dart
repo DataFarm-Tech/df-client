@@ -37,4 +37,6 @@ abstract class DataProvider {
   Future<String> deletePaddock(String paddockId);
 
   Future<String> postApiKey(String deviceId, String apiKey);
+
+  Future<List<String>> getUserBridges(String email);
 }

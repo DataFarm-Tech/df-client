@@ -39,13 +39,14 @@ const defaultBridgeId = 'bsn123';
 const defaultSnackBarDuration = 3;
 
 // USER
+const getUserBridgesEndPoint = '/user/get/bridge';
 const getUserPaddocksEndPoint = 'user/get/paddock';
 
 // PADDOCK
 const getPaddockNodesEndPoint = 'paddock/get/node';
-const updatePaddockEndPoint = 'paddock/update';
+const updatePaddockEndPoint = 'paddock/edit';
 
 // BRIDGE
 
 // NODE
-const updateNodeNameEndPoint = 'node/update';
+const updateNodeNameEndPoint = 'user/edit/node';

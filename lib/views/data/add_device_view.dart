@@ -9,12 +9,13 @@ import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
-import 'package:datafarm/utils/objects/location_provider.dart';
+import 'package:datafarm/utils/providers/location_provider.dart';
 import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {
   final List<Paddock> userPaddocks;
-  const AddDeviceView({super.key, required this.userPaddocks});
+  final List<String> userBridges;
+  const AddDeviceView({super.key, required this.userPaddocks, required this.userBridges});
 
   @override
   State<AddDeviceView> createState() => _AddDeviceViewState();

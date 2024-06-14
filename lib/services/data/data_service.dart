@@ -93,4 +93,9 @@ class DataService implements DataProvider {
   Future<String> postApiKey(String deviceId, String apiKey) {
     return provider.postApiKey(deviceId, apiKey);
   }
+
+  @override
+  Future<List<String>> getUserBridges(String email) {
+    return provider.getUserBridges(email);
+  }
 }

@@ -345,7 +345,7 @@ class DFDataProvider implements DataProvider {
   Future<String> updatePaddock(String paddockId, String paddockName) async {
     try {
       final response = await http
-          .patch(
+          .put(
             Uri.parse('${AppSettings().host}/$updatePaddockEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
@@ -353,7 +353,7 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'paddockId': paddockId,
-              'paddockName': paddockName,
+              'name': paddockName,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
@@ -372,7 +372,7 @@ class DFDataProvider implements DataProvider {
   Future<String> updateNodeName(String nodeId, String newNodeName) async {
     try {
       final response = await http
-          .patch(
+          .put(
             Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
@@ -380,7 +380,7 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
-              'newNodeName': newNodeName,
+              'name': newNodeName,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
@@ -421,5 +421,25 @@ class DFDataProvider implements DataProvider {
   @override
   Future<String> postApiKey(String deviceId, String apiKey) async {
     return "success";
+  }
+
+  @override
+  Future<List<String>> getUserBridges(String email) async {
+    try {
+      var response = await makeRequest(
+        '${AppSettings().host}/$getUserBridgesEndPoint?email=$email',
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final userBridges = jsonDecode(response.body) as List<String>;
+        return userBridges;
+      } else {
+        throw Exception('Failed to fetch user devices');
+      }
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out');
+    } catch (e) {
+      rethrow;
+    }
   }
 }

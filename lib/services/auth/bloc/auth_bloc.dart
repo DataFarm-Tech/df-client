@@ -3,7 +3,7 @@ import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/utils/objects/device_info_provider.dart';
+import 'package:datafarm/utils/providers/device_info_provider.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   // passing auth provider to bloc, default state loading
