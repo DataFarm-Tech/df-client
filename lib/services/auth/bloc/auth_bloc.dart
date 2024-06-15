@@ -3,6 +3,7 @@ import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/providers/device_info_provider.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   // passing auth provider to bloc, default state loading
@@ -42,6 +43,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
           if (user.emailVerified) {
             emit(const LoggedOut(exception: null, isLoading: false));
+
+            // get deviceId and apikey
+            String? deviceId = await MyDeviceInfoProvider().getDeviceId();
+            String apiKey = MyDeviceInfoProvider().generateApiKey();
+
+            // handle case when device id not available
+            if (deviceId == null) {}
+
+            // make Net-Link call to update DB
+            String response = await DFDataProvider().postApiKey(deviceId!, apiKey);
+
             emit(LoggedIn(user: user, isLoading: false));
           } else {
             emit(const LoggedOut(exception: null, isLoading: false));

@@ -22,6 +22,7 @@ class UserDevicesView extends StatefulWidget {
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
   late Future<String> displayName;
+  late List<String> userBridges;
   late List<Paddock> userPaddocks;
   late List<List<Node>> allNodes;
 
@@ -30,12 +31,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   void initState() {
     //post user to database if they do not exist already
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    DFDataProvider().postUser(userEmail);
+    // DFDataProvider().postUser(userEmail);
     displayName = AppSettings().getDisplayName();
     super.initState();
   }
 
   Future<bool> initAllNodes() async {
+    // userBridges = await DFDataProvider().getUserBridges(userEmail);
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
@@ -163,6 +165,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             MaterialPageRoute(
               builder: (context) => AddDeviceView(
                 userPaddocks: userPaddocks,
+                userBridges: userBridges,
               ),
             ),
           ).then((_) {
