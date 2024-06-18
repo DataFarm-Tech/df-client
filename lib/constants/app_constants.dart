@@ -15,7 +15,7 @@ const getPHEndPoint = 'node/get/ph';
 const getMoistureEndPoint = 'node/get/moisture';
 const exportNodeDataEndPoint = 'node/data/export';
 //GET BY POSTING (to send payloads)
-const postPhMoistureByTimeEndPoint = 'node/get/data';
+const getDataByTime = 'node/get/data';
 
 // POST
 const postNewNodeEndPoint = 'user/add/node';
@@ -50,3 +50,5 @@ const updatePaddockEndPoint = 'paddock/edit';
 
 // NODE
 const updateNodeNameEndPoint = 'user/edit/node';
+
+const DateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
