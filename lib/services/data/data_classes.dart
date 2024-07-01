@@ -44,3 +44,12 @@ class LocationCoords {
     return '$latitude,$longitude';
   }
 }
+
+// Class to represent a bridge
+class Bridge {
+  final String bridgeId;
+  final String bridgeName;
+  final List<Node> nodes;
+
+  Bridge({required this.bridgeId, required this.bridgeName, required this.nodes});
+}

@@ -1,6 +1,7 @@
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
+import 'package:datafarm/views/data/bridge_view.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
@@ -117,6 +118,18 @@ class _SettingsViewState extends State<SettingsView> {
                   ).then((_) {
                     refresh();
                   });
+                },
+              ),
+              SettingsTile.navigation(
+                leading: const Icon(Icons.view_list),
+                title: const Text('Show All Bridges'),
+                onPressed: (context) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BridgeView(),
+                    ),
+                  );
                 },
               ),
             ],
