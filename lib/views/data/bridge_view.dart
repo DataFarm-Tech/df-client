@@ -1,28 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/widgets/bridge_expansion_tile.dart';
-import 'package:datafarm/services/data/data_classes.dart'; 
-
-// Mock data for bridges and nodes
-final List<Bridge> demoBridges = [
-  Bridge(
-    bridgeId: '1',
-    bridgeName: 'Bridge 1',
-    nodes: [
-      const Node(nodeId: '101', nodeName: 'Node 1'),
-      const Node(nodeId: '102', nodeName: 'Node 2'),
-    ],
-  ),
-  Bridge(
-    bridgeId: '2',
-    bridgeName: 'Bridge 2',
-    nodes: [
-      const Node(nodeId: '201', nodeName: 'Node A'),
-      const Node(nodeId: '202', nodeName: 'Node B'),
-      const Node(nodeId: '203', nodeName: 'Node C'),
-    ],
-  ),
-  // Add more bridges as needed
-];
+import 'package:datafarm/services/data/data_classes.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'dart:async';
 
 class BridgeView extends StatefulWidget {
   const BridgeView({super.key});
@@ -32,6 +13,42 @@ class BridgeView extends StatefulWidget {
 }
 
 class _BridgeViewState extends State<BridgeView> {
+  List<Bridge> bridges = [];
+  bool isLoading = true;
+  bool isError = false;
+  String errorMessage = '';
+  late String userEmail;
+
+  @override
+  void initState() {
+    super.initState();
+    // Post user to database if they do not exist already
+    userEmail = FirebaseAuthProvider().currentUser!.email;
+    fetchBridges();
+  }
+
+  Future<void> fetchBridges() async {
+    setState(() {
+      isLoading = true;
+      isError = false;
+    });
+
+    try {
+      List<Bridge> fetchedBridges = await DFDataProvider().getUserBridges(userEmail);
+      setState(() {
+        bridges = fetchedBridges;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+        isError = true;
+        errorMessage = 'Failed to fetch bridges: $e';
+      });
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,7 +57,6 @@ class _BridgeViewState extends State<BridgeView> {
         actions: [
           IconButton(
             onPressed: () {
-              // Display alert dialog with info about the bridge page
               showDialog(
                 context: context,
                 builder: (BuildContext context) {
@@ -66,21 +82,35 @@ class _BridgeViewState extends State<BridgeView> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: ListView(
-          // Map the list of bridges to a list of BridgeExpansionTile widgets
-          children: demoBridges.map((bridge) {
-            return Card(
-              elevation: 4,
-              margin: const EdgeInsets.symmetric(vertical: 8),
-              child: BridgeExpansionTile(
-                bridge: bridge,
-                refresh: () => setState(() {}),
-              ),
-            );
-          }).toList(),
-        ),
+        child: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : isError
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('Failed to fetch bridges.'),
+                        const SizedBox(height: 10),
+                        ElevatedButton(
+                          onPressed: fetchBridges,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView(
+                    children: bridges.map((bridge) {
+                      return Card(
+                        elevation: 4,
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        child: BridgeExpansionTile(
+                          bridge: bridge,
+                          refresh: () => setState(() {}),
+                        ),
+                      );
+                    }).toList(),
+                  ),
       ),
     );
   }
 }
-
