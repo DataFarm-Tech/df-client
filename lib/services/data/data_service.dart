@@ -95,7 +95,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<String>> getUserBridges(String email) {
+  Future<List<Bridge>> getUserBridges(String email) {
     return provider.getUserBridges(email);
   }
 }

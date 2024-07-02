@@ -51,5 +51,20 @@ class Bridge {
   final String bridgeName;
   final List<Node> nodes;
 
-  Bridge({required this.bridgeId, required this.bridgeName, required this.nodes});
+  Bridge({
+    required this.bridgeId,
+    this.bridgeName = '',
+    this.nodes = const [],
+  });
+
+  factory Bridge.fromJson(Map<String, dynamic> json) {
+    var nodeList = json['nodes'] as List? ?? [];
+    List<Node> nodesList = nodeList.map((node) => Node.fromResponse(node)).toList();
+
+    return Bridge(
+      bridgeId: json['bridgeId'],
+      bridgeName: json['bridgeName'] ?? '',
+      nodes: nodesList,
+    );
+  }
 }
