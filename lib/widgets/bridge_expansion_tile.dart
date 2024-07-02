@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
-import 'package:datafarm/services/data/data_classes.dart'; 
+import 'package:datafarm/services/data/data_classes.dart';
 
-// Mock EditBridgeDialog class
+// Edit Bridge Widget
 class EditBridgeDialog extends StatelessWidget {
   final String bridgeId;
 
   const EditBridgeDialog({Key? key, required this.bridgeId}) : super(key: key);
 
+  // TODO: Change the layout to accept user input to change bridge name? and call POST request using API
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -26,13 +27,53 @@ class EditBridgeDialog extends StatelessWidget {
   }
 }
 
-// Mock EditNodeNameDialog class
+// Delete Bridge Widget
+class DeleteBridgeDialog extends StatelessWidget {
+  final String bridgeId;
+
+  const DeleteBridgeDialog({Key? key, required this.bridgeId})
+      : super(key: key);
+
+  void _deleteBridge(BuildContext context) {
+    // TODO: Call delete API with bridgeID
+
+    // Close the dialog after deletion
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Delete Bridge'),
+      content: const Text('Are you sure you want to delete this bridge?'),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop(); // Close dialog
+          },
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            _deleteBridge(context);
+          },
+          child: const Text('Delete'),
+        ),
+      ],
+    );
+  }
+}
+
+// Edit Node Name Widget
 class EditNodeNameDialog extends StatelessWidget {
   final String nodeId;
   final List<Node> nodes;
 
-  const EditNodeNameDialog({Key? key, required this.nodeId, required this.nodes}) : super(key: key);
+  const EditNodeNameDialog(
+      {Key? key, required this.nodeId, required this.nodes})
+      : super(key: key);
 
+  // TODO: Change the layout to accept user input to change bridge name? and call POST request using API
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -79,21 +120,43 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
           const SizedBox(width: 16),
           Text(widget.bridge.bridgeName),
           const Spacer(),
-          expanded
-              ? IconButton(
-                  icon: const Icon(Icons.edit),
-                  onPressed: () async {
-                    await showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return EditBridgeDialog(
-                          bridgeId: widget.bridge.bridgeId,
-                        );
-                      },
-                    ).then((_) => widget.refresh());
+          // Edit and delete bridge button are both visible only when expanded is true
+          Visibility(
+            visible: expanded,
+            child:
+                // Edit bridge button
+                IconButton(
+              icon: const Icon(Icons.edit),
+              onPressed: () async {
+                await showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return EditBridgeDialog(
+                      bridgeId: widget.bridge.bridgeId,
+                    );
                   },
-                )
-              : const Spacer(),
+                ).then((_) => widget.refresh());
+              },
+            ),
+          ),
+          Visibility(
+            visible: expanded,
+            child:
+                // Delete bridge button
+                IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: () async {
+                await showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return DeleteBridgeDialog(
+                      bridgeId: widget.bridge.bridgeId,
+                    );
+                  },
+                );
+              },
+            ),
+          ),
         ],
       ),
       shape: Border.all(color: Colors.transparent),
