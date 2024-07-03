@@ -7,9 +7,10 @@ import 'package:datafarm/services/data/data_classes.dart';
 // Edit Bridge Widget
 class EditBridgeDialog extends StatelessWidget {
   final String bridgeId;
+  final Function refresh;
   final TextEditingController controller = TextEditingController();
 
-  EditBridgeDialog({Key? key, required this.bridgeId}) : super(key: key);
+  EditBridgeDialog({Key? key, required this.bridgeId, required this.refresh}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +33,7 @@ class EditBridgeDialog extends StatelessWidget {
           onPressed: () {
             String newBridgeName = controller.text;
             DFDataProvider().updateBridgeName(bridgeId, newBridgeName);
+            refresh();
             Navigator.of(context).pop();
           },
           child: const Text('Save'),
@@ -147,6 +149,7 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
                   builder: (BuildContext context) {
                     return EditBridgeDialog(
                       bridgeId: widget.bridge.bridgeId,
+                      refresh: widget.refresh,
                     );
                   },
                 ).then((_) => widget.refresh());

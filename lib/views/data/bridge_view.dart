@@ -49,6 +49,11 @@ class _BridgeViewState extends State<BridgeView> {
   }
 
 
+  Future<void> refresh() async {
+    await fetchBridges();
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,7 +110,7 @@ class _BridgeViewState extends State<BridgeView> {
                         margin: const EdgeInsets.symmetric(vertical: 8),
                         child: BridgeExpansionTile(
                           bridge: bridge,
-                          refresh: () => setState(() {}),
+                          refresh: refresh,
                         ),
                       );
                     }).toList(),

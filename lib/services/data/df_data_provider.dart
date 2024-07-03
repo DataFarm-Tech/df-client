@@ -455,8 +455,8 @@ class DFDataProvider implements DataProvider {
         for (String bridgeId in bridgeIds) {
           bridges.add(Bridge(
             bridgeId: bridgeId,
-            bridgeName: bridgeId,
-            nodes: [], // Default empty node list
+            bridgeName: bridgeId, // TODO: Change this to bridge name once the API is updated
+            nodes: [], // Default empty node list for now
           ));
         }
 
