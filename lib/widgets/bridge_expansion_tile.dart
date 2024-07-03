@@ -1,3 +1,4 @@
+import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
@@ -6,21 +7,34 @@ import 'package:datafarm/services/data/data_classes.dart';
 // Edit Bridge Widget
 class EditBridgeDialog extends StatelessWidget {
   final String bridgeId;
+  final TextEditingController controller = TextEditingController();
 
-  const EditBridgeDialog({Key? key, required this.bridgeId}) : super(key: key);
+  EditBridgeDialog({Key? key, required this.bridgeId}) : super(key: key);
 
-  // TODO: Change the layout to accept user input to change bridge name? and call POST request using API
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Edit Bridge'),
-      content: const Text('Editing bridge details...'),
+      content: TextField(
+        controller: controller,
+        decoration: const InputDecoration(
+          hintText: 'Enter new bridge name',
+        ),
+      ),
       actions: [
         TextButton(
           onPressed: () {
             Navigator.of(context).pop();
           },
           child: const Text('Close'),
+        ),
+        TextButton(
+          onPressed: () {
+            String newBridgeName = controller.text;
+            DFDataProvider().updateBridgeName(bridgeId, newBridgeName);
+            Navigator.of(context).pop();
+          },
+          child: const Text('Save'),
         ),
       ],
     );
