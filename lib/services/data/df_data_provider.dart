@@ -447,18 +447,19 @@ class DFDataProvider implements DataProvider {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final List<dynamic> responseJson = jsonDecode(response.body);
-        final List<String> bridgeIds =
-            responseJson.map((bridge) => bridge['bridgeId'] as String).toList();
+
+        // Since the response is a list of strings, we can directly map them to bridge IDs
+        final List<String> bridgeIds = responseJson.cast<String>();
 
         List<Bridge> bridges = [];
         for (String bridgeId in bridgeIds) {
-          // Hardcoding some details to be empty or default
           bridges.add(Bridge(
             bridgeId: bridgeId,
-            bridgeName: bridgeId, // Bridge name is the same as the ID
+            bridgeName: bridgeId,
             nodes: [], // Default empty node list
           ));
         }
+
         return bridges;
       } else {
         throw Exception('Failed to fetch user\'s bridges');

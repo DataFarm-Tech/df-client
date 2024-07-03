@@ -38,5 +38,6 @@ abstract class DataProvider {
 
   Future<String> postApiKey(String deviceId, String apiKey);
 
+  // Bridges
   Future<List<Bridge>> getUserBridges(String email);
 }
