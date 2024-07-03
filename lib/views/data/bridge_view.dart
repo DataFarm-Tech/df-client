@@ -18,6 +18,7 @@ class _BridgeViewState extends State<BridgeView> {
   bool isError = false;
   String errorMessage = '';
   late String userEmail;
+  String? expandedBridgeId;
 
   @override
   void initState() {
@@ -48,10 +49,20 @@ class _BridgeViewState extends State<BridgeView> {
     }
   }
 
-
   Future<void> refresh() async {
     await fetchBridges();
     setState(() {});
+  }
+
+  // Function to expand/collapse bridge
+  void setExpandedBridge(String bridgeId) {
+    setState(() {
+      if (expandedBridgeId == bridgeId) {
+        expandedBridgeId = null; // Collapse if already expanded
+      } else {
+        expandedBridgeId = bridgeId;
+      }
+    });
   }
 
   @override
@@ -110,6 +121,9 @@ class _BridgeViewState extends State<BridgeView> {
                         margin: const EdgeInsets.symmetric(vertical: 8),
                         child: BridgeExpansionTile(
                           bridge: bridge,
+                          isExpanded: expandedBridgeId == bridge.bridgeId,
+                          onExpansionChanged: () =>
+                              setExpandedBridge(bridge.bridgeId),
                           refresh: refresh,
                         ),
                       );

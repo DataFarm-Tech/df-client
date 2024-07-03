@@ -10,7 +10,8 @@ class EditBridgeDialog extends StatelessWidget {
   final Function refresh;
   final TextEditingController controller = TextEditingController();
 
-  EditBridgeDialog({Key? key, required this.bridgeId, required this.refresh}) : super(key: key);
+  EditBridgeDialog({Key? key, required this.bridgeId, required this.refresh})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -110,11 +111,15 @@ class EditNodeNameDialog extends StatelessWidget {
 class BridgeExpansionTile extends StatefulWidget {
   final Bridge bridge;
   final Function refresh;
+  final bool isExpanded;
+  final VoidCallback onExpansionChanged;
 
   const BridgeExpansionTile({
     Key? key,
     required this.bridge,
     required this.refresh,
+    required this.isExpanded,
+    required this.onExpansionChanged,
   }) : super(key: key);
 
   @override
@@ -122,11 +127,13 @@ class BridgeExpansionTile extends StatefulWidget {
 }
 
 class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
-  bool expanded = false;
-
   @override
   Widget build(BuildContext context) {
     return ExpansionTile(
+      initiallyExpanded: widget.isExpanded,
+      trailing: widget.isExpanded
+          ? const Icon(Icons.keyboard_arrow_up)
+          : const Icon(Icons.keyboard_arrow_down),
       title: Row(
         children: [
           CircleAvatar(
@@ -138,7 +145,7 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
           const Spacer(),
           // Edit and delete bridge button are both visible only when expanded is true
           Visibility(
-            visible: expanded,
+            visible: widget.isExpanded,
             child:
                 // Edit bridge button
                 IconButton(
@@ -157,7 +164,7 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
             ),
           ),
           Visibility(
-            visible: expanded,
+            visible: widget.isExpanded,
             child:
                 // Delete bridge button
                 IconButton(
@@ -178,9 +185,7 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
       ),
       shape: Border.all(color: Colors.transparent),
       onExpansionChanged: (value) {
-        setState(() {
-          expanded = value;
-        });
+        widget.onExpansionChanged();
       },
       children: <Widget>[
         ListView.builder(
