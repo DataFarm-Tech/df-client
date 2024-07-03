@@ -40,4 +40,5 @@ abstract class DataProvider {
 
   // Bridges
   Future<List<Bridge>> getUserBridges(String email);
+  Future<String> updateBridgeName(String bridgeId, String newBridgeName);
 }
