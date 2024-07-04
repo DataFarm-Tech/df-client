@@ -35,6 +35,7 @@ const timeoutSeconds = Duration(seconds: 10);
 const bridgeIdFile = 'bridgeId.txt';
 const defaultBridgeId = 'bsn123';
 const updateBridgeEndPoint = 'bridge/edit';
+const deleteBridgeEndPoint = 'bridge/delete';
 
 // SNACKBAR
 const defaultSnackBarDuration = 3;

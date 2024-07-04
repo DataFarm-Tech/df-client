@@ -103,4 +103,9 @@ class DataService implements DataProvider {
   Future<String> updateBridgeName(String bridgeId, String newBridgeName) {
     return provider.updateBridgeName(bridgeId, newBridgeName);
   }
+
+  @override
+  Future<String> deleteBridge(String bridgeId) {
+    return provider.deleteBridge(bridgeId);
+  }
 }

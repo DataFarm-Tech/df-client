@@ -502,4 +502,25 @@ class DFDataProvider implements DataProvider {
       rethrow; // Rethrow the exception for further handling or logging
     }
   }
+
+  @override
+  Future<String> deleteBridge(String bridgeId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('${AppSettings().host}/$deleteBridgeEndPoint/$bridgeId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+      return "Bridge delete failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
 }
