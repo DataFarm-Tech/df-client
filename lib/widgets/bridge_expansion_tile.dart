@@ -9,7 +9,9 @@ class EditBridgeDialog extends StatefulWidget {
   final String bridgeId;
   final Function refresh;
 
-  const EditBridgeDialog({Key? key, required this.bridgeId, required this.refresh}) : super(key: key);
+  const EditBridgeDialog(
+      {Key? key, required this.bridgeId, required this.refresh})
+      : super(key: key);
 
   @override
   _EditBridgeDialogState createState() => _EditBridgeDialogState();
@@ -47,7 +49,6 @@ class _EditBridgeDialogState extends State<EditBridgeDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error updating bridge name: $e')),
       );
-      print(e);
     }
   }
 
