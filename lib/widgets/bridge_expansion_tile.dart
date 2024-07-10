@@ -84,15 +84,31 @@ class _EditBridgeDialogState extends State<EditBridgeDialog> {
 // Delete Bridge Widget
 class DeleteBridgeDialog extends StatelessWidget {
   final String bridgeId;
+  final Function refresh;
 
-  const DeleteBridgeDialog({Key? key, required this.bridgeId})
+  const DeleteBridgeDialog(
+      {Key? key, required this.bridgeId, required this.refresh})
       : super(key: key);
 
-  void _deleteBridge(BuildContext context) {
-    // TODO: Call delete API with bridgeID
-
-    // Close the dialog after deletion
-    Navigator.of(context).pop();
+  Future<void> _deleteBridge(BuildContext context) async {
+    try {
+      String result = await DFDataProvider().deleteBridge(bridgeId);
+      if (result == "Bridge delete failure") {
+        // Display error message if deletion failed through snackbar
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to delete bridge')),
+        );
+      } else {
+        // Successfully deleted
+        refresh();
+        // Close the dialog after deletion
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error deleting bridge: $e')),
+      );
+    }
   }
 
   @override
@@ -212,6 +228,7 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
                   builder: (BuildContext context) {
                     return DeleteBridgeDialog(
                       bridgeId: widget.bridge.bridgeId,
+                      refresh: widget.refresh,
                     );
                   },
                 );
