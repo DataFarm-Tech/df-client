@@ -440,34 +440,54 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<List<Bridge>> getUserBridges(String email) async {
-    try {
-      var response = await makeRequest(
-        '${AppSettings().host}/$getUserBridgesEndPoint?userEmail=$email',
-      );
+    const int maxRetries = 3;
+    int retryCount = 0;
+    int delaySeconds = 2; 
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final List<dynamic> responseJson = jsonDecode(response.body);
+    while (retryCount < maxRetries) {
+      try {
+        var response = await makeRequest(
+          '${AppSettings().host}/$getUserBridgesEndPoint?userEmail=$email',
+        );
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          final List<dynamic> responseJson = jsonDecode(response.body);
 
-        if (responseJson.every((item) => item is List && item.length == 2)) {
-          List<Bridge> bridges = responseJson.map((item) {
-            return Bridge(
-              bridgeId: item[0], // First item is the bridgeId
-              bridgeName: item[1], // Second item is the bridgName
-              nodes: [], // Default empty node list for now
-            );
-          }).toList();
+          if (responseJson.every((item) => item is List && item.length == 2)) {
+            List<Bridge> bridges = responseJson.map((item) {
+              return Bridge(
+                bridgeId: item[0], // First item is the bridgeId
+                bridgeName: item[1], // Second item is the bridgeName
+                nodes: [], // Default empty node list for now
+              );
+            }).toList();
 
-          return bridges;
+            return bridges;
+          } else {
+            throw Exception(
+                'Unexpected response format: Expected a list of lists with two elements each');
+          }
+        } else if (response.statusCode == 429) {
+          // Handle rate limit exceeded error
+          await Future.delayed(Duration(seconds: delaySeconds));
+          delaySeconds *= 2;
+          retryCount++;
         } else {
-          throw Exception(
-              'Unexpected response format: Expected a list of lists with two elements each');
+          throw Exception('Failed to fetch user\'s bridges');
         }
-      } else {
-        throw Exception('Failed to fetch user\'s bridges');
+      } catch (e) {
+        if (retryCount >= maxRetries) {
+          throw Exception(
+              'Failed to fetch user\'s bridges after $maxRetries attempts');
+        }
+        retryCount++;
+        await Future.delayed(
+            Duration(seconds: delaySeconds)); // Wait before retrying
+        delaySeconds *= 2;
       }
-    } catch (e) {
-      rethrow;
     }
+    // If all retries fail, throw an exception
+    throw Exception(
+        'Failed to fetch user\'s bridges after $maxRetries attempts');
   }
 
   @override
