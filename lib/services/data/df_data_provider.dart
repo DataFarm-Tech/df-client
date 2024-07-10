@@ -444,22 +444,24 @@ class DFDataProvider implements DataProvider {
       var response = await makeRequest(
         '${AppSettings().host}/$getUserBridgesEndPoint?userEmail=$email',
       );
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         final List<dynamic> responseJson = jsonDecode(response.body);
 
-        // Since the response is a list of strings, we can directly map them to bridge IDs
-        final List<String> bridgeIds = responseJson.cast<String>();
+        if (responseJson.every((item) => item is List && item.length == 2)) {
+          List<Bridge> bridges = responseJson.map((item) {
+            return Bridge(
+              bridgeId: item[0], // First item is the bridgeId
+              bridgeName: item[1], // Second item is the bridgName
+              nodes: [], // Default empty node list for now
+            );
+          }).toList();
 
-        List<Bridge> bridges = [];
-        for (String bridgeId in bridgeIds) {
-          bridges.add(Bridge(
-            bridgeId: bridgeId,
-            bridgeName: bridgeId, // TODO: Change this to bridge name once the API is updated
-            nodes: [], // Default empty node list for now
-          ));
+          return bridges;
+        } else {
+          throw Exception(
+              'Unexpected response format: Expected a list of lists with two elements each');
         }
-
-        return bridges;
       } else {
         throw Exception('Failed to fetch user\'s bridges');
       }
