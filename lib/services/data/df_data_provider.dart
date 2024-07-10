@@ -444,7 +444,6 @@ class DFDataProvider implements DataProvider {
       var response = await makeRequest(
         '${AppSettings().host}/$getUserBridgesEndPoint?userEmail=$email',
       );
-
       if (response.statusCode == 200 || response.statusCode == 201) {
         final List<dynamic> responseJson = jsonDecode(response.body);
 
@@ -464,8 +463,6 @@ class DFDataProvider implements DataProvider {
       } else {
         throw Exception('Failed to fetch user\'s bridges');
       }
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out');
     } catch (e) {
       rethrow;
     }

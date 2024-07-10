@@ -5,20 +5,59 @@ import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 
 // Edit Bridge Widget
-class EditBridgeDialog extends StatelessWidget {
+class EditBridgeDialog extends StatefulWidget {
   final String bridgeId;
   final Function refresh;
-  final TextEditingController controller = TextEditingController();
 
-  EditBridgeDialog({Key? key, required this.bridgeId, required this.refresh})
-      : super(key: key);
+  const EditBridgeDialog({Key? key, required this.bridgeId, required this.refresh}) : super(key: key);
+
+  @override
+  _EditBridgeDialogState createState() => _EditBridgeDialogState();
+}
+
+class _EditBridgeDialogState extends State<EditBridgeDialog> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _updateBridgeName(BuildContext context) async {
+    try {
+      String result = await DFDataProvider().updateBridgeName(
+        widget.bridgeId,
+        _controller.text,
+      );
+      if (result == "Bridge update failure") {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to update bridge name')),
+        );
+      } else {
+        // Successfully updated
+        widget.refresh();
+        // Close the dialog after updating
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      // Handle error
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error updating bridge name: $e')),
+      );
+      print(e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Edit Bridge'),
       content: TextField(
-        controller: controller,
+        controller: _controller,
+        focusNode: _focusNode,
         decoration: const InputDecoration(
           hintText: 'Enter new bridge name',
         ),
@@ -32,10 +71,7 @@ class EditBridgeDialog extends StatelessWidget {
         ),
         TextButton(
           onPressed: () {
-            String newBridgeName = controller.text;
-            DFDataProvider().updateBridgeName(bridgeId, newBridgeName);
-            refresh();
-            Navigator.of(context).pop();
+            _updateBridgeName(context);
           },
           child: const Text('Save'),
         ),
