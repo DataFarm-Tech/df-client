@@ -442,7 +442,7 @@ class DFDataProvider implements DataProvider {
   Future<List<Bridge>> getUserBridges(String email) async {
     const int maxRetries = 3;
     int retryCount = 0;
-    int delaySeconds = 2; 
+    int delaySeconds = 2;
 
     while (retryCount < maxRetries) {
       try {
@@ -518,7 +518,7 @@ class DFDataProvider implements DataProvider {
       throw TimeoutException(
           'Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
-      rethrow; // Rethrow the exception for further handling or logging
+      return "An error occurred: $e";
     }
   }
 
@@ -526,13 +526,20 @@ class DFDataProvider implements DataProvider {
   Future<String> deleteBridge(String bridgeId) async {
     try {
       final response = await http.delete(
-        Uri.parse('${AppSettings().host}/$deleteBridgeEndPoint/$bridgeId'),
+        Uri.parse(
+            '${AppSettings().host}/$deleteBridgeEndPoint?bridgeId=$bridgeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
       ).timeout(timeoutSeconds); // Timeout for the entire request
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        if (response.body.isNotEmpty) {
+          final decodedBody = jsonDecode(response.body);
+          if (decodedBody != null && decodedBody is String) {
+            return decodedBody;
+          }
+        }
+        return "Bridge deleted successfully"; // Default success message if response body is null or empty
       }
       return "Bridge delete failure";
     } on TimeoutException catch (_) {
