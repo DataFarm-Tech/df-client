@@ -108,4 +108,9 @@ class DataService implements DataProvider {
   Future<String> deleteBridge(String bridgeId) {
     return provider.deleteBridge(bridgeId);
   }
+
+  @override
+  Future<String> getUserFullName(String email) {
+    return provider.getUserFullName(email);
+  }
 }
