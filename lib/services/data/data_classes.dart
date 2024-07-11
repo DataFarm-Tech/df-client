@@ -44,3 +44,27 @@ class LocationCoords {
     return '$latitude,$longitude';
   }
 }
+
+// Class to represent a bridge
+class Bridge {
+  final String bridgeId;
+  final String bridgeName;
+  final List<Node> nodes;
+
+  Bridge({
+    required this.bridgeId,
+    this.bridgeName = '',
+    this.nodes = const [],
+  });
+
+  factory Bridge.fromJson(Map<String, dynamic> json) {
+    var nodeList = json['nodes'] as List? ?? [];
+    List<Node> nodesList = nodeList.map((node) => Node.fromResponse(node)).toList();
+
+    return Bridge(
+      bridgeId: json['bridgeId'],
+      bridgeName: json['bridgeName'] ?? '',
+      nodes: nodesList,
+    );
+  }
+}
