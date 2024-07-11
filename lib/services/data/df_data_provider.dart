@@ -81,7 +81,6 @@ class DFDataProvider implements DataProvider {
       // If Past Year, set start date to a year ago
       startDate =
           DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 365)));
-      print(startDate);
     } else {
       // Handle unknown duration (optional)
       throw ArgumentError('Unknown duration: $duration');
@@ -111,9 +110,10 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
+      print(phResponse.body);
       if (phResponse.statusCode == 200 || phResponse.statusCode == 201) {
         var payload = jsonDecode(phResponse.body) as List<dynamic>;
-        deviceData.moisture = payload;
+        deviceData.ph = payload;
       } else {
         print('Status code: ${phResponse.statusCode}');
         throw Exception('Failed to fetch device data');
