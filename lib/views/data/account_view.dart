@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
 
@@ -54,7 +55,7 @@ class _AccountViewState extends State<AccountView> {
       ),
       body: SingleChildScrollView(
         child: Container(
-          padding: const EdgeInsets.all(padding),
+          padding: const EdgeInsets.fromLTRB(padding, padding + 10, padding, padding),
           child: Column(
             children: [
               // User's Profile Picture by Initials
