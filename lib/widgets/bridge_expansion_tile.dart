@@ -9,9 +9,11 @@ class EditBridgeDialog extends StatefulWidget {
   final String bridgeId;
   final Function refresh;
 
-  const EditBridgeDialog(
-      {Key? key, required this.bridgeId, required this.refresh})
-      : super(key: key);
+  const EditBridgeDialog({
+    super.key,
+    required this.bridgeId,
+    required this.refresh,
+  });
 
   @override
   _EditBridgeDialogState createState() => _EditBridgeDialogState();
@@ -36,7 +38,9 @@ class _EditBridgeDialogState extends State<EditBridgeDialog> {
       );
       if (result == "Bridge update failure") {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to update bridge name')),
+          const SnackBar(
+            content: Text('Failed to update bridge name'),
+          ),
         );
       } else {
         // Successfully updated
@@ -47,7 +51,9 @@ class _EditBridgeDialogState extends State<EditBridgeDialog> {
     } catch (e) {
       // Handle error
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error updating bridge name: $e')),
+        SnackBar(
+          content: Text('Error updating bridge name: $e'),
+        ),
       );
     }
   }
@@ -86,9 +92,11 @@ class DeleteBridgeDialog extends StatelessWidget {
   final String bridgeId;
   final Function refresh;
 
-  const DeleteBridgeDialog(
-      {Key? key, required this.bridgeId, required this.refresh})
-      : super(key: key);
+  const DeleteBridgeDialog({
+    super.key,
+    required this.bridgeId,
+    required this.refresh,
+  });
 
   Future<void> _deleteBridge(BuildContext context) async {
     try {
@@ -96,7 +104,9 @@ class DeleteBridgeDialog extends StatelessWidget {
       if (result == "Bridge delete failure") {
         // Display error message if deletion failed through snackbar
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to delete bridge')),
+          const SnackBar(
+            content: Text('Failed to delete bridge'),
+          ),
         );
       } else {
         // Successfully deleted
@@ -106,7 +116,9 @@ class DeleteBridgeDialog extends StatelessWidget {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error deleting bridge: $e')),
+        SnackBar(
+          content: Text('Error deleting bridge: $e'),
+        ),
       );
     }
   }
@@ -139,9 +151,11 @@ class EditNodeNameDialog extends StatelessWidget {
   final String nodeId;
   final List<Node> nodes;
 
-  const EditNodeNameDialog(
-      {Key? key, required this.nodeId, required this.nodes})
-      : super(key: key);
+  const EditNodeNameDialog({
+    super.key,
+    required this.nodeId,
+    required this.nodes,
+  });
 
   // TODO: Change the layout to accept user input to change bridge name? and call POST request using API
   @override
@@ -168,12 +182,12 @@ class BridgeExpansionTile extends StatefulWidget {
   final VoidCallback onExpansionChanged;
 
   const BridgeExpansionTile({
-    Key? key,
+    super.key,
     required this.bridge,
     required this.refresh,
     required this.isExpanded,
     required this.onExpansionChanged,
-  }) : super(key: key);
+  });
 
   @override
   _BridgeExpansionTileState createState() => _BridgeExpansionTileState();

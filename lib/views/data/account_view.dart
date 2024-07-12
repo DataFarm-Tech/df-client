@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
 
@@ -55,7 +54,8 @@ class _AccountViewState extends State<AccountView> {
       ),
       body: SingleChildScrollView(
         child: Container(
-          padding: const EdgeInsets.fromLTRB(padding, padding + 10, padding, padding),
+          padding: const EdgeInsets.fromLTRB(
+              padding, padding + 10, padding, padding),
           child: Column(
             children: [
               // User's Profile Picture by Initials
@@ -105,7 +105,7 @@ class _AccountViewState extends State<AccountView> {
               ),
               const SizedBox(height: 50),
 
-              // -- Form Fields
+              // User's Full Name and Email
               Form(
                 child: Column(
                   children: [
@@ -196,7 +196,76 @@ class _AccountViewState extends State<AccountView> {
                           ),
                         ),
                         ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            // Show a dialog to confirm deletion that asks for user's email as a confirmation
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                TextEditingController emailController =
+                                    TextEditingController();
+                                return AlertDialog(
+                                  title: const Text('Delete Account'),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      const Text(
+                                          'You are deleting this account. Is this what you want?'),
+                                      const SizedBox(height: 16),
+                                      TextField(
+                                        controller: emailController,
+                                        decoration: const InputDecoration(
+                                          labelText:
+                                              'Enter your email to confirm',
+                                          border: OutlineInputBorder(),
+                                        ),
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                      ),
+                                    ],
+                                  ),
+                                  actions: <Widget>[
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        if (emailController.text.isNotEmpty) {
+                                          // Check if the email is correct
+                                          if (emailController.text !=
+                                              widget.userEmail) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                    'The email you entered does not match the account\'s email.'),
+                                              ),
+                                            );
+                                            return;
+                                          }
+
+                                          // TODO: Call the delete account function
+                                          Navigator.of(context).pop();
+                                        } else {
+                                          // Show an error message if the email is empty
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Please enter your email to confirm.'),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      child: const Text('Delete'),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.redAccent.withOpacity(0.1),
                             elevation: 0,
