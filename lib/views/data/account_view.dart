@@ -1,38 +1,20 @@
-import 'package:datafarm/constants/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/constants/theme.dart';
 
 class AccountView extends StatefulWidget {
-  const AccountView({super.key});
+  final String userFullName;
+  final String userEmail;
+
+  const AccountView({super.key, required this.userFullName, required this.userEmail});
 
   @override
   State<AccountView> createState() => _AccountViewState();
 }
 
 class _AccountViewState extends State<AccountView> {
-  late String userEmail;
-  String userFullName = '';
-
   @override
   void initState() {
     super.initState();
-    userEmail = FirebaseAuthProvider().currentUser!.email;
-    _fetchUserFullName();
-  }
-
-  Future<void> _fetchUserFullName() async {
-    try {
-      String fullName = await DFDataProvider().getUserFullName(userEmail);
-      setState(() {
-        userFullName = fullName;
-      });
-    } catch (e) {
-      // Handle error, e.g., by showing a message or setting a default value
-      setState(() {
-        userFullName = 'Error fetching name';
-      });
-    }
   }
 
   @override
@@ -71,7 +53,7 @@ class _AccountViewState extends State<AccountView> {
           padding: const EdgeInsets.all(padding),
           child: Column(
             children: [
-              // -- IMAGE with ICON
+              // User's Profile Picture
               Stack(
                 children: [
                   SizedBox(
@@ -106,7 +88,7 @@ class _AccountViewState extends State<AccountView> {
                   children: [
                     TextFormField(
                       readOnly: true,
-                      controller: TextEditingController(text: userFullName),
+                      controller: TextEditingController(text: widget.userFullName),
                       decoration: InputDecoration(
                         labelText: "Full Name",
                         prefixIcon:
@@ -125,7 +107,7 @@ class _AccountViewState extends State<AccountView> {
                     const SizedBox(height: 20),
                     TextFormField(
                       readOnly: true,
-                      controller: TextEditingController(text: userEmail),
+                      controller: TextEditingController(text: widget.userEmail),
                       decoration: InputDecoration(
                         labelText: "Email",
                         prefixIcon:

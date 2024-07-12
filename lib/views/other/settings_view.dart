@@ -1,11 +1,13 @@
-import 'package:datafarm/constants/app_settings.dart';
-import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
-import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
-import 'package:datafarm/views/data/bridge_view.dart';
-import 'package:datafarm/views/data/account_view.dart';
-import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
+import 'package:datafarm/widgets/bt_scanner.dart';
+import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/views/data/bridge_view.dart';
+import 'package:datafarm/views/data/account_view.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
+import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
@@ -18,6 +20,8 @@ class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
   late Future<String> bridgeId;
   late Future<String> displayName;
+  late String userFullName = '';
+  late String userEmail = '';
 
   void refresh() {
     bridgeId = AppSettings().getBridgeId();
@@ -27,8 +31,24 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   void initState() {
-    refresh();
     super.initState();
+    refresh();
+    userEmail = FirebaseAuthProvider().currentUser!.email;
+    _fetchUserFullName();
+  }
+
+  // Fetch user's full name before Account view is open to avoid delay
+  Future<void> _fetchUserFullName() async {
+    try {
+      String fullName = await DFDataProvider().getUserFullName(userEmail);
+      setState(() {
+        userFullName = fullName;
+      });
+    } catch (e) {
+      setState(() {
+        userFullName = 'Error fetching name';
+      });
+    }
   }
 
   @override
@@ -43,7 +63,7 @@ class _SettingsViewState extends State<SettingsView> {
             title: const Text('General'),
             tiles: <SettingsTile>[
               SettingsTile.navigation(
-                leading: const Icon(Icons.numbers),
+                leading: const Icon(Icons.person),
                 title: const Text('Display Name'),
                 value: FutureBuilder<String>(
                   future: displayName,
@@ -69,7 +89,10 @@ class _SettingsViewState extends State<SettingsView> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const AccountView(),
+                      builder: (context) => AccountView(
+                        userFullName: userFullName,
+                        userEmail: userEmail,
+                      ),
                     ),
                   );
                 },
