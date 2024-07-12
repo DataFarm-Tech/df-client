@@ -5,7 +5,11 @@ class AccountView extends StatefulWidget {
   final String userFullName;
   final String userEmail;
 
-  const AccountView({super.key, required this.userFullName, required this.userEmail});
+  const AccountView({
+    super.key,
+    required this.userFullName,
+    required this.userEmail,
+  });
 
   @override
   State<AccountView> createState() => _AccountViewState();
@@ -53,17 +57,35 @@ class _AccountViewState extends State<AccountView> {
           padding: const EdgeInsets.all(padding),
           child: Column(
             children: [
-              // User's Profile Picture
+              // User's Profile Picture by Initials
               Stack(
                 children: [
                   SizedBox(
                     width: 120,
                     height: 120,
-                    child: ClipRRect(
-                        borderRadius: BorderRadius.circular(100),
-                        // TODO: Change the image to the user's profile picture
-                        child: const Image(
-                            image: AssetImage('assets/icons/icon.png'))),
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: MyTheme.primaryColor, // Border color
+                          width: 3, // Border width
+                        ),
+                        color: Colors.white, // Background color
+                      ),
+                      child: Center(
+                        child: Text(
+                          widget.userFullName.isEmpty
+                              ? '?'
+                              : widget.userFullName[0].toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 72,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   Positioned(
                     bottom: 0,
@@ -88,13 +110,19 @@ class _AccountViewState extends State<AccountView> {
                   children: [
                     TextFormField(
                       readOnly: true,
-                      controller: TextEditingController(text: widget.userFullName),
+                      controller:
+                          TextEditingController(text: widget.userFullName),
                       decoration: InputDecoration(
                         labelText: "Full Name",
-                        prefixIcon:
-                            Icon(Icons.person, color: MyTheme.primaryColor),
+                        prefixIcon: Icon(
+                          Icons.person,
+                          color: MyTheme.primaryColor,
+                        ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Color.fromARGB(255, 123, 123, 123), width: 2),
+                          borderSide: const BorderSide(
+                            color: Color.fromARGB(255, 123, 123, 123),
+                            width: 2,
+                          ),
                           borderRadius: BorderRadius.circular(25),
                         ),
                       ),
@@ -110,10 +138,15 @@ class _AccountViewState extends State<AccountView> {
                       controller: TextEditingController(text: widget.userEmail),
                       decoration: InputDecoration(
                         labelText: "Email",
-                        prefixIcon:
-                            Icon(Icons.email, color: MyTheme.primaryColor),
+                        prefixIcon: Icon(
+                          Icons.email,
+                          color: MyTheme.primaryColor,
+                        ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Color.fromARGB(255, 123, 123, 123), width: 2),
+                          borderSide: const BorderSide(
+                            color: Color.fromARGB(255, 123, 123, 123),
+                            width: 2,
+                          ),
                           borderRadius: BorderRadius.circular(25),
                         ),
                       ),
@@ -152,22 +185,24 @@ class _AccountViewState extends State<AccountView> {
                             style: TextStyle(fontSize: 12),
                             children: [
                               TextSpan(
-                                  text: "N/A",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12))
+                                text: "N/A",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              )
                             ],
                           ),
                         ),
                         ElevatedButton(
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  Colors.redAccent.withOpacity(0.1),
-                              elevation: 0,
-                              foregroundColor: Colors.red,
-                              shape: const StadiumBorder(),
-                              side: BorderSide.none),
+                            backgroundColor: Colors.redAccent.withOpacity(0.1),
+                            elevation: 0,
+                            foregroundColor: Colors.red,
+                            shape: const StadiumBorder(),
+                            side: BorderSide.none,
+                          ),
                           child: const Text("Delete"),
                         ),
                       ],
