@@ -124,7 +124,7 @@ class _AccountViewState extends State<AccountView> {
                             color: Color.fromARGB(255, 123, 123, 123),
                             width: 2,
                           ),
-                          borderRadius: BorderRadius.circular(25),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                       style: const TextStyle(color: Colors.black),
@@ -148,7 +148,7 @@ class _AccountViewState extends State<AccountView> {
                             color: Color.fromARGB(255, 123, 123, 123),
                             width: 2,
                           ),
-                          borderRadius: BorderRadius.circular(25),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                       style: const TextStyle(color: Colors.black),
@@ -243,10 +243,11 @@ class _AccountViewState extends State<AccountView> {
                                                     'The email you entered does not match the account\'s email.'),
                                               ),
                                             );
+                                            // Return to prevent further execution
                                             return;
                                           }
 
-                                          // TODO: Call the delete account function
+                                          // TODO: Log the user out and call the delete account function
                                           Navigator.of(context).pop();
                                         } else {
                                           // Show an error message if the email is empty
