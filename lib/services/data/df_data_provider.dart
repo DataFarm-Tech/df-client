@@ -57,7 +57,7 @@ class DFDataProvider implements DataProvider {
   Future<DeviceData> getDeviceDataByTime(
       String nodeId, String level, String duration) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
-    String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    String currentDate = DateFormat(DateTimeFormat).format(DateTime.now());
 
     String startDate;
     if (level == "Top Soil") {
@@ -70,29 +70,36 @@ class DFDataProvider implements DataProvider {
 
     if (duration == "Past Day") {
       // If Past Day, set start date to yesterday
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 1)));
+      startDate =
+          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 1)));
     } else if (duration == "Past Week") {
       // If Past Week, set start date to a week ago
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 7)));
+      startDate =
+          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 7)));
     } else if (duration == "Past Month") {
       // If Past Month, set start date to a month ago
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 30)));
+      startDate =
+          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 30)));
     } else if (duration == "Past Year") {
       // If Past Year, set start date to a year ago
-      startDate = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 365)));
+      startDate =
+          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 365)));
     } else {
       // Handle unknown duration (optional)
       throw ArgumentError('Unknown duration: $duration');
     }
 
     try {
+      print(jsonEncode(<String, String>{
+        'nodeId': nodeId,
+        'type': "ph",
+        'level': level,
+        'startDate': startDate,
+        'endDate': currentDate,
+      }));
       final phResponse = await http
           .post(
-            Uri.parse('${AppSettings().host}/$postPhMoistureByTimeEndPoint'),
+            Uri.parse('${AppSettings().host}/$getDataByTime'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -106,16 +113,25 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
-      if (phResponse.statusCode == 200) {
+      print(phResponse.body);
+      if (phResponse.statusCode == 200 || phResponse.statusCode == 201) {
         var payload = jsonDecode(phResponse.body) as List<dynamic>;
         deviceData.ph = payload;
       } else {
+        print('Status code: ${phResponse.statusCode}');
         throw Exception('Failed to fetch device data');
       }
 
+      print(jsonEncode(<String, String>{
+        'nodeId': nodeId,
+        'type': "moisture",
+        'level': level,
+        'startDate': startDate,
+        'endDate': currentDate,
+      }));
       final moistResponse = await http
           .post(
-            Uri.parse('${AppSettings().host}/$postPhMoistureByTimeEndPoint'),
+            Uri.parse('${AppSettings().host}/$getDataByTime'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -129,13 +145,17 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
-      if (moistResponse.statusCode == 200) {
+      print(moistResponse.body);
+      if (moistResponse.statusCode == 200 || moistResponse.statusCode == 201) {
         var payload = jsonDecode(moistResponse.body) as List<dynamic>;
         deviceData.moisture = payload;
       } else {
+        print('Status code: ${moistResponse.statusCode}');
         throw Exception('Failed to fetch device data');
       }
     } catch (e) {
+      print('DEBIG');
+      print(e.runtimeType);
       rethrow;
     }
 
