@@ -34,19 +34,19 @@ const timeoutSeconds = Duration(seconds: 10);
 // BRIDGE
 const bridgeIdFile = 'bridgeId.txt';
 const defaultBridgeId = 'bsn123';
+const updateBridgeEndPoint = 'bridge/edit';
+const deleteBridgeEndPoint = 'bridge/delete';
 
 // SNACKBAR
 const defaultSnackBarDuration = 3;
 
 // USER
-const getUserBridgesEndPoint = '/user/get/bridge';
+const getUserBridgesEndPoint = 'bridge/user/get';
 const getUserPaddocksEndPoint = 'user/get/paddock';
 
 // PADDOCK
 const getPaddockNodesEndPoint = 'paddock/get/node';
 const updatePaddockEndPoint = 'paddock/edit';
-
-// BRIDGE
 
 // NODE
 const updateNodeNameEndPoint = 'user/edit/node';
