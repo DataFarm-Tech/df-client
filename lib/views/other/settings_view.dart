@@ -41,7 +41,7 @@ class _SettingsViewState extends State<SettingsView> {
             title: const Text('General'),
             tiles: <SettingsTile>[
               SettingsTile.navigation(
-                leading: const Icon(Icons.numbers),
+                leading: const Icon(Icons.text_snippet),
                 title: const Text('Display Name'),
                 value: FutureBuilder<String>(
                   future: displayName,
@@ -81,9 +81,8 @@ class _SettingsViewState extends State<SettingsView> {
             title: const Text('Bridge Setup'),
             tiles: <SettingsTile>[
               SettingsTile.navigation(
-                leading: const Icon(Icons.bluetooth),
-                title: const Text('Connect to Bridge'),
-                value: const Text('Not connected'),
+                leading: const Icon(Icons.upload_rounded),
+                title: const Text('Send WiFi credentials to Bridge'),
                 onPressed: (context) {
                   Navigator.push(
                     context,
@@ -93,11 +92,6 @@ class _SettingsViewState extends State<SettingsView> {
                   );
                   return true;
                 },
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.upload_rounded),
-                title: const Text('Send to Bridge'),
-                // value: const Text('Not connected'),
               ),
               SettingsTile.navigation(
                 leading: const Icon(Icons.view_list),
