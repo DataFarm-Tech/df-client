@@ -1,6 +1,5 @@
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
-import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
 import 'package:datafarm/views/data/bridge_view.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:flutter/material.dart';
@@ -19,8 +18,6 @@ class _SettingsViewState extends State<SettingsView> {
   late Future<String> displayName;
 
   void refresh() {
-    bridgeId = AppSettings().getBridgeId();
-    displayName = AppSettings().getDisplayName();
     setState(() {});
   }
 
@@ -99,26 +96,6 @@ class _SettingsViewState extends State<SettingsView> {
                 leading: const Icon(Icons.upload_rounded),
                 title: const Text('Send to Bridge'),
                 // value: const Text('Not connected'),
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.numbers),
-                title: const Text('Bridge Serial Number'),
-                value: FutureBuilder<String>(
-                  future: bridgeId,
-                  builder: (context, snapshot) {
-                    return Text(snapshot.hasData ? snapshot.data! : '');
-                  },
-                ),
-                onPressed: (context) async {
-                  await showDialog(
-                    context: context,
-                    builder: (context) {
-                      return const EditSerialNumberDialog();
-                    },
-                  ).then((_) {
-                    refresh();
-                  });
-                },
               ),
               SettingsTile.navigation(
                 leading: const Icon(Icons.view_list),

@@ -31,8 +31,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   void initState() {
     //post user to database if they do not exist already
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    // DFDataProvider().postUser(userEmail);
-    displayName = AppSettings().getDisplayName();
     super.initState();
   }
 
