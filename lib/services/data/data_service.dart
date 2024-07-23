@@ -98,7 +98,7 @@ class DataService implements DataProvider {
   Future<List<Bridge>> getUserBridges(String email) {
     return provider.getUserBridges(email);
   }
-  
+
   @override
   Future<String> updateBridgeName(String bridgeId, String newBridgeName) {
     return provider.updateBridgeName(bridgeId, newBridgeName);
@@ -107,5 +107,10 @@ class DataService implements DataProvider {
   @override
   Future<String> deleteBridge(String bridgeId) {
     return provider.deleteBridge(bridgeId);
+  }
+
+  @override
+  Future<String> getUserDisplayName(String email) {
+    return provider.getUserDisplayName(email);
   }
 }

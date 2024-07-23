@@ -1,7 +1,10 @@
 import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/views/data/bridge_view.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 
@@ -14,7 +17,6 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
-  late Future<String> bridgeId;
   late Future<String> displayName;
 
   void refresh() {
@@ -23,7 +25,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   void initState() {
-    refresh();
+    displayName = DFDataProvider().getUserDisplayName(FirebaseAuthProvider().currentUser!.email);
     super.initState();
   }
 
