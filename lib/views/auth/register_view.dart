@@ -179,10 +179,6 @@ class _RegisterViewState extends State<RegisterView> {
                                 }
                               });
 
-                              // default local values
-                              await AppSettings().setBridgeId(defaultBridgeId);
-                              await AppSettings().setDisplayName(_email.text);
-
                               await completer.future;
                             }
                           } finally {
