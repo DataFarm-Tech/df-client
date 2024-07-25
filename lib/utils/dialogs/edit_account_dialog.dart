@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 
 class EditAccountDialog extends StatefulWidget {
@@ -14,16 +13,19 @@ class EditAccountDialog extends StatefulWidget {
 
 class _EditAccountDialogState extends State<EditAccountDialog> {
   late TextEditingController userFullName;
+    late TextEditingController userEmail;
 
   @override
   void initState() {
     userFullName = TextEditingController(text: widget.oldFullName);
+    userEmail = TextEditingController(text: widget.oldEmail);
     super.initState();
   }
 
   @override
   void dispose() {
     userFullName.dispose();
+    userEmail.dispose();
     super.dispose();
   }
 
@@ -39,16 +41,31 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
               controller: userFullName,
               validator: (value) {
                 if (value != null && value.isEmpty) {
-                  return "Please enter your name";
+                  return "Please enter your new full name";
                 }
                 return null;
               },
               decoration: const InputDecoration(
                 labelText: 'Full Name',
-                hintText: 'Enter your name',
+                hintText: 'Enter your new full name',
                 border: OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: userEmail,
+              validator: (value) {
+                if (value != null && value.isEmpty) {
+                  return "Please enter your new email";
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                hintText: 'Enter your new email',
+                border: OutlineInputBorder(),
+              ),
+            ),  
           ],
         ),
       ),
@@ -61,12 +78,13 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         ),
         TextButton(
           onPressed: () async {
-            // TODO: Update the user's name through API
+            // TODO: Update the user's name and/or email through API
             print('Updating user name from "${widget.oldFullName}" to "${userFullName.text}"');
+            print('Updating user email from "${widget.oldEmail}" to "${userEmail.text}"');
             if (context.mounted) {
               Navigator.of(context).pop(true);
               ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar('Account name updated successfully'),
+                mySnackBar('Account details updated successfully'),
               );
             }
           },
