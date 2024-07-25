@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
-
+import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
 class AccountView extends StatefulWidget {
   final String userFullName;
   final String userEmail;
@@ -163,7 +163,16 @@ class _AccountViewState extends State<AccountView> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return EditAccountDialog(
+                                oldFullName: widget.userFullName,
+                                oldEmail: widget.userEmail,);
+                            },
+                          );
+                        },
                         style: ElevatedButton.styleFrom(
                             backgroundColor: MyTheme.primaryColor,
                             side: BorderSide.none,
