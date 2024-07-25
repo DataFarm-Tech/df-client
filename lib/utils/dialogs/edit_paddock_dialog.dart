@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 
 class EditPaddockDialog extends StatefulWidget {
   final String paddockId;
-  const EditPaddockDialog({Key? key, required this.paddockId}) : super(key: key);
+  const EditPaddockDialog({Key? key, required this.paddockId})
+      : super(key: key);
 
   @override
   EditPaddockDialogState createState() => EditPaddockDialogState();
@@ -65,7 +66,8 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
           ),
         ],
       ),
-      content: Form( // Wrap with Form widget
+      content: Form(
+        // Wrap with Form widget
         key: _formKey, // Assign the key
         child: IntrinsicHeight(
           child: Column(
@@ -90,8 +92,15 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
       ),
       actions: [
         TextButton(
+          onPressed: () {
+            Navigator.pop(context, false);
+          },
+          child: const Text('Cancel'),
+        ),
+        TextButton(
           onPressed: () async {
-            if (_formKey.currentState!.validate()) { // Validate form
+            if (_formKey.currentState!.validate()) {
+              // Validate form
               final response = await handleEditPaddock();
               if (context.mounted) {
                 Navigator.of(context).pop(true);
@@ -102,12 +111,6 @@ class EditPaddockDialogState extends State<EditPaddockDialog> {
             }
           },
           child: const Text('Update'),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context, false);
-          },
-          child: const Text('Cancel'),
         ),
       ],
     );

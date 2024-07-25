@@ -38,6 +38,12 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
       ),
       actions: [
         TextButton(
+          onPressed: () {
+            Navigator.pop(context, false);
+          },
+          child: const Text('Cancel'),
+        ),
+        TextButton(
           onPressed: () async {
             await AppSettings().setBridgeId(serialNumberController.text);
             if (context.mounted) {
@@ -48,12 +54,6 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
             }
           },
           child: const Text('Update'),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context, false);
-          },
-          child: const Text('Cancel'),
         ),
       ],
     );
