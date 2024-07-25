@@ -37,6 +37,12 @@ class _SettingsViewState extends State<SettingsView> {
     _fetchUserFullName();
   }
 
+   @override
+  void dispose() {
+    // Clean up any resources or cancel any async operations if necessary
+    super.dispose();
+  }
+
   // Fetch user's full name before Account view is open to avoid delay
   Future<void> _fetchUserFullName() async {
     try {
