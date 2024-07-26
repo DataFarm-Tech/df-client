@@ -11,8 +11,8 @@ class DataService implements DataProvider {
   String? get currentUser => provider.currentUser;
 
   @override
-  Future<http.Response> postUser(String email) {
-    return provider.postUser(email);
+  Future<http.Response> postUser(User user) {
+    return provider.postUser(user);
   }
 
   @override

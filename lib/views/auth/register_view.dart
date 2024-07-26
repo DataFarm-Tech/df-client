@@ -22,6 +22,8 @@ class RegisterView extends StatefulWidget {
 
 class _RegisterViewState extends State<RegisterView> {
   // text fields controller
+  late final TextEditingController _firstName;
+  late final TextEditingController _lastName;
   late final TextEditingController _email;
   late final TextEditingController _password;
   late final TextEditingController _confirmPassword;
@@ -32,6 +34,8 @@ class _RegisterViewState extends State<RegisterView> {
   @override
   void initState() {
     // assigning the controllers as promised
+    _firstName = TextEditingController();
+    _lastName = TextEditingController();
     _email = TextEditingController();
     _password = TextEditingController();
     _confirmPassword = TextEditingController();
@@ -91,6 +95,26 @@ class _RegisterViewState extends State<RegisterView> {
                     key: _registrationFormkey,
                     child: Column(
                       children: [
+                        TextFormField(
+                          controller: _firstName,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          autofocus: true,
+                          decoration: const InputDecoration(
+                            labelText: 'First Name',
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _lastName,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          autofocus: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Last Name',
+                          ),
+                        ),
+                        const SizedBox(height: 20),
                         // email text field
                         TextFormField(
                           controller: _email,
@@ -168,7 +192,14 @@ class _RegisterViewState extends State<RegisterView> {
                                 _registrationFormkey.currentState!.validate()) {
                               final email = _email.text;
                               final password = _password.text;
-                              context.read<AuthBloc>().add(Register(email, password));
+                              final firstName = _firstName.text;
+                              final lastName = _lastName.text;
+                              context.read<AuthBloc>().add(Register(
+                                    email,
+                                    password,
+                                    firstName,
+                                    lastName,
+                                  ));
                               final completer = Completer<void>();
 
                               context.read<AuthBloc>().stream.listen((state) {

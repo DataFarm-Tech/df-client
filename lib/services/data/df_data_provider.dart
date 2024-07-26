@@ -271,7 +271,7 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<http.Response> postUser(String email) async {
+  Future<http.Response> postUser(User user) async {
     //perform post request
     try {
       final response = await http
@@ -281,7 +281,11 @@ class DFDataProvider implements DataProvider {
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
             },
-            body: jsonEncode(<String, String>{'email': email}),
+            body: jsonEncode(<String, String>{
+              'email': user.email,
+              'firstName': user.firstName,
+              'lastName': user.lastname,
+            }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
