@@ -54,7 +54,26 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         title: const Text('Devices'),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: const Text('Info'),
+                    content: const Text(
+                        'This page displays your devices\'s information.'),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
             icon: const Icon(Icons.info),
           ),
         ],
