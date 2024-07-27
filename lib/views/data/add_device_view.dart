@@ -298,19 +298,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   Center(
                       child: ElevatedButton(
                     onPressed: () async {
-                      if (await AppSettings().getBridgeId() == defaultBridgeId) {
+                      String response = await handleAddDevice();
+                      if (response.isNotEmpty) {
                         if (context.mounted) {
-                          await showBridgeIdNotConfiguredDialog(context);
-                        }
-                      } else {
-                        String response = await handleAddDevice();
-                        if (response.isNotEmpty) {
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              mySnackBar(response),
-                            );
-                          }
+                          Navigator.of(context).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            mySnackBar(response),
+                          );
                         }
                       }
                     },

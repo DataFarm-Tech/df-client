@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
+import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/providers/device_info_provider.dart';
 
@@ -90,8 +91,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (event, emit) async {
         final email = event.email;
         final password = event.password;
+        final firstName = event.firstName;
+        final lastName = event.lastName;
         try {
           await authProvider.createUser(email: email, password: password);
+          await DFDataProvider().postUser(User(
+            email: email,
+            firstName: firstName,
+            lastname: lastName,
+          ));
           await authProvider.sendEmailVerification();
           emit(NeedsVerification(isLoading: false, email: email));
         } on Exception catch (e) {

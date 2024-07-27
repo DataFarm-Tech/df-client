@@ -4,8 +4,10 @@ import 'package:http/http.dart' as http;
 abstract class DataProvider {
   String? get currentUser;
 
-  Future<String> getUserFullName(String email);
-  Future<http.Response> postUser(String email);
+
+  Future<http.Response> postUser(User user);
+
+  Future<String> getUserDisplayName(String email);
 
   Future<List<Node>> getUserNodes(String userEmail);
 
