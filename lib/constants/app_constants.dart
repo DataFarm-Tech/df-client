@@ -52,4 +52,4 @@ const updatePaddockEndPoint = 'paddock/edit';
 // NODE
 const updateNodeNameEndPoint = 'user/edit/node';
 
-const DateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+const dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';

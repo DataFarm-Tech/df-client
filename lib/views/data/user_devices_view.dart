@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
@@ -60,8 +59,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 builder: (BuildContext context) {
                   return AlertDialog(
                     title: const Text('Info'),
-                    content: const Text(
-                        'This page displays your devices\'s information.'),
+                    content: const Text('This page displays your devices\'s information.'),
                     actions: <Widget>[
                       TextButton(
                         onPressed: () {

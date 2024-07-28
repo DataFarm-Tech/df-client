@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
