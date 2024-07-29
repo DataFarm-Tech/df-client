@@ -13,7 +13,7 @@ class EditAccountDialog extends StatefulWidget {
 
 class _EditAccountDialogState extends State<EditAccountDialog> {
   late TextEditingController userFullName;
-    late TextEditingController userEmail;
+  late TextEditingController userEmail;
 
   @override
   void initState() {

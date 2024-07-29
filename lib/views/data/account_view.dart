@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+
 class AccountView extends StatefulWidget {
   final String userFullName;
   final String userEmail;
@@ -16,9 +18,27 @@ class AccountView extends StatefulWidget {
 }
 
 class _AccountViewState extends State<AccountView> {
+  late String userFullName;
+  late String userEmail;
+
   @override
   void initState() {
     super.initState();
+    // Initialise the user's full name and email taken from the SettingsView
+    userFullName = widget.userFullName;
+    userEmail = widget.userEmail;
+  }
+
+  Future<void> refresh() async {
+    // TODO: Get user's full name and email after updating
+    // userEmail = FirebaseAuthProvider().currentUser!.email;
+    // _fetchUserFullName();
+  }
+
+  // Delete account function
+  void _deleteAccount() {
+    // Delete all bridges connected to the account
+    
   }
 
   @override
@@ -77,9 +97,9 @@ class _AccountViewState extends State<AccountView> {
                       ),
                       child: Center(
                         child: Text(
-                          widget.userFullName.isEmpty
+                          userFullName.isEmpty
                               ? '?'
-                              : widget.userFullName[0].toUpperCase(),
+                              : userFullName[0].toUpperCase(),
                           style: const TextStyle(
                             color: Colors.black,
                             fontSize: 72,
@@ -111,8 +131,7 @@ class _AccountViewState extends State<AccountView> {
                   children: [
                     TextFormField(
                       readOnly: true,
-                      controller:
-                          TextEditingController(text: widget.userFullName),
+                      controller: TextEditingController(text: userFullName),
                       decoration: InputDecoration(
                         labelText: "Full Name",
                         prefixIcon: Icon(
@@ -136,7 +155,7 @@ class _AccountViewState extends State<AccountView> {
                     const SizedBox(height: 20),
                     TextFormField(
                       readOnly: true,
-                      controller: TextEditingController(text: widget.userEmail),
+                      controller: TextEditingController(text: userEmail),
                       decoration: InputDecoration(
                         labelText: "Email",
                         prefixIcon: Icon(
@@ -163,13 +182,15 @@ class _AccountViewState extends State<AccountView> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
+                        // TODO: Make this into an async function that updates the user's information by calling widget.refresh()
                         onPressed: () {
                           showDialog(
                             context: context,
                             builder: (BuildContext context) {
                               return EditAccountDialog(
-                                oldFullName: widget.userFullName,
-                                oldEmail: widget.userEmail,);
+                                oldFullName: userFullName,
+                                oldEmail: userEmail,
+                              );
                             },
                           );
                         },
@@ -244,7 +265,7 @@ class _AccountViewState extends State<AccountView> {
                                         if (emailController.text.isNotEmpty) {
                                           // Check if the email is correct
                                           if (emailController.text !=
-                                              widget.userEmail) {
+                                              userEmail) {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(
                                               const SnackBar(
