@@ -5,6 +5,7 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/app_constants.dart';
+import 'package:datafarm/utils/helper.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
@@ -57,32 +58,32 @@ class DFDataProvider implements DataProvider {
   Future<DeviceData> getDeviceDataByTime(
       String nodeId, String level, String duration) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
-    String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    String currentDate = DateFormat(dateTimeFormat).format(DateTime.now());
 
     String startDate;
     if (level == "Top Soil") {
-      level = 'level1';
+      level = '1';
     } else if (level == "Middle Soil") {
-      level = 'level2';
+      level = '2';
     } else if (level == "Bottom Soil") {
-      level = 'level3';
+      level = '3';
     }
 
     if (duration == "Past Day") {
       // If Past Day, set start date to yesterday
-      startDate = DateFormat('yyyy-MM-dd')
+      startDate = DateFormat(dateTimeFormat)
           .format(DateTime.now().subtract(const Duration(days: 1)));
     } else if (duration == "Past Week") {
       // If Past Week, set start date to a week ago
-      startDate = DateFormat('yyyy-MM-dd')
+      startDate = DateFormat(dateTimeFormat)
           .format(DateTime.now().subtract(const Duration(days: 7)));
     } else if (duration == "Past Month") {
       // If Past Month, set start date to a month ago
-      startDate = DateFormat('yyyy-MM-dd')
+      startDate = DateFormat(dateTimeFormat)
           .format(DateTime.now().subtract(const Duration(days: 30)));
     } else if (duration == "Past Year") {
       // If Past Year, set start date to a year ago
-      startDate = DateFormat('yyyy-MM-dd')
+      startDate = DateFormat(dateTimeFormat)
           .format(DateTime.now().subtract(const Duration(days: 365)));
     } else {
       // Handle unknown duration (optional)
@@ -92,7 +93,7 @@ class DFDataProvider implements DataProvider {
     try {
       final phResponse = await http
           .post(
-            Uri.parse('${AppSettings().host}/$postPhMoistureByTimeEndPoint'),
+            Uri.parse('${AppSettings().host}/$getDataByTime'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -106,7 +107,7 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
-      if (phResponse.statusCode == 200) {
+      if (phResponse.statusCode == 200 || phResponse.statusCode == 201) {
         var payload = jsonDecode(phResponse.body) as List<dynamic>;
         deviceData.ph = payload;
       } else {
@@ -115,7 +116,7 @@ class DFDataProvider implements DataProvider {
 
       final moistResponse = await http
           .post(
-            Uri.parse('${AppSettings().host}/$postPhMoistureByTimeEndPoint'),
+            Uri.parse('${AppSettings().host}/$getDataByTime'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -129,7 +130,7 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
-      if (moistResponse.statusCode == 200) {
+      if (moistResponse.statusCode == 200 || moistResponse.statusCode == 201) {
         var payload = jsonDecode(moistResponse.body) as List<dynamic>;
         deviceData.moisture = payload;
       } else {
@@ -180,7 +181,7 @@ class DFDataProvider implements DataProvider {
     String email,
     String nodeName,
     String coordinates,
-    String paddockName,
+    String paddockId,
     String bridgeSerialNumber,
   ) async {
     //perform post request
@@ -194,9 +195,9 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
-              'nodeName': nodeName,
-              'paddockName': paddockName,
-              'email': email,
+              'name': nodeName,
+              'userEmail': email,
+              'paddockId': paddockId,
               'gps': coordinates,
               'bridgeId': bridgeSerialNumber,
             }),
@@ -257,7 +258,7 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<http.Response> postUser(String email) async {
+  Future<http.Response> postUser(User user) async {
     //perform post request
     try {
       final response = await http
@@ -267,7 +268,11 @@ class DFDataProvider implements DataProvider {
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
             },
-            body: jsonEncode(<String, String>{'email': email}),
+            body: jsonEncode(<String, String>{
+              'email': user.email,
+              'firstName': user.firstName,
+              'lastName': user.lastname,
+            }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
@@ -277,6 +282,25 @@ class DFDataProvider implements DataProvider {
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
+  }
+
+  @override
+  Future<String> getUserDisplayName(String email) async {
+    String displayName = 'DataFarm User';
+    try {
+      var response = await makeRequest(
+          '${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email');
+      if (successfulRequest(response.statusCode)) {
+        var names = jsonDecode(response.body) as List<dynamic>;
+        displayName = '${names[0][0]} ${names[0][1]}';
+      } else {
+        throw Exception('Failed to display name');
+      }
+    } catch (e) {
+      rethrow;
+    }
+
+    return displayName;
   }
 
   @override
@@ -303,9 +327,9 @@ class DFDataProvider implements DataProvider {
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
       var response = await makeRequest(
-              '${AppSettings().host}/$getUserPaddocksEndPoint/$email')
+              '${AppSettings().host}/$getUserPaddocksEndPoint?email=$email')
           .timeout(timeoutSeconds);
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Paddock> userPaddocks = List.empty(growable: true);
 
@@ -314,7 +338,7 @@ class DFDataProvider implements DataProvider {
         }
         return userPaddocks;
       } else {
-        throw Exception('Failed to fetch user devices');
+        throw Exception('${response.statusCode} Failed to fetch user devices');
       }
     } on TimeoutException catch (_) {
       throw TimeoutException(
@@ -331,9 +355,9 @@ class DFDataProvider implements DataProvider {
 
       for (Paddock paddock in paddocks) {
         var response = await makeRequest(
-          '${AppSettings().host}/$getPaddockNodesEndPoint/${paddock.paddockId}',
+          '${AppSettings().host}/$getPaddockNodesEndPoint?paddockId=${paddock.paddockId}',
         );
-        if (response.statusCode == 200) {
+        if (response.statusCode == 200 || response.statusCode == 201) {
           final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
           List<Node> paddockNodes = List.empty(growable: true);
 
@@ -357,7 +381,7 @@ class DFDataProvider implements DataProvider {
   Future<String> updatePaddock(String paddockId, String paddockName) async {
     try {
       final response = await http
-          .patch(
+          .put(
             Uri.parse('${AppSettings().host}/$updatePaddockEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
@@ -365,7 +389,7 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'paddockId': paddockId,
-              'paddockName': paddockName,
+              'name': paddockName,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
@@ -385,7 +409,7 @@ class DFDataProvider implements DataProvider {
   Future<String> updateNodeName(String nodeId, String newNodeName) async {
     try {
       final response = await http
-          .patch(
+          .put(
             Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
@@ -393,7 +417,7 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
-              'newNodeName': newNodeName,
+              'name': newNodeName,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
@@ -447,6 +471,123 @@ class DFDataProvider implements DataProvider {
         return jsonDecode(response.body);
       }
       return "user delete failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<String> postApiKey(String deviceId, String apiKey) async {
+    return "success";
+  }
+
+  @override
+  Future<List<Bridge>> getUserBridges(String email) async {
+    const int maxRetries = 3;
+    int retryCount = 0;
+    int delaySeconds = 2;
+
+    while (retryCount < maxRetries) {
+      try {
+        var response = await makeRequest(
+          '${AppSettings().host}/$getUserBridgesEndPoint?userEmail=$email',
+        );
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          final List<dynamic> responseJson = jsonDecode(response.body);
+
+          if (responseJson.every((item) => item is List && item.length == 2)) {
+            List<Bridge> bridges = responseJson.map((item) {
+              return Bridge(
+                bridgeId: item[0], // First item is the bridgeId
+                bridgeName: item[1], // Second item is the bridgeName
+                nodes: [], // Default empty node list for now
+              );
+            }).toList();
+
+            return bridges;
+          } else {
+            throw Exception(
+                'Unexpected response format: Expected a list of lists with two elements each');
+          }
+        } else if (response.statusCode == 429) {
+          // Handle rate limit exceeded error
+          await Future.delayed(Duration(seconds: delaySeconds));
+          delaySeconds *= 2;
+          retryCount++;
+        } else {
+          throw Exception('Failed to fetch user\'s bridges');
+        }
+      } catch (e) {
+        if (retryCount >= maxRetries) {
+          throw Exception(
+              'Failed to fetch user\'s bridges after $maxRetries attempts');
+        }
+        retryCount++;
+        await Future.delayed(
+            Duration(seconds: delaySeconds)); // Wait before retrying
+        delaySeconds *= 2;
+      }
+    }
+    // If all retries fail, throw an exception
+    throw Exception(
+        'Failed to fetch user\'s bridges after $maxRetries attempts');
+  }
+
+  @override
+  Future<String> updateBridgeName(String bridgeId, String newBridgeName) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('${AppSettings().host}/$updateBridgeEndPoint'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'bridgeId': bridgeId,
+              'userEmail': currentUser ?? '', // Use the current user's email
+              'name': newBridgeName,
+            }),
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        if (response.body.contains('Duplicate entry')) {
+          return 'This entry already exists';
+        }
+        return jsonDecode(response.body);
+      }
+      return "Bridge name update failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      return "An error occurred: $e";
+    }
+  }
+
+  @override
+  Future<String> deleteBridge(String bridgeId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse(
+            '${AppSettings().host}/$deleteBridgeEndPoint?bridgeId=$bridgeId'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        if (response.body.isNotEmpty) {
+          final decodedBody = jsonDecode(response.body);
+          if (decodedBody != null && decodedBody is String) {
+            return decodedBody;
+          }
+        }
+        return "Bridge deleted successfully"; // Default success message if response body is null or empty
+      }
+      return "Bridge delete failure";
     } on TimeoutException catch (_) {
       throw TimeoutException(
           'Request timed out'); // Throw or handle the timeout as needed

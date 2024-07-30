@@ -4,7 +4,9 @@ import 'package:http/http.dart' as http;
 abstract class DataProvider {
   String? get currentUser;
 
-  Future<http.Response> postUser(String email);
+  Future<http.Response> postUser(User user);
+
+  Future<String> getUserDisplayName(String email);
 
   Future<List<Node>> getUserNodes(String userEmail);
 
@@ -37,5 +39,10 @@ abstract class DataProvider {
 
   Future<String> deletePaddock(String paddockId);
 
-  Future<String> deleteUser(String userEmail);
+  Future<String> postApiKey(String deviceId, String apiKey);
+
+  // Bridges
+  Future<List<Bridge>> getUserBridges(String email);
+  Future<String> updateBridgeName(String bridgeId, String newBridgeName);
+  Future<String> deleteBridge(String bridgeId);
 }

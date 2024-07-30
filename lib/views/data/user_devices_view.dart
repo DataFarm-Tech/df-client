@@ -21,6 +21,8 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
+  late Future<String> displayName;
+  late List<String> userBridges;
   late List<Paddock> userPaddocks;
   late List<List<Node>> allNodes;
 
@@ -28,12 +30,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   @override
   void initState() {
     //post user to database if they do not exist already
-    DFDataProvider().postUser(FirebaseAuthProvider().currentUser!.email);
     userEmail = FirebaseAuthProvider().currentUser!.email;
+    displayName = DFDataProvider().getUserDisplayName(userEmail);
     super.initState();
   }
 
   Future<bool> initAllNodes() async {
+    // userBridges = await DFDataProvider().getUserBridges(userEmail);
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
@@ -51,7 +54,25 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         title: const Text('Devices'),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: const Text('Info'),
+                    content: const Text('This page displays your devices\'s information.'),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
             icon: const Icon(Icons.info),
           ),
         ],
@@ -75,9 +96,11 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   Positioned(
                     bottom: 2.0,
                     left: 4.0,
-                    child: Text(
-                      userEmail,
-                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    child: FutureBuilder<String>(
+                      future: displayName,
+                      builder: (context, snapshot) {
+                        return Text(snapshot.hasData ? snapshot.data! : '');
+                      },
                     ),
                   )
                 ],
@@ -176,6 +199,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             MaterialPageRoute(
               builder: (context) => AddDeviceView(
                 userPaddocks: userPaddocks,
+                userBridges: userBridges,
               ),
             ),
           ).then((_) {

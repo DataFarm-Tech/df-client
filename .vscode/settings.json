@@ -4,7 +4,8 @@
 	"editor.codeActionsOnSave": {
 		"source.fixAll": "explicit"
 	},
-	"colorWheel.settings.workspaceColor": "hsl(307,87%,22%)"
+	"colorWheel.settings.workspaceColor": "hsl(307,87%,22%)",
+	"java.compile.nullAnalysis.mode": "automatic"
 	
 	
 }

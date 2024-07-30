@@ -11,8 +11,8 @@ class DataService implements DataProvider {
   String? get currentUser => provider.currentUser;
 
   @override
-  Future<http.Response> postUser(String email) {
-    return provider.postUser(email);
+  Future<http.Response> postUser(User user) {
+    return provider.postUser(user);
   }
 
   @override
@@ -91,7 +91,27 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<String> deleteUser(String userEmail) {
-    return provider.deleteUser(userEmail);
+  Future<String> postApiKey(String deviceId, String apiKey) {
+    return provider.postApiKey(deviceId, apiKey);
+  }
+
+  @override
+  Future<List<Bridge>> getUserBridges(String email) {
+    return provider.getUserBridges(email);
+  }
+
+  @override
+  Future<String> updateBridgeName(String bridgeId, String newBridgeName) {
+    return provider.updateBridgeName(bridgeId, newBridgeName);
+  }
+
+  @override
+  Future<String> deleteBridge(String bridgeId) {
+    return provider.deleteBridge(bridgeId);
+  }
+
+  @override
+  Future<String> getUserDisplayName(String email) {
+    return provider.getUserDisplayName(email);
   }
 }

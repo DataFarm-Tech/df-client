@@ -1,3 +1,11 @@
+class User {
+  final String email;
+  final String firstName;
+  final String lastname;
+
+  User({required this.email, required this.firstName, required this.lastname});
+}
+
 class Node {
   final String nodeId;
   final String nodeName;
@@ -31,4 +39,40 @@ class DeviceData {
   List<dynamic> moisture;
 
   DeviceData(this.nodeId, this.ph, this.moisture);
+}
+
+class LocationCoords {
+  double latitude;
+  double longitude;
+
+  LocationCoords(this.latitude, this.longitude);
+
+  @override
+  String toString() {
+    return '$latitude,$longitude';
+  }
+}
+
+// Class to represent a bridge
+class Bridge {
+  final String bridgeId;
+  final String bridgeName;
+  final List<Node> nodes;
+
+  Bridge({
+    required this.bridgeId,
+    this.bridgeName = '',
+    this.nodes = const [],
+  });
+
+  factory Bridge.fromJson(Map<String, dynamic> json) {
+    var nodeList = json['nodes'] as List? ?? [];
+    List<Node> nodesList = nodeList.map((node) => Node.fromResponse(node)).toList();
+
+    return Bridge(
+      bridgeId: json['bridgeId'],
+      bridgeName: json['bridgeName'] ?? '',
+      nodes: nodesList,
+    );
+  }
 }

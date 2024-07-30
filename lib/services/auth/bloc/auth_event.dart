@@ -26,7 +26,9 @@ class SendEmailVerification extends AuthEvent {
 class Register extends AuthEvent {
   final String email;
   final String password;
-  const Register(this.email, this.password);
+  final String firstName;
+  final String lastName;
+  const Register(this.email, this.password, this.firstName, this.lastName);
 }
 
 class ShouldRegister extends AuthEvent {

@@ -10,22 +10,19 @@ const apiKey =
 
 // GET
 const getUserNodesEndPoint = 'node/get/userEmail';
+
 const getPHEndPoint = 'node/get/ph';
 const getMoistureEndPoint = 'node/get/moisture';
-const getUserPaddocksEndPoint = 'user/get/paddock';
-const getPaddockNodesEndPoint = 'node/get/paddockId';
 const exportNodeDataEndPoint = 'node/data/export';
 //GET BY POSTING (to send payloads)
-const postPhMoistureByTimeEndPoint = 'node/get/data-time';
+const getDataByTime = 'node/get/data';
 
 // POST
-const postNewNodeEndPoint = 'node/add';
+const postNewNodeEndPoint = 'user/add/node';
 const postNewPaddockEndPoint = 'paddock/add';
-const postNewUserEndPoint = 'user/add';
+const postNewUserEndPoint = 'user/create';
 
 //PATCH
-const updatePaddockEndPoint = 'paddock/update';
-const updateNodeNameEndPoint = 'node/update';
 
 // DELETE
 const deleteNodeEndPoint = 'node/delete';
@@ -38,6 +35,22 @@ const timeoutSeconds = Duration(seconds: 10);
 // BRIDGE
 const bridgeIdFile = 'bridgeId.txt';
 const defaultBridgeId = 'bsn123';
+const updateBridgeEndPoint = 'bridge/edit';
+const deleteBridgeEndPoint = 'bridge/delete';
 
 // SNACKBAR
 const defaultSnackBarDuration = 3;
+
+// USER
+const getUserBridgesEndPoint = 'bridge/user/get';
+const getUserPaddocksEndPoint = 'user/get/paddock';
+const getUserDisplayNameEndPoint = 'user/get/names';
+
+// PADDOCK
+const getPaddockNodesEndPoint = 'paddock/get/node';
+const updatePaddockEndPoint = 'paddock/edit';
+
+// NODE
+const updateNodeNameEndPoint = 'user/edit/node';
+
+const dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';

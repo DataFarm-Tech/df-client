@@ -72,7 +72,8 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => DeviceDataView(
-                          nodeId: widget.nodes[index].nodeId,
+                          nodeId: widget.nodes[index].nodeName,
+                          nodes: widget.nodes,
                         ),
                       ),
                     ).then((_) => widget.refresh());
@@ -93,10 +94,9 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                         context: context,
                         builder: (BuildContext context) {
                           return EditNodeNameDialog(
-                              nodeId: widget.nodes[index].nodeId,
-                              nodes: widget.nodes);
+                              nodeId: widget.nodes[index].nodeId, nodes: widget.nodes);
                         },
-                      ).then((_) => widget.refresh());
+                      );
                     },
                   )),
             );

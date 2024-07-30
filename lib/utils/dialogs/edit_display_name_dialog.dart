@@ -1,21 +1,20 @@
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
-class EditSerialNumberDialog extends StatefulWidget {
-  const EditSerialNumberDialog({super.key});
+class EditDisplayNameDialog extends StatefulWidget {
+  const EditDisplayNameDialog({super.key});
 
   @override
-  State<EditSerialNumberDialog> createState() => _EditSerialNumberDialogState();
+  State<EditDisplayNameDialog> createState() => _EditDisplayNameDialogState();
 }
 
-class _EditSerialNumberDialogState extends State<EditSerialNumberDialog> {
+class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
   final TextEditingController serialNumberController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Bridge Setup'),
+      title: const Text('Display Name'),
       content: IntrinsicHeight(
         child: Column(
           children: [
@@ -24,12 +23,12 @@ class _EditSerialNumberDialogState extends State<EditSerialNumberDialog> {
               controller: serialNumberController,
               validator: (value) {
                 if (value != null && value.isEmpty) {
-                  return "Please enter a name";
+                  return "Please enter your name";
                 }
                 return null;
               },
               decoration: const InputDecoration(
-                labelText: 'Serial Number',
+                labelText: 'Name',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -39,11 +38,10 @@ class _EditSerialNumberDialogState extends State<EditSerialNumberDialog> {
       actions: [
         TextButton(
           onPressed: () async {
-            await AppSettings().setBridgeId(serialNumberController.text);
             if (context.mounted) {
               Navigator.of(context).pop(true);
               ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar('Bridge serial number updated successfully'),
+                mySnackBar('Display name updated successfully'),
               );
             }
           },
