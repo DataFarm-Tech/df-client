@@ -497,16 +497,17 @@ class DFDataProvider implements DataProvider {
         );
         if (response.statusCode == 200 || response.statusCode == 201) {
           final List<dynamic> responseJson = jsonDecode(response.body);
-
-          if (responseJson.every((item) => item is List && item.length == 2)) {
+          if (responseJson.every((item) => item is List && item.length == 3)) {
+            print(responseJson);
             List<Bridge> bridges = responseJson.map((item) {
               return Bridge(
                 bridgeId: item[0], // First item is the bridgeId
                 bridgeName: item[1], // Second item is the bridgeName
+                bridgeSwVersion: item[2], // 3rd item sw version
                 nodes: [], // Default empty node list for now
               );
             }).toList();
-
+            print(bridges);
             return bridges;
           } else {
             throw Exception(
