@@ -211,7 +211,7 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
           Text(widget.bridge.bridgeName),
           const Spacer(),
           Text(
-            widget.bridge.bridgeSwVersion.toString(),
+            "Version ${widget.bridge.bridgeSwVersion}",
             textAlign: TextAlign.right,
           ),
           // Edit and delete bridge button are both visible only when expanded is true
