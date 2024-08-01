@@ -1,3 +1,11 @@
+class User {
+  final String email;
+  final String firstName;
+  final String lastname;
+
+  User({required this.email, required this.firstName, required this.lastname});
+}
+
 class Node {
   final String nodeId;
   final String nodeName;

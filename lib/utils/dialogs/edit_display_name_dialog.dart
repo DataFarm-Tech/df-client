@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
@@ -45,7 +44,6 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
         ),
         TextButton(
           onPressed: () async {
-            await AppSettings().setBridgeId(serialNumberController.text);
             if (context.mounted) {
               Navigator.of(context).pop(true);
               ScaffoldMessenger.of(context).showSnackBar(

@@ -1,21 +1,18 @@
 import 'dart:async';
 
-import 'package:datafarm/constants/app_constants.dart';
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
-import 'package:datafarm/utils/dialogs/bridge_not_config_dialog.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/utils/providers/location_provider.dart';
 import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {
   final List<Paddock> userPaddocks;
-  final List<String> userBridges;
-  const AddDeviceView({super.key, required this.userPaddocks, required this.userBridges});
+  final List<String> userBridgeIds;
+  const AddDeviceView({super.key, required this.userPaddocks, required this.userBridgeIds});
 
   @override
   State<AddDeviceView> createState() => _AddDeviceViewState();
@@ -298,19 +295,13 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   Center(
                       child: ElevatedButton(
                     onPressed: () async {
-                      if (await AppSettings().getBridgeId() == defaultBridgeId) {
+                      String response = await handleAddDevice();
+                      if (response.isNotEmpty) {
                         if (context.mounted) {
-                          await showBridgeIdNotConfiguredDialog(context);
-                        }
-                      } else {
-                        String response = await handleAddDevice();
-                        if (response.isNotEmpty) {
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              mySnackBar(response),
-                            );
-                          }
+                          Navigator.of(context).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            mySnackBar(response),
+                          );
                         }
                       }
                     },

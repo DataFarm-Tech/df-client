@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
-import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/views/data/bridge_view.dart';
 import 'package:datafarm/views/data/account_view.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
-import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
-import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
@@ -18,19 +16,18 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
-  late Future<String> bridgeId;
   late Future<String> displayName;
   late String userFullName = '';
   late String userEmail = '';
 
   void refresh() {
-    bridgeId = AppSettings().getBridgeId();
-    displayName = AppSettings().getDisplayName();
     setState(() {});
   }
 
   @override
   void initState() {
+    displayName = DFDataProvider().getUserDisplayName(FirebaseAuthProvider().currentUser!.email);
+
     super.initState();
     refresh();
     userEmail = FirebaseAuthProvider().currentUser!.email;
@@ -46,7 +43,7 @@ class _SettingsViewState extends State<SettingsView> {
   // Fetch user's full name before Account view is open to avoid delay
   Future<void> _fetchUserFullName() async {
     try {
-      String fullName = await DFDataProvider().getUserFullName(userEmail);
+      String fullName = await DFDataProvider().getUserDisplayName(userEmail);
       setState(() {
         userFullName = fullName;
       });
@@ -124,9 +121,8 @@ class _SettingsViewState extends State<SettingsView> {
             title: const Text('Bridge Setup'),
             tiles: <SettingsTile>[
               SettingsTile.navigation(
-                leading: const Icon(Icons.bluetooth),
-                title: const Text('Connect to Bridge'),
-                value: const Text('Not connected'),
+                leading: const Icon(Icons.upload_rounded),
+                title: const Text('Send WiFi credentials to Bridge'),
                 onPressed: (context) {
                   Navigator.push(
                     context,
@@ -135,31 +131,6 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                   );
                   return true;
-                },
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.upload_rounded),
-                title: const Text('Send to Bridge'),
-                // value: const Text('Not connected'),
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.numbers),
-                title: const Text('Bridge Serial Number'),
-                value: FutureBuilder<String>(
-                  future: bridgeId,
-                  builder: (context, snapshot) {
-                    return Text(snapshot.hasData ? snapshot.data! : '');
-                  },
-                ),
-                onPressed: (context) async {
-                  await showDialog(
-                    context: context,
-                    builder: (context) {
-                      return const EditSerialNumberDialog();
-                    },
-                  ).then((_) {
-                    refresh();
-                  });
                 },
               ),
               SettingsTile.navigation(

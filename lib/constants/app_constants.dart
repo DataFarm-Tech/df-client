@@ -43,7 +43,7 @@ const defaultSnackBarDuration = 3;
 // USER
 const getUserBridgesEndPoint = 'bridge/user/get';
 const getUserPaddocksEndPoint = 'user/get/paddock';
-const getUserNameEndPoint = 'user/get/names';
+const getUserDisplayNameEndPoint = 'user/get/names';
 const deleteUserEndPoint = 'user/delete/user';
 
 // PADDOCK
@@ -53,4 +53,4 @@ const updatePaddockEndPoint = 'paddock/edit';
 // NODE
 const updateNodeNameEndPoint = 'user/edit/node';
 
-const DateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+const dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
