@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 
 class AccountView extends StatefulWidget {
   final String userFullName;
@@ -36,9 +39,27 @@ class _AccountViewState extends State<AccountView> {
   }
 
   // Delete account function
-  void _deleteAccount() {
-    // Delete all bridges connected to the account
-    
+  void _deleteAccount(String email) async {
+    // Delete all bridges and paddocks connected to the account
+    print('Attempting to delete account for email: $email');
+    try {
+      String result = await DFDataProvider().deleteUser(email);
+      print(result);
+      if (result == "User delete failure") {
+        // Display error message if deletion failed through snackbar
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to delete user'),
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error deleting user: $e'),
+        ),
+      );
+    }
   }
 
   @override
@@ -275,6 +296,14 @@ class _AccountViewState extends State<AccountView> {
                                             );
                                             // Return to prevent further execution
                                             return;
+                                          } else {
+                                            _deleteAccount(
+                                                emailController.text);
+                                            // Successfully deleted the user so log them out
+                                            // context
+                                            //     .read<AuthBloc>()
+                                            //     .add(const LogOut());
+                                            // Navigator.of(context).pop();
                                           }
 
                                           // TODO: Log the user out and call the delete account function

@@ -70,20 +70,20 @@ class DFDataProvider implements DataProvider {
 
     if (duration == "Past Day") {
       // If Past Day, set start date to yesterday
-      startDate =
-          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 1)));
+      startDate = DateFormat(DateTimeFormat)
+          .format(DateTime.now().subtract(const Duration(days: 1)));
     } else if (duration == "Past Week") {
       // If Past Week, set start date to a week ago
-      startDate =
-          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 7)));
+      startDate = DateFormat(DateTimeFormat)
+          .format(DateTime.now().subtract(const Duration(days: 7)));
     } else if (duration == "Past Month") {
       // If Past Month, set start date to a month ago
-      startDate =
-          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 30)));
+      startDate = DateFormat(DateTimeFormat)
+          .format(DateTime.now().subtract(const Duration(days: 30)));
     } else if (duration == "Past Year") {
       // If Past Year, set start date to a year ago
-      startDate =
-          DateFormat(DateTimeFormat).format(DateTime.now().subtract(const Duration(days: 365)));
+      startDate = DateFormat(DateTimeFormat)
+          .format(DateTime.now().subtract(const Duration(days: 365)));
     } else {
       // Handle unknown duration (optional)
       throw ArgumentError('Unknown duration: $duration');
@@ -574,8 +574,8 @@ class DFDataProvider implements DataProvider {
   Future<String> getUserFullName(String email) async {
     try {
       var response = await makeRequest(
-          '${AppSettings().host}/$getUserNameEndPoint?email=$email',
-        );
+        '${AppSettings().host}/$getUserNameEndPoint?email=$email',
+      );
       if (response.statusCode == 200 || response.statusCode == 201) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         if (userData.isNotEmpty &&
@@ -592,6 +592,33 @@ class DFDataProvider implements DataProvider {
       }
     } catch (e) {
       rethrow;
+    }
+  }
+
+  @override
+  Future<String> deleteUser(String email) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('${AppSettings().host}/$deleteUserEndPoint/$email'),
+        headers: <String, String>{
+          'X-API-Key': apiKey,
+        },
+      ).timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        if (response.body.isNotEmpty) {
+          final decodedBody = jsonDecode(response.body);
+          if (decodedBody != null && decodedBody is String) {
+            return decodedBody;
+          }
+        }
+        return "User's account deleted successfully"; // Default success message if response body is null or empty
+      }
+      return "User's account delete failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException(
+          'Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
     }
   }
 }
