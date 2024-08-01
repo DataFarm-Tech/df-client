@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:datafarm/constants/app_constants.dart';
-import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

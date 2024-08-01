@@ -118,7 +118,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                           // Modify the button size
                           // minimumSize: MaterialStateProperty.all(Size(150, 40)),
                           // Modify the button's text style
-                          textStyle: MaterialStateProperty.all(
+                          textStyle: WidgetStateProperty.all(
                             const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -133,7 +133,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
                           context.read<AuthBloc>().add(const LogOut());
                         },
                         style: ButtonStyle(
-                          textStyle: MaterialStateProperty.all(
+                          textStyle: WidgetStateProperty.all(
                             const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

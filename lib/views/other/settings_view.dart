@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
-import 'package:datafarm/constants/app_settings.dart';
-
 import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/views/data/bridge_view.dart';
-import 'package:datafarm/widgets/bt_scanner.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:settings_ui/settings_ui.dart';
 import 'package:datafarm/views/data/account_view.dart';
-import 'package:datafarm/utils/dialogs/edit_serial_number_dialog.dart';
-
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
@@ -34,7 +26,6 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   void initState() {
-
     displayName = DFDataProvider().getUserDisplayName(FirebaseAuthProvider().currentUser!.email);
 
     super.initState();
@@ -46,7 +37,7 @@ class _SettingsViewState extends State<SettingsView> {
   // Fetch user's full name before Account view is open to avoid delay
   Future<void> _fetchUserFullName() async {
     try {
-      String fullName = await DFDataProvider().getUserFullName(userEmail);
+      String fullName = await DFDataProvider().getUserDisplayName(userEmail);
       setState(() {
         userFullName = fullName;
       });
@@ -69,7 +60,6 @@ class _SettingsViewState extends State<SettingsView> {
             title: const Text('General'),
             tiles: <SettingsTile>[
               SettingsTile.navigation(
-                leading: const Icon(Icons.text_snippet),
                 leading: const Icon(Icons.person),
                 title: const Text('Display Name'),
                 value: FutureBuilder<String>(
