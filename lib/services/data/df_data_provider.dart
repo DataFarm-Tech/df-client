@@ -462,8 +462,8 @@ class DFDataProvider implements DataProvider {
         );
         if (response.statusCode == 200 || response.statusCode == 201) {
           final List<dynamic> responseJson = jsonDecode(response.body);
-
-          if (responseJson.every((item) => item is List && item.length == 2)) {
+          print('status ok');
+          if (responseJson.every((item) => item is List && item.length == 3)) {
             List<Bridge> bridges = responseJson.map((item) {
               return Bridge(
                 bridgeId: item[0], // First item is the bridgeId
@@ -471,6 +471,7 @@ class DFDataProvider implements DataProvider {
                 nodes: [], // Default empty node list for now
               );
             }).toList();
+            print('list forming');
 
             return bridges;
           } else {

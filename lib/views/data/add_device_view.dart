@@ -11,8 +11,8 @@ import 'package:flutter/material.dart';
 
 class AddDeviceView extends StatefulWidget {
   final List<Paddock> userPaddocks;
-  final List<String> userBridges;
-  const AddDeviceView({super.key, required this.userPaddocks, required this.userBridges});
+  final List<String> userBridgeIds;
+  const AddDeviceView({super.key, required this.userPaddocks, required this.userBridgeIds});
 
   @override
   State<AddDeviceView> createState() => _AddDeviceViewState();
