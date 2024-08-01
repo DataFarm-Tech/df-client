@@ -555,31 +555,6 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<String> getUserFullName(String email) async {
-    try {
-      var response = await makeRequest(
-        '${AppSettings().host}/$getUserDisplayNameEndPoint?email=$email',
-      );
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final userData = jsonDecode(response.body) as List<dynamic>;
-        if (userData.isNotEmpty &&
-            userData[0] is List<dynamic> &&
-            userData[0].length == 2) {
-          final firstName = userData[0][0];
-          final lastName = userData[0][1];
-          return '$firstName $lastName'; // Combine first and last name
-        } else {
-          throw Exception('Invalid user data format');
-        }
-      } else {
-        throw Exception('Failed to fetch user name');
-      }
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  @override
   Future<String> deleteUser(String email) async {
     try {
       final response = await http.delete(
