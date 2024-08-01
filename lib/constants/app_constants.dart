@@ -41,7 +41,7 @@ const deleteBridgeEndPoint = 'bridge/delete';
 const defaultSnackBarDuration = 3;
 
 // USER
-const getUserBridgesEndPoint = 'bridge/user/get';
+const getUserBridgesEndPoint = 'user/get/bridge';
 const getUserPaddocksEndPoint = 'user/get/paddock';
 const getUserDisplayNameEndPoint = 'user/get/names';
 
