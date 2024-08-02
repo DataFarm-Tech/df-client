@@ -22,7 +22,7 @@ class UserDevicesView extends StatefulWidget {
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
   late Future<String> displayName;
-  late List<String> userBridges;
+  late List<String> userBridgeIds;
   late List<Paddock> userPaddocks;
   late List<List<Node>> allNodes;
 
@@ -36,7 +36,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   }
 
   Future<bool> initAllNodes() async {
-    // userBridges = await DFDataProvider().getUserBridges(userEmail);
+    var userBridges = await DFDataProvider().getUserBridges(userEmail);
+    userBridgeIds = userBridges.map((e) => e.bridgeId).toList();
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
@@ -199,7 +200,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             MaterialPageRoute(
               builder: (context) => AddDeviceView(
                 userPaddocks: userPaddocks,
-                userBridges: userBridges,
+                userBridgeIds: userBridgeIds,
               ),
             ),
           ).then((_) {
