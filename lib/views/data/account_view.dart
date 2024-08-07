@@ -38,28 +38,29 @@ class _AccountViewState extends State<AccountView> {
     // _fetchUserFullName();
   }
 
+  // TODO: Implement delete account function that deletes all bridges and paddocks connected to the account and the account itself
   // Delete account function
   void _deleteAccount(String email) async {
     // Delete all bridges and paddocks connected to the account
     print('Attempting to delete account for email: $email');
-    try {
-      String result = await DFDataProvider().deleteUser(email);
-      print(result);
-      if (result == "User delete failure") {
-        // Display error message if deletion failed through snackbar
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to delete user'),
-          ),
-        );
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error deleting user: $e'),
-        ),
-      );
-    }
+    // try {
+    //   String result = await DFDataProvider().deleteUser(email);
+    //   print(result);
+    //   if (result == "User delete failure") {
+    //     // Display error message if deletion failed through snackbar
+    //     ScaffoldMessenger.of(context).showSnackBar(
+    //       const SnackBar(
+    //         content: Text('Failed to delete user'),
+    //       ),
+    //     );
+    //   }
+    // } catch (e) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(
+    //       content: Text('Error deleting user: $e'),
+    //     ),
+    //   );
+    // }
   }
 
   @override
@@ -300,14 +301,12 @@ class _AccountViewState extends State<AccountView> {
                                             _deleteAccount(
                                                 emailController.text);
                                             // Successfully deleted the user so log them out
-                                            // context
-                                            //     .read<AuthBloc>()
-                                            //     .add(const LogOut());
-                                            // Navigator.of(context).pop();
+                                            context
+                                                .read<AuthBloc>()
+                                                .add(const LogOut());
                                           }
-
-                                          // TODO: Log the user out and call the delete account function
-                                          Navigator.of(context).pop();
+                                          Navigator.of(context).popUntil(
+                                              (route) => route.isFirst);
                                         } else {
                                           // Show an error message if the email is empty
                                           ScaffoldMessenger.of(context)
