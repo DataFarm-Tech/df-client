@@ -586,7 +586,7 @@ class DFDataProvider implements DataProvider {
     try {
       final response = await http
           .put(
-            Uri.parse('${AppSettings().host}/$updateBridgeEndPoint'),
+            Uri.parse('${AppSettings().host}/$updateUserFullNameEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
@@ -602,7 +602,7 @@ class DFDataProvider implements DataProvider {
         if (response.body.contains('Duplicate entry')) {
           return 'This entry already exists';
         }
-        return jsonDecode(response.body);
+        return jsonDecode(response.body) ?? 'Success'; // Return 'Success' instead of null
       }
       return "User's fullname update failure";
     } on TimeoutException catch (_) {

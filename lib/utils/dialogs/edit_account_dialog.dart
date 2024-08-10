@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
 
 class EditAccountDialog extends StatefulWidget {
   final String oldFullName;
@@ -30,8 +32,26 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
     super.dispose();
   }
 
-  Future<void> handleUpdateAccount() async {
-    
+  Future<String> handleUpdateAccount() async {
+    try {
+      // Split full name into first and last names
+      final fullName = userFullName.text.split(' ');
+      final newFirstName = fullName.first;
+      final newLastName =
+          fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
+
+      final response = await DFDataProvider().updateUserFullName(
+        widget.oldEmail,
+        newFirstName,
+        newLastName,
+      );
+      // Convert null response to a non-nullable String
+      return response;
+    } on TimeoutException catch (_) {
+      return "Request timed out";
+    } catch (e) {
+      return "An error occurred: $e";
+    }
   }
 
   @override
@@ -89,15 +109,15 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         ),
         TextButton(
           onPressed: () async {
-            // TODO: Update the user's name and/or email through API
-            print(
-                'Updating user name from "${widget.oldFullName}" to "${userFullName.text}"');
-            print(
-                'Updating user email from "${widget.oldEmail}" to "${userEmail.text}"');
-            if (context.mounted) {
-              Navigator.of(context).pop(true);
+            final response = await handleUpdateAccount();
+            if (response == 'Success') {
               ScaffoldMessenger.of(context).showSnackBar(
                 mySnackBar('Account details updated successfully'),
+              );
+              Navigator.pop(context, true);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                mySnackBar('Failed to update account details'),
               );
             }
           },
