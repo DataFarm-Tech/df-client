@@ -33,9 +33,19 @@ class _AccountViewState extends State<AccountView> {
   }
 
   Future<void> refresh() async {
-    // TODO: Get user's full name and email after updating
-    // userEmail = FirebaseAuthProvider().currentUser!.email;
-    // _fetchUserFullName();
+    // Get the user's full name from the server after updating it
+    try {
+      final response = await DFDataProvider().getUserDisplayName(userEmail);
+      setState(() {
+        userFullName = response;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error getting user display name'),
+        ),
+      );
+    }
   }
 
   // TODO: Implement delete account function that deletes all bridges and paddocks connected to the account and the account itself
@@ -204,9 +214,8 @@ class _AccountViewState extends State<AccountView> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        // TODO: Make this into an async function that updates the user's information by calling widget.refresh()
-                        onPressed: () {
-                          showDialog(
+                        onPressed: () async {
+                          final result = await showDialog<bool>(
                             context: context,
                             builder: (BuildContext context) {
                               return EditAccountDialog(
@@ -215,6 +224,11 @@ class _AccountViewState extends State<AccountView> {
                               );
                             },
                           );
+
+                          // If dialog = true, refresh the page
+                          if (result == true) {
+                            await refresh();
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                             backgroundColor: MyTheme.primaryColor,
