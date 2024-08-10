@@ -30,6 +30,10 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
     super.dispose();
   }
 
+  Future<void> handleUpdateAccount() async {
+    
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(

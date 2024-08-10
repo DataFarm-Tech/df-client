@@ -580,4 +580,35 @@ class DFDataProvider implements DataProvider {
       rethrow; // Rethrow the exception for further handling or logging
     }
   }
+
+  @override
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('${AppSettings().host}/$updateBridgeEndPoint'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'currEmail': currEmail,
+              'newFirstName': newFirstName,
+              'newLastName': newLastName,
+            }),
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        if (response.body.contains('Duplicate entry')) {
+          return 'This entry already exists';
+        }
+        return jsonDecode(response.body);
+      }
+      return "User's fullname update failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      return "An error occurred: $e";
+    }
+  }
 }

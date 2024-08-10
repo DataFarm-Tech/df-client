@@ -118,4 +118,9 @@ class DataService implements DataProvider {
   Future<String> deleteUser(String email) {
     return provider.deleteUser(email);
   } 
+
+  @override
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName) {
+    return provider.updateUserFullName(currEmail, newFirstName, newLastName);
+  }
 }

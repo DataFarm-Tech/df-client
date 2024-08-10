@@ -9,6 +9,7 @@ abstract class DataProvider {
 
   Future<String> getUserDisplayName(String email);
   Future<String> deleteUser(String email);
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName);
 
   Future<List<Node>> getUserNodes(String userEmail);
 
