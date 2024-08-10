@@ -17,32 +17,29 @@ class SettingsView extends StatefulWidget {
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
   late Future<String> displayName;
+  late ValueNotifier<String> displayNameNotifier;
   late String userEmail;
 
   @override
   void initState() {
     super.initState();
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    displayName = _fetchUserDisplayName();
+    displayNameNotifier = ValueNotifier<String>('');
+    _fetchUserDisplayName();
   }
 
-  Future<String> _fetchUserDisplayName() async {
+  Future<void> _fetchUserDisplayName() async {
     try {
-      return await DFDataProvider().getUserDisplayName(userEmail);
+      final name = await DFDataProvider().getUserDisplayName(userEmail);
+      displayNameNotifier.value = name;
     } catch (e) {
-      return 'Error fetching name';
+      displayNameNotifier.value = 'Error fetching name';
     }
-  }
-
-  void refresh() {
-    setState(() {
-      displayName = _fetchUserDisplayName();
-    });
   }
 
   @override
   void dispose() {
-    // Clean up any resources or cancel any async operations if necessary
+    displayNameNotifier.dispose();
     super.dispose();
   }
 
@@ -60,29 +57,30 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsTile.navigation(
                 leading: const Icon(Icons.person),
                 title: const Text('Display Name'),
-                value: FutureBuilder<String>(
-                  future: displayName,
-                  builder: (context, snapshot) {
-                    return Text(snapshot.hasData ? snapshot.data! : '');
+                value: ValueListenableBuilder<String>(
+                  valueListenable: displayNameNotifier,
+                  builder: (context, displayName, child) {
+                    return Text(displayName);
                   },
                 ),
                 onPressed: (context) async {
-                  await showDialog(
+                  final newName = await showDialog<String>(
                     context: context,
                     builder: (context) {
                       return const EditDisplayNameDialog();
                     },
-                  ).then((_) {
-                    refresh();
-                  });
+                  );
+                  if (newName != null && newName.isNotEmpty) {
+                    displayNameNotifier.value = newName;
+                  }
                 },
               ),
               SettingsTile.navigation(
                 leading: const Icon(Icons.account_circle),
                 title: const Text('My Account'),
                 onPressed: (context) async {
-                  // Fetch the display name before navigating
-                  String currentFullName = await _fetchUserDisplayName();
+                  // Use the current display name from the notifier
+                  final currentFullName = displayNameNotifier.value;
                   final updatedName = await Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -90,20 +88,15 @@ class _SettingsViewState extends State<SettingsView> {
                         userFullName: currentFullName,
                         userEmail: userEmail,
                         onDisplayNameChanged: (name) {
-                          setState(() {
-                            displayName = Future.value(name);
-                          });
+                          displayNameNotifier.value = name;
                         },
                       ),
                     ),
                   );
 
-                  // If the display name was updated, update the UI
-                  if (updatedName != null) {
-                    setState(() {
-                      currentFullName = updatedName;
-                      displayName = Future.value(updatedName);
-                    });
+                  // If the display name was updated, update the notifier
+                  if (updatedName != null && updatedName.isNotEmpty) {
+                    displayNameNotifier.value = updatedName;
                   }
                 },
               ),
