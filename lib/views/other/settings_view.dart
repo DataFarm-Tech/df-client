@@ -17,41 +17,33 @@ class SettingsView extends StatefulWidget {
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
   late Future<String> displayName;
-  late String userFullName = '';
-  late String userEmail = '';
-
-  void refresh() {
-    setState(() {});
-  }
+  late String userEmail;
 
   @override
   void initState() {
-    displayName = DFDataProvider().getUserDisplayName(FirebaseAuthProvider().currentUser!.email);
-
     super.initState();
-    refresh();
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    _fetchUserFullName();
+    displayName = _fetchUserDisplayName();
   }
 
-   @override
+  Future<String> _fetchUserDisplayName() async {
+    try {
+      return await DFDataProvider().getUserDisplayName(userEmail);
+    } catch (e) {
+      return 'Error fetching name';
+    }
+  }
+
+  void refresh() {
+    setState(() {
+      displayName = _fetchUserDisplayName();
+    });
+  }
+
+  @override
   void dispose() {
     // Clean up any resources or cancel any async operations if necessary
     super.dispose();
-  }
-
-  // Fetch user's full name before Account view is open to avoid delay
-  Future<void> _fetchUserFullName() async {
-    try {
-      String fullName = await DFDataProvider().getUserDisplayName(userEmail);
-      setState(() {
-        userFullName = fullName;
-      });
-    } catch (e) {
-      setState(() {
-        userFullName = 'Error fetching name';
-      });
-    }
   }
 
   @override
@@ -88,16 +80,31 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsTile.navigation(
                 leading: const Icon(Icons.account_circle),
                 title: const Text('My Account'),
-                onPressed: (context) {
-                  Navigator.push(
+                onPressed: (context) async {
+                  // Fetch the display name before navigating
+                  String currentFullName = await _fetchUserDisplayName();
+                  final updatedName = await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => AccountView(
-                        userFullName: userFullName,
+                        userFullName: currentFullName,
                         userEmail: userEmail,
+                        onDisplayNameChanged: (name) {
+                          setState(() {
+                            displayName = Future.value(name);
+                          });
+                        },
                       ),
                     ),
                   );
+
+                  // If the display name was updated, update the UI
+                  if (updatedName != null) {
+                    setState(() {
+                      currentFullName = updatedName;
+                      displayName = Future.value(updatedName);
+                    });
+                  }
                 },
               ),
             ],

@@ -9,11 +9,14 @@ import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
 class AccountView extends StatefulWidget {
   final String userFullName;
   final String userEmail;
+  final Function(String)?
+      onDisplayNameChanged; // Callback function to update the display name
 
   const AccountView({
     super.key,
     required this.userFullName,
     required this.userEmail,
+    this.onDisplayNameChanged,
   });
 
   @override
@@ -225,9 +228,12 @@ class _AccountViewState extends State<AccountView> {
                             },
                           );
 
-                          // If dialog = true, refresh the page
+                          // If dialog = true, update the profile and refresh the page
                           if (result == true) {
                             await refresh();
+                            if (widget.onDisplayNameChanged != null) {
+                              widget.onDisplayNameChanged!(userFullName);
+                            }
                           }
                         },
                         style: ElevatedButton.styleFrom(

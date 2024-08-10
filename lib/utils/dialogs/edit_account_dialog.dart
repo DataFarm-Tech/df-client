@@ -37,6 +37,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
       // Split full name into first and last names
       final fullName = userFullName.text.split(' ');
       final newFirstName = fullName.first;
+      // If full name has more than one word, join the rest to form last name
       final newLastName =
           fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
 
@@ -45,7 +46,6 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         newFirstName,
         newLastName,
       );
-      // Convert null response to a non-nullable String
       return response;
     } on TimeoutException catch (_) {
       return "Request timed out";
