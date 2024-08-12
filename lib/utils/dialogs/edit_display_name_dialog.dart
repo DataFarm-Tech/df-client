@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:datafarm/views/data/user_devices_view.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
@@ -13,13 +12,13 @@ class EditDisplayNameDialog extends StatefulWidget {
 }
 
 class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
-  late TextEditingController userFullName;
+  late TextEditingController userFullName = TextEditingController();
   late String userEmail;
 
   @override
   void initState() {
-    userFullName = TextEditingController();
     userEmail = FirebaseAuthProvider().currentUser!.email;
+    _initialiseUserFullName();
     super.initState();
   }
 
@@ -27,6 +26,12 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
   void dispose() {
     userFullName.dispose();
     super.dispose();
+  }
+
+  // Fetch the user's full name and set it in the text field
+  Future<void> _initialiseUserFullName() async {
+    final name = await DFDataProvider().getUserDisplayName(userEmail);
+    userFullName.text = name;
   }
 
   Future<String?> handleUpdateAccount() async {
