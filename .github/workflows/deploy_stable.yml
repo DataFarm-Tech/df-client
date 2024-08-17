@@ -1,0 +1,61 @@
+name: Net-Link API Deployment Process
+
+on:
+  push:
+    branches:
+      - development
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v2
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Login to Docker Hub
+        run: docker login docker.io -u ${{ secrets.DOCKER_LOGIN_USERNAME }} -p ${{ secrets.DOCKER_LOGIN_PASSWORD }}
+
+      - name: Build the Docker image
+        run: docker build -t datafarm/net-link:development .
+
+      - name: Push the Docker image
+        run: docker push datafarm/net-link:development
+
+      - name: Deploy to Server
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          echo "$SSH_PRIVATE_KEY" > ssh_key.pem
+          chmod 600 ssh_key.pem
+          ssh -i ssh_key.pem -p 5823 -o StrictHostKeyChecking=no datafarm@45.79.239.100 'bash -s' << 'ENDSSH'
+            # Stop the container running netlink:development image
+            docker stop $(docker ps -q --filter ancestor=datafarm/net-link:development) || true
+
+            # Remove the container if it exists
+            docker rm $(docker ps -aq --filter ancestor=datafarm/net-link:development) || true
+
+            # Pull the updated image
+            docker pull datafarm/net-link:development
+
+            # Run the updated container
+            docker run -e DB_PASSWORD=${{ secrets.DB_PASSWORD }} \
+                       -e DB_DATABASE=${{ secrets.DB_DATABASE }} \
+                       -e DB_USER=${{ secrets.DB_USER }} \
+                       -e PORT_NUMBER=${{ secrets.PORT_NUMBER }} \
+                       -e IPV4=${{ secrets.IPV4 }} \
+                       -e LOGGING_TOKEN=${{ secrets.LOGGING_TOKEN }} \
+                       -e FTP_USERNAME=${{ secrets.FTP_USERNAME }} \
+                       -e FTP_PASSWORD=${{ secrets.FTP_PASSWORD }} \
+                       -d --name net-link-development \
+                       -p 8001:80 \
+                       datafarm/net-link:development
+          ENDSSH
