@@ -5,7 +5,8 @@
 		"source.fixAll": "explicit"
 	},
 	"colorWheel.settings.workspaceColor": "hsl(307,87%,22%)",
-	"java.compile.nullAnalysis.mode": "automatic"
-	
-	
+	"java.compile.nullAnalysis.mode": "automatic",
+
+	"github.gitAuthentication": true,
+	"github.personalAccessToken": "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"
 }
