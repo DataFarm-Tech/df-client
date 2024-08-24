@@ -272,6 +272,7 @@ class DFDataProvider implements DataProvider {
               'email': user.email,
               'firstName': user.firstName,
               'lastName': user.lastname,
+              'password': user.password,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
