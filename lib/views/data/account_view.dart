@@ -51,7 +51,6 @@ class _AccountViewState extends State<AccountView> {
     }
   }
 
-  // TODO: Implement delete account function that deletes all bridges and paddocks connected to the account and the account itself
   // Delete account function
   void _deleteAccount(String email) async {
     // Delete all bridges and paddocks connected to the account
