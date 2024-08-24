@@ -56,24 +56,24 @@ class _AccountViewState extends State<AccountView> {
   void _deleteAccount(String email) async {
     // Delete all bridges and paddocks connected to the account
     print('Attempting to delete account for email: $email');
-    // try {
-    //   String result = await DFDataProvider().deleteUser(email);
-    //   print(result);
-    //   if (result == "User delete failure") {
-    //     // Display error message if deletion failed through snackbar
-    //     ScaffoldMessenger.of(context).showSnackBar(
-    //       const SnackBar(
-    //         content: Text('Failed to delete user'),
-    //       ),
-    //     );
-    //   }
-    // } catch (e) {
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     SnackBar(
-    //       content: Text('Error deleting user: $e'),
-    //     ),
-    //   );
-    // }
+    try {
+      String result = await DFDataProvider().deleteUser(email);
+      print(result);
+      if (result == "User's account delete failure") {
+        // Display error message if deletion failed through snackbar
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to delete user'),
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error deleting user: $e'),
+        ),
+      );
+    }
   }
 
   @override
