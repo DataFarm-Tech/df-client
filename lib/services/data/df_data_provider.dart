@@ -91,6 +91,13 @@ class DFDataProvider implements DataProvider {
     }
 
     try {
+      print(jsonEncode(<String, String>{
+        'nodeId': nodeId,
+        'type': "ph",
+        'level': level,
+        'startDate': startDate,
+        'endDate': currentDate,
+      }));
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getDataByTime'),
@@ -390,12 +397,12 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'paddockId': paddockId,
-              'name': paddockName,
+              'newName': paddockName,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        return "Paddock update success";
       }
       return "Paddock update failure";
     } on TimeoutException catch (_) {
