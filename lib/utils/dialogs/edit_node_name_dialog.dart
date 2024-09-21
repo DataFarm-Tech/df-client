@@ -100,6 +100,12 @@ class EditNodeNameDialogState extends State<EditNodeNameDialog> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
+                onPressed: () {
+                  Navigator.pop(context, false);
+                },
+                child: const Text('Cancel'),
+              ),
+              TextButton(
                 onPressed: () async {
                   final response = await handleEditNodeName();
                   if (context.mounted) {
@@ -117,12 +123,6 @@ class EditNodeNameDialogState extends State<EditNodeNameDialog> {
                   }
                 },
                 child: const Text('Update'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context, false);
-                },
-                child: const Text('Cancel'),
               ),
             ],
           ),

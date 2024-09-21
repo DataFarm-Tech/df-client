@@ -2,8 +2,8 @@ class User {
   final String email;
   final String firstName;
   final String lastname;
-
-  User({required this.email, required this.firstName, required this.lastname});
+  final String password;
+  User({required this.email, required this.firstName, required this.lastname, required this.password});
 }
 
 class Node {

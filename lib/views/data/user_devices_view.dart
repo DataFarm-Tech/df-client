@@ -24,6 +24,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   late List<String> userBridgeIds;
   late List<Paddock> userPaddocks;
   late List<List<Node>> allNodes;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   // MUST BE BLOCed
   @override
@@ -47,9 +48,17 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     setState(() {});
   }
 
+  // Update display name when returning from Settings
+  Future<void> _updateDisplayName() async {
+    setState(() {
+      displayName = DFDataProvider().getUserDisplayName(userEmail);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       appBar: AppBar(
         title: const Text('Devices'),
         actions: [
@@ -113,8 +122,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const SettingsView()),
-                );
+                 MaterialPageRoute(builder: (context) => const SettingsView()),
+                ).then((_) {
+                  _updateDisplayName();  // Update display name when returning from Settings
+                });
               },
             ),
             ListTile(

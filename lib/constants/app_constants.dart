@@ -44,6 +44,8 @@ const defaultSnackBarDuration = 3;
 const getUserBridgesEndPoint = 'user/get/bridge';
 const getUserPaddocksEndPoint = 'user/get/paddock';
 const getUserDisplayNameEndPoint = 'user/get/names';
+const deleteUserEndPoint = 'user/delete/user';
+const updateUserFullNameEndPoint = 'user/edit/details';
 
 // PADDOCK
 const getPaddockNodesEndPoint = 'paddock/get/node';

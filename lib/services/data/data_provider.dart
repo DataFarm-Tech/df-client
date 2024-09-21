@@ -8,6 +8,8 @@ abstract class DataProvider {
   Future<http.Response> postUser(User user);
 
   Future<String> getUserDisplayName(String email);
+  Future<String> deleteUser(String email);
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName);
 
   Future<List<Node>> getUserNodes(String userEmail);
 
