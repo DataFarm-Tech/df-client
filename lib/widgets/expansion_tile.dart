@@ -72,7 +72,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => DeviceDataView(
-                          nodeId: widget.nodes[index].nodeName,
+                          nodeId: widget.nodes[index].nodeId,
                           nodes: widget.nodes,
                         ),
                       ),

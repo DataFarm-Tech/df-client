@@ -88,6 +88,13 @@ class DFDataProvider implements DataProvider {
     }
 
     try {
+      print(jsonEncode(<String, String>{
+        'nodeId': nodeId,
+        'type': "ph",
+        'level': level,
+        'startDate': startDate,
+        'endDate': currentDate,
+      }));
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getDataByTime'),

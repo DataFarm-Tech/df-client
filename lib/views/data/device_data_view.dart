@@ -37,7 +37,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   String selectedLevel = "Top Soil";
 
   List<String> times = ["Past Day", "Past Week", "Past Month", "Past Year"];
-  String selectedTime = "Past Week";
+  String selectedTime = "Past Month";
 
   @override
   void initState() {

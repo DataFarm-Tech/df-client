@@ -35,8 +35,8 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   }
 
   Future<bool> initAllNodes() async {
-    // var userBridges = await DFDataProvider().getUserBridges(userEmail);
-    // userBridgeIds = userBridges.map((e) => e.bridgeId).toList();
+    var userBridges = await DFDataProvider().getUserBridges(userEmail);
+    userBridgeIds = userBridges.map((e) => e.bridgeId).toList();
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
