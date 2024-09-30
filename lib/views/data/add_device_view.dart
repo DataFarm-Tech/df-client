@@ -25,9 +25,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   final LocationCoords _locationCoords = LocationCoords(0.0, 0.0);
   bool _saveLocationToggle = false;
 
-  //form keys
-  final _addDeviceFormkey = GlobalKey<FormState>();
-
   List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
   late List<String?> _paddockDropDownString;
@@ -154,23 +151,20 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
-        //check if user has paddock selected
-        if (paddock == null) {
-          return "Please create a paddock";
-        }
-
-        final response = await DFDataProvider().postNewNode(
-          _nodeId.text,
-          FirebaseAuthProvider().currentUser!.email,
-          _nodeName.text,
-          _locationCoords.toString(),
-          paddock!,
-          'hgtrrr',
-        );
-        return response.body;
+      //check if user has paddock selected
+      if (paddock == null) {
+        return "Please create a paddock";
       }
-      return ""; // Return an empty string if validation fails
+
+      final response = await DFDataProvider().postNewNode(
+        _nodeId.text,
+        FirebaseAuthProvider().currentUser!.email,
+        _nodeName.text,
+        _locationCoords.toString(),
+        paddock!,
+        'hgtrrr',
+      );
+      return response.body;
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
@@ -196,7 +190,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               ),
               const SizedBox(height: 20),
               Form(
-                key: _addDeviceFormkey,
                 child: Column(
                   children: [
                     TextFormField(
