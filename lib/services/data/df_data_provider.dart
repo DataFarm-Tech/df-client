@@ -30,8 +30,7 @@ class DFDataProvider implements DataProvider {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     try {
-      var response =
-          await makeRequest('${AppSettings().host}/$getPHEndPoint/$nodeId');
+      var response = await makeRequest('${AppSettings().host}/$getPHEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.ph = payload;
@@ -39,8 +38,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('Failed to fetch device data');
       }
 
-      response = await makeRequest(
-          '${AppSettings().host}/$getMoistureEndPoint/$nodeId');
+      response = await makeRequest('${AppSettings().host}/$getMoistureEndPoint/$nodeId');
       if (response.statusCode == 200) {
         var payload = jsonDecode(response.body) as List<dynamic>;
         deviceData.moisture = payload;
@@ -55,8 +53,7 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceDataByTime(
-      String nodeId, String level, String duration) async {
+  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
     String currentDate = DateFormat(dateTimeFormat).format(DateTime.now());
 
@@ -71,20 +68,20 @@ class DFDataProvider implements DataProvider {
 
     if (duration == "Past Day") {
       // If Past Day, set start date to yesterday
-      startDate = DateFormat(dateTimeFormat)
-          .format(DateTime.now().subtract(const Duration(days: 1)));
+      startDate =
+          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 1)));
     } else if (duration == "Past Week") {
       // If Past Week, set start date to a week ago
-      startDate = DateFormat(dateTimeFormat)
-          .format(DateTime.now().subtract(const Duration(days: 7)));
+      startDate =
+          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 7)));
     } else if (duration == "Past Month") {
       // If Past Month, set start date to a month ago
-      startDate = DateFormat(dateTimeFormat)
-          .format(DateTime.now().subtract(const Duration(days: 30)));
+      startDate =
+          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 30)));
     } else if (duration == "Past Year") {
       // If Past Year, set start date to a year ago
-      startDate = DateFormat(dateTimeFormat)
-          .format(DateTime.now().subtract(const Duration(days: 365)));
+      startDate =
+          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 365)));
     } else {
       // Handle unknown duration (optional)
       throw ArgumentError('Unknown duration: $duration');
@@ -153,8 +150,7 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Node>> getUserNodes(String userEmail) async {
     try {
-      var response = await makeRequest(
-          '${AppSettings().host}/$getUserNodesEndPoint/$userEmail');
+      var response = await makeRequest('${AppSettings().host}/$getUserNodesEndPoint/$userEmail');
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Node> userDevices = List.empty(growable: true);
@@ -212,8 +208,7 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -224,15 +219,14 @@ class DFDataProvider implements DataProvider {
     //perform post request
     try {
       final response = await http.delete(
-        Uri.parse('${AppSettings().host}/$deleteNodeEndPoint/$nodeId'),
+        Uri.parse('${AppSettings().host}/$deleteNodeEndPoint?nodeId=$nodeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
       ).timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -257,8 +251,7 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -285,8 +278,7 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -296,8 +288,8 @@ class DFDataProvider implements DataProvider {
   Future<String> getUserDisplayName(String email) async {
     String displayName = 'DataFarm User';
     try {
-      var response = await makeRequest(
-          '${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email');
+      var response =
+          await makeRequest('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email');
       if (successfulRequest(response.statusCode)) {
         var names = jsonDecode(response.body) as List<dynamic>;
         displayName = '${names[0][0]} ${names[0][1]}';
@@ -324,8 +316,7 @@ class DFDataProvider implements DataProvider {
       ).timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -334,9 +325,9 @@ class DFDataProvider implements DataProvider {
   @override
   Future<List<Paddock>> getUserPaddocks(String email) async {
     try {
-      var response = await makeRequest(
-              '${AppSettings().host}/$getUserPaddocksEndPoint?email=$email')
-          .timeout(timeoutSeconds);
+      var response =
+          await makeRequest('${AppSettings().host}/$getUserPaddocksEndPoint?email=$email')
+              .timeout(timeoutSeconds);
       if (response.statusCode == 200 || response.statusCode == 201) {
         final userData = jsonDecode(response.body) as List<dynamic>;
         List<Paddock> userPaddocks = List.empty(growable: true);
@@ -349,8 +340,7 @@ class DFDataProvider implements DataProvider {
         throw Exception('${response.statusCode} Failed to fetch user devices');
       }
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow;
     }
@@ -406,8 +396,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Paddock update failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -437,8 +426,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Node name update failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -458,8 +446,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Paddock delete failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -507,18 +494,15 @@ class DFDataProvider implements DataProvider {
         }
       } catch (e) {
         if (retryCount >= maxRetries) {
-          throw Exception(
-              'Failed to fetch user\'s bridges after $maxRetries attempts');
+          throw Exception('Failed to fetch user\'s bridges after $maxRetries attempts');
         }
         retryCount++;
-        await Future.delayed(
-            Duration(seconds: delaySeconds)); // Wait before retrying
+        await Future.delayed(Duration(seconds: delaySeconds)); // Wait before retrying
         delaySeconds *= 2;
       }
     }
     // If all retries fail, throw an exception
-    throw Exception(
-        'Failed to fetch user\'s bridges after $maxRetries attempts');
+    throw Exception('Failed to fetch user\'s bridges after $maxRetries attempts');
   }
 
   @override
@@ -546,8 +530,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Bridge name update failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       return "An error occurred: $e";
     }
@@ -557,8 +540,7 @@ class DFDataProvider implements DataProvider {
   Future<String> deleteBridge(String bridgeId) async {
     try {
       final response = await http.delete(
-        Uri.parse(
-            '${AppSettings().host}/$deleteBridgeEndPoint?bridgeId=$bridgeId'),
+        Uri.parse('${AppSettings().host}/$deleteBridgeEndPoint?bridgeId=$bridgeId'),
         headers: <String, String>{
           'X-API-Key': apiKey,
         },
@@ -574,8 +556,7 @@ class DFDataProvider implements DataProvider {
       }
       return "Bridge delete failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -601,8 +582,7 @@ class DFDataProvider implements DataProvider {
       }
       return "User's account delete failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
@@ -630,13 +610,11 @@ class DFDataProvider implements DataProvider {
         if (response.body.contains('Duplicate entry')) {
           return 'This entry already exists';
         }
-        return jsonDecode(response.body) ??
-            'Success'; // Return 'Success' instead of null
+        return jsonDecode(response.body) ?? 'Success'; // Return 'Success' instead of null
       }
       return "User's fullname update failure";
     } on TimeoutException catch (_) {
-      throw TimeoutException(
-          'Request timed out'); // Throw or handle the timeout as needed
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       return "An error occurred: $e";
     }
