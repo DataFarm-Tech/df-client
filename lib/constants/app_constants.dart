@@ -25,7 +25,7 @@ const postNewUserEndPoint = 'user/create';
 //PATCH
 
 // DELETE
-const deleteNodeEndPoint = 'node/delete';
+const deleteNodeEndPoint = 'user/delete/node';
 const deletePaddockEndPoint = 'paddock/delete';
 
 //connection timeout duration limit

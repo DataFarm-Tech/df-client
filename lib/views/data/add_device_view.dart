@@ -25,21 +25,18 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   final LocationCoords _locationCoords = LocationCoords(0.0, 0.0);
   bool _saveLocationToggle = false;
 
-  //form keys
-  final _addDeviceFormkey = GlobalKey<FormState>();
-
   List<Paddock> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
-  late List<String?> _paddockDropDownString;
+  late List<String?> _paddockDropDownStrings;
 
   //currently selected paddock in the dropdown
-  String? paddock;
+  String? selectedPaddock;
   // To store the previous paddock before changing to "Add Paddock"
   String? previousPaddock;
 
   void updatePaddockStateOnCancel() {
     setState(() {
-      paddock = previousPaddock;
+      selectedPaddock = previousPaddock;
     });
   }
 
@@ -49,7 +46,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     // assigning the controllers as promised
     _nodeId = TextEditingController();
     _nodeName = TextEditingController();
-    _paddockDropDownString = <String?>[];
+    _paddockDropDownStrings = <String?>[];
     _paddockDropDown = getPaddockDropdownItems();
     MyLocationProvider().getLocation(_locationCoords);
   }
@@ -91,20 +88,12 @@ class _AddDeviceViewState extends State<AddDeviceView> {
         );
       }).toList();
 
-      //check if user has no paddocks
-      if (userPaddocks.isEmpty) {
-        // Pass the items list to the function to add "Add Paddock" option
-        addAddPaddockDropdownItem(items);
-        // paddock = "Create new paddock"
-        return items;
-      }
-
       // Pass the items list to the function to add "Add Paddock" option
       addAddPaddockDropdownItem(items);
 
-      paddock = userPaddocks[0].paddockId;
+      selectedPaddock = userPaddocks[0].paddockId;
       // Extract the values from the items
-      _paddockDropDownString = items.map((item) => item.value).toList();
+      _paddockDropDownStrings = items.map((item) => item.value).toList();
       return items;
     } catch (e) {
       // Handle the exception as per your requirement
@@ -127,10 +116,10 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       ),
     );
     //update the list of string in the drop down
-    _paddockDropDownString = items.map((item) => item.value).toList();
+    _paddockDropDownStrings = items.map((item) => item.value).toList();
 
     setState(() {
-      paddock = newPaddockId;
+      selectedPaddock = newPaddockId;
     });
 
     return items;
@@ -145,7 +134,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
       builder: (BuildContext context) {
         return AddPaddockDialog(
             appendToPaddockDropdownItemsCallback: appendToPaddockDropdownItems,
-            paddockDropDownString: _paddockDropDownString,
+            paddockDropDownString: _paddockDropDownStrings,
             updatePaddockStateOnCancelCallback: updatePaddockStateOnCancel);
       },
     );
@@ -154,23 +143,20 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   //handle add device click
   Future<String> handleAddDevice() async {
     try {
-      if (_addDeviceFormkey.currentState != null && _addDeviceFormkey.currentState!.validate()) {
-        //check if user has paddock selected
-        if (paddock == null) {
-          return "Please create a paddock";
-        }
-
-        final response = await DFDataProvider().postNewNode(
-          _nodeId.text,
-          FirebaseAuthProvider().currentUser!.email,
-          _nodeName.text,
-          _locationCoords.toString(),
-          paddock!,
-          'hgtrrr',
-        );
-        return response.body;
+      //check if user has paddock selected
+      if (selectedPaddock == null) {
+        return "Please create a paddock";
       }
-      return ""; // Return an empty string if validation fails
+
+      final response = await DFDataProvider().postNewNode(
+        _nodeId.text,
+        FirebaseAuthProvider().currentUser!.email,
+        _nodeName.text,
+        _locationCoords.toString(),
+        selectedPaddock!,
+        'hgtrrr',
+      );
+      return response.body;
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
@@ -196,7 +182,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               ),
               const SizedBox(height: 20),
               Form(
-                key: _addDeviceFormkey,
                 child: Column(
                   children: [
                     TextFormField(
@@ -240,15 +225,15 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                             return Text('Error: ${snapshot.error}');
                           } else {
                             return DropdownButtonFormField<String>(
-                              value: paddock,
+                              value: selectedPaddock,
                               onChanged: (String? newValue) {
                                 // When a new item is selected from the dropdown
                                 if (newValue != 'Add Paddock') {
-                                  paddock = newValue;
+                                  selectedPaddock = newValue;
                                 } else {
-                                  previousPaddock = paddock;
+                                  previousPaddock = selectedPaddock;
                                   setState(() {
-                                    paddock = null;
+                                    selectedPaddock = null;
                                   });
                                   _handleAddPaddockBtnClick(
                                       context); // Handle the "Add Paddock" action here
@@ -256,8 +241,9 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                               },
                               items: snapshot.data ?? [],
                               decoration: InputDecoration(
-                                labelText:
-                                    paddock == null ? 'Create New Paddock' : 'Select Paddock',
+                                labelText: selectedPaddock == null
+                                    ? 'Create New Paddock'
+                                    : 'Select Paddock',
                                 border: const OutlineInputBorder(),
                               ),
                             );
