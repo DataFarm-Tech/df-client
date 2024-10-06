@@ -5,6 +5,7 @@ import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/add_device_view.dart';
+import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/widgets/expansion_tile.dart';
@@ -22,20 +23,16 @@ class UserDevicesView extends StatefulWidget {
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
   late List<Paddock> userPaddocks;
-  late List<List<Node>> allNodes;
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   // MUST BE BLOCed
   @override
   void initState() {
-    //post user to database if they do not exist already
     userEmail = FirebaseAuthProvider().currentUser!.email;
     super.initState();
   }
 
   Future<bool> initAllNodes() async {
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
-    allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
   }
 
@@ -47,7 +44,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
       appBar: AppBar(
         title: const Text('Devices'),
         actions: [
@@ -129,13 +125,20 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                       child: Card(
-                        elevation: 4,
-                        child: MyExpansionTile(
-                          paddock: userPaddocks[index],
-                          nodes: allNodes[index],
-                          refresh: refresh,
-                        ),
-                      ),
+                          elevation: 4,
+                          child: ListTile(
+                            title: Text(userPaddocks[index].paddockName),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PaddockView(
+                                    paddock: userPaddocks[index],
+                                  ),
+                                ),
+                              );
+                            },
+                          )),
                     );
                   },
                   itemCount: userPaddocks.length,
@@ -149,14 +152,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           ),
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      floatingActionButtonLocation: ExpandableFab.location,
       floatingActionButton: ExpandableFab(
         distance: 120.0,
         childrenAnimation: ExpandableFabAnimation.none,
         fanAngle: 60,
         openButtonBuilder: RotateFloatingActionButtonBuilder(
           child: const Icon(Icons.add),
-          // fabSize: ExpandableFabSize.large,
         ),
         overlayStyle: ExpandableFabOverlayStyle(
           color: Colors.black.withOpacity(0.5),
@@ -164,7 +166,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
         children: [
           FloatingActionButton.extended(
-            heroTag: null,
             onPressed: () {},
             label: const Row(
               children: [
@@ -175,7 +176,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             ),
           ),
           FloatingActionButton.extended(
-            heroTag: null,
             onPressed: () {},
             label: const Row(
               children: [
