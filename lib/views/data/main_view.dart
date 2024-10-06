@@ -4,6 +4,7 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
+import 'package:datafarm/views/data/add_paddock_view.dart';
 import 'package:datafarm/views/data/add_sensor_view.dart';
 import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
@@ -200,7 +201,14 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             ),
           ),
           FloatingActionButton.extended(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const AddPaddockView(),
+                ),
+              );
+            },
             label: const Row(
               children: [
                 Text('Paddock'),
