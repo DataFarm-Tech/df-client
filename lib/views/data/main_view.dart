@@ -4,7 +4,7 @@ import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
-import 'package:datafarm/views/data/add_device_view.dart';
+import 'package:datafarm/views/data/add_sensor_view.dart';
 import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
@@ -45,38 +45,52 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Devices'),
-        actions: [
-          IconButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return AlertDialog(
-                    title: const Text('Info'),
-                    content: const Text('This page displays your devices\'s information.'),
-                    actions: <Widget>[
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: const Text('OK'),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-            icon: const Icon(Icons.info),
-          ),
-        ],
+        title: Row(
+          children: [
+            Flexible(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: 48,
+                  width: 48,
+                  child: Image.asset('assets/icons/icon.jpg'),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text('Paddocks'),
+          ],
+        ),
       ),
-      drawer: Drawer(
+      endDrawer: Drawer(
         child: ListView(
           // Important: Remove any padding from the ListView.
           padding: EdgeInsets.zero,
           children: [
             const SizedBox(height: 60),
+            ListTile(
+              title: const Text('Info'),
+              leading: const Icon(Icons.info),
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: const Text('Info'),
+                      content: const Text('This page displays your devices\'s information.'),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
             ListTile(
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),
@@ -85,17 +99,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   context,
                   MaterialPageRoute(builder: (context) => const SettingsView()),
                 );
-              },
-            ),
-            ListTile(
-              title: const Text('Logout'),
-              leading: const Icon(Icons.logout),
-              onTap: () async {
-                Navigator.pop(context);
-                final shouldLogout = await showLogOutDialog(context);
-                if (shouldLogout && context.mounted) {
-                  context.read<AuthBloc>().add(const LogOut());
-                }
               },
             ),
             const SizedBox(height: 30),
@@ -108,6 +111,19 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   context,
                   MaterialPageRoute(builder: (context) => const DevToolsView()),
                 ).then((_) => refresh());
+              },
+            ),
+            const SizedBox(height: 30),
+            const Divider(),
+            ListTile(
+              title: const Text('Logout'),
+              leading: const Icon(Icons.logout),
+              onTap: () async {
+                Navigator.pop(context);
+                final shouldLogout = await showLogOutDialog(context);
+                if (shouldLogout && context.mounted) {
+                  context.read<AuthBloc>().add(const LogOut());
+                }
               },
             ),
           ],
@@ -166,7 +182,16 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
         children: [
           FloatingActionButton.extended(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AddSensorView(
+                    userPaddocks: userPaddocks,
+                  ),
+                ),
+              );
+            },
             label: const Row(
               children: [
                 Text('Sensor'),

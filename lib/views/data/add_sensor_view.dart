@@ -9,16 +9,16 @@ import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/utils/providers/location_provider.dart';
 import 'package:flutter/material.dart';
 
-class AddDeviceView extends StatefulWidget {
+class AddSensorView extends StatefulWidget {
   final List<Paddock> userPaddocks;
-  final List<String> userBridgeIds;
-  const AddDeviceView({super.key, required this.userPaddocks, required this.userBridgeIds});
+
+  const AddSensorView({super.key, required this.userPaddocks});
 
   @override
-  State<AddDeviceView> createState() => _AddDeviceViewState();
+  State<AddSensorView> createState() => _AddSensorViewState();
 }
 
-class _AddDeviceViewState extends State<AddDeviceView> {
+class _AddSensorViewState extends State<AddSensorView> {
   // text fields controller
   late final TextEditingController _nodeId;
   late final TextEditingController _nodeName;
@@ -58,23 +58,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
     super.dispose();
   }
 
-  // Adds an "Add Paddock" option at the bottom of drop down
-  void addAddPaddockDropdownItem(List<DropdownMenuItem<String>> items) {
-    items.add(const DropdownMenuItem<String>(
-      value: 'Add Paddock',
-      child: Row(
-        children: [
-          Icon(Icons.add, color: Color.fromARGB(255, 243, 33, 96)), // Plus icon
-          SizedBox(width: 5), // Add some space between icon and text
-          Text(
-            'Add Paddock',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ],
-      ),
-    ));
-  }
-
   //func to get drop down widgets for paddock dropdown
   Future<List<DropdownMenuItem<String>>> getPaddockDropdownItems() async {
     try {
@@ -87,9 +70,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
           child: Text(userPaddock.paddockName),
         );
       }).toList();
-
-      // Pass the items list to the function to add "Add Paddock" option
-      addAddPaddockDropdownItem(items);
 
       selectedPaddock = userPaddocks[0].paddockId;
       // Extract the values from the items
@@ -168,7 +148,7 @@ class _AddDeviceViewState extends State<AddDeviceView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Device'),
+        title: const Text('Add Sensor Device'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -184,38 +164,6 @@ class _AddDeviceViewState extends State<AddDeviceView> {
               Form(
                 child: Column(
                   children: [
-                    TextFormField(
-                      controller: _nodeId,
-                      validator: (value) {
-                        if (value != null && value.isEmpty) {
-                          return "Please enter serial number";
-                        }
-                        return null;
-                      },
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      autofocus: true,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Serial Number',
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      controller: _nodeName,
-                      validator: (value) {
-                        if (value != null && value.isEmpty) {
-                          return "Please enter name for device";
-                        }
-                        return null;
-                      },
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      decoration: const InputDecoration(
-                        labelText: 'Device Name',
-                      ),
-                    ),
-                    const SizedBox(height: 20),
                     FutureBuilder(
                         future: _paddockDropDown,
                         builder: (context, snapshot) {
@@ -248,7 +196,39 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                               ),
                             );
                           }
-                        })
+                        }),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _nodeId,
+                      validator: (value) {
+                        if (value != null && value.isEmpty) {
+                          return "Please enter serial number";
+                        }
+                        return null;
+                      },
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      autofocus: true,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Serial Number',
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _nodeName,
+                      validator: (value) {
+                        if (value != null && value.isEmpty) {
+                          return "Please enter name for device";
+                        }
+                        return null;
+                      },
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      decoration: const InputDecoration(
+                        labelText: 'Device Name',
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -276,24 +256,22 @@ class _AddDeviceViewState extends State<AddDeviceView> {
                   ),
                 ],
               ),
-              Column(
-                children: [
-                  Center(
-                      child: ElevatedButton(
-                    onPressed: () async {
-                      String response = await handleAddDevice();
-                      if (response.isNotEmpty) {
-                        if (context.mounted) {
-                          Navigator.of(context).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            mySnackBar(response),
-                          );
-                        }
+              const SizedBox(height: 20),
+              Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    String response = await handleAddDevice();
+                    if (response.isNotEmpty) {
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          mySnackBar(response),
+                        );
                       }
-                    },
-                    child: const Text('Add'),
-                  )),
-                ],
+                    }
+                  },
+                  child: const Text('Add'),
+                ),
               )
             ],
           ),
