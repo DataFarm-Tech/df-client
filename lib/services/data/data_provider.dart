@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 abstract class DataProvider {
   String? get currentUser;
 
-
   Future<http.Response> postUser(User user);
 
   Future<String> getUserDisplayName(String email);
@@ -28,7 +27,7 @@ abstract class DataProvider {
 
   Future<List<Paddock>> getUserPaddocks(String email);
 
-  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks);
+  Future<List<Node>> getPaddockNodes(String paddockId);
 
   Future<http.Response> postNewPaddock(String paddockName, String email);
 

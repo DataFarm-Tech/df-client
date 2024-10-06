@@ -270,7 +270,6 @@ class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
                     MaterialPageRoute(
                       builder: (context) => DeviceDataView(
                         nodeId: widget.bridge.nodes[index].nodeId,
-                        nodes: widget.bridge.nodes,
                       ),
                     ),
                   ).then((_) => widget.refresh());

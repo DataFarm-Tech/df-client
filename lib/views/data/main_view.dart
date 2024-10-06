@@ -8,7 +8,6 @@ import 'package:datafarm/views/data/add_sensor_view.dart';
 import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
-import 'package:datafarm/widgets/expansion_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:provider/provider.dart';
@@ -31,13 +30,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     super.initState();
   }
 
-  Future<bool> initAllNodes() async {
+  Future<bool> getUserPaddocks() async {
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     return true;
   }
 
   Future<void> refresh() async {
-    await initAllNodes();
+    await getUserPaddocks();
     setState(() {});
   }
 
@@ -133,7 +132,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         onRefresh: refresh,
         child: Center(
           child: FutureBuilder<bool>(
-            future: initAllNodes(),
+            future: getUserPaddocks(),
             builder: (context, snapshot) {
               if (snapshot.hasData && snapshot.data!) {
                 return ListView.builder(

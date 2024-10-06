@@ -26,8 +26,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceDataByTime(
-      String nodeId, String level, String duration) {
+  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration) {
     return provider.getDeviceDataByTime(nodeId, level, duration);
   }
 
@@ -71,8 +70,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks) {
-    return provider.getPaddockNodes(paddocks);
+  Future<List<Node>> getPaddockNodes(String paddockId) {
+    return provider.getPaddockNodes(paddockId);
   }
 
   @override
@@ -121,8 +120,7 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<String> updateUserFullName(
-      String currEmail, String newFirstName, String newLastName) {
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName) {
     return provider.updateUserFullName(currEmail, newFirstName, newLastName);
   }
 }
