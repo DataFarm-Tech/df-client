@@ -9,6 +9,7 @@ import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:datafarm/views/other/settings_view.dart';
 import 'package:datafarm/widgets/expansion_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:provider/provider.dart';
 
 class UserDevicesView extends StatefulWidget {
@@ -20,8 +21,6 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
-  late Future<String> displayName;
-  late List<String> userBridgeIds;
   late List<Paddock> userPaddocks;
   late List<List<Node>> allNodes;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -31,13 +30,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   void initState() {
     //post user to database if they do not exist already
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    displayName = DFDataProvider().getUserDisplayName(userEmail);
     super.initState();
   }
 
   Future<bool> initAllNodes() async {
-    var userBridges = await DFDataProvider().getUserBridges(userEmail);
-    userBridgeIds = userBridges.map((e) => e.bridgeId).toList();
     userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
     allNodes = await DFDataProvider().getPaddockNodes(userPaddocks);
     return true;
@@ -46,13 +42,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   Future<void> refresh() async {
     await initAllNodes();
     setState(() {});
-  }
-
-  // Update display name when returning from Settings
-  Future<void> _updateDisplayName() async {
-    setState(() {
-      displayName = DFDataProvider().getUserDisplayName(userEmail);
-    });
   }
 
   @override
@@ -91,41 +80,15 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           // Important: Remove any padding from the ListView.
           padding: EdgeInsets.zero,
           children: [
-            // padding: const EdgeInsets.all(horizontal: 16.0),
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/icons/icon_side.png'),
-                  fit: BoxFit.fitWidth,
-                  scale: 2,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    bottom: 2.0,
-                    left: 4.0,
-                    child: FutureBuilder<String>(
-                      future: displayName,
-                      builder: (context, snapshot) {
-                        return Text(snapshot.hasData ? snapshot.data! : '');
-                      },
-                    ),
-                  )
-                ],
-              ),
-            ),
-
+            const SizedBox(height: 60),
             ListTile(
               title: const Text('Settings'),
               leading: const Icon(Icons.settings),
               onTap: () {
                 Navigator.push(
                   context,
-                 MaterialPageRoute(builder: (context) => const SettingsView()),
-                ).then((_) {
-                  _updateDisplayName();  // Update display name when returning from Settings
-                });
+                  MaterialPageRoute(builder: (context) => const SettingsView()),
+                );
               },
             ),
             ListTile(
@@ -139,7 +102,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 }
               },
             ),
-            const SizedBox(height: 50),
+            const SizedBox(height: 30),
             const Divider(),
             ListTile(
               title: const Text('Developer Tools'),
@@ -186,23 +149,43 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => AddDeviceView(
-                userPaddocks: userPaddocks,
-                userBridgeIds: userBridgeIds,
-              ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      floatingActionButton: ExpandableFab(
+        distance: 120.0,
+        childrenAnimation: ExpandableFabAnimation.none,
+        fanAngle: 60,
+        openButtonBuilder: RotateFloatingActionButtonBuilder(
+          child: const Icon(Icons.add),
+          // fabSize: ExpandableFabSize.large,
+        ),
+        overlayStyle: ExpandableFabOverlayStyle(
+          color: Colors.black.withOpacity(0.5),
+          blur: 5,
+        ),
+        children: [
+          FloatingActionButton.extended(
+            heroTag: null,
+            onPressed: () {},
+            label: const Row(
+              children: [
+                Text('Sensor'),
+                SizedBox(width: 5),
+                Icon(Icons.sensors),
+              ],
             ),
-          ).then((_) {
-            refresh();
-          });
-        },
-        isExtended: true,
-        label: const Text('Add Device'),
-        icon: const Icon(Icons.add),
+          ),
+          FloatingActionButton.extended(
+            heroTag: null,
+            onPressed: () {},
+            label: const Row(
+              children: [
+                Text('Paddock'),
+                SizedBox(width: 5),
+                Icon(Icons.lan_outlined),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
