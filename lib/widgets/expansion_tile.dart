@@ -6,7 +6,7 @@ import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 
 class MyExpansionTile extends StatefulWidget {
-  final Paddock paddock;
+  final Controller paddock;
   final List<Node> nodes;
   final Function refresh;
   const MyExpansionTile({
@@ -27,7 +27,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
   Widget build(BuildContext context) {
     return ExpansionTile(
       title: Row(children: [
-        Text(widget.paddock.paddockName),
+        Text(widget.paddock.controllerName),
         const Spacer(),
         expanded
             ? IconButton(
@@ -39,7 +39,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                     context: context,
                     builder: (BuildContext context) {
                       return EditPaddockDialog(
-                        paddockId: widget.paddock.paddockId,
+                        paddockId: widget.paddock.controllerId,
                       );
                     },
                   ).then((_) => widget.refresh());
@@ -73,7 +73,6 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                       MaterialPageRoute(
                         builder: (context) => DeviceDataView(
                           nodeId: widget.nodes[index].nodeId,
-                          nodes: widget.nodes,
                         ),
                       ),
                     ).then((_) => widget.refresh());
@@ -94,7 +93,8 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                         context: context,
                         builder: (BuildContext context) {
                           return EditNodeNameDialog(
-                              nodeId: widget.nodes[index].nodeId, nodes: widget.nodes);
+                            nodeId: widget.nodes[index].nodeId,
+                          );
                         },
                       );
                     },
