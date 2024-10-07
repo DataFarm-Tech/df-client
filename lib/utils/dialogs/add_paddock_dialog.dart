@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:flutter/material.dart';
 
 class AddPaddockDialog extends StatefulWidget {

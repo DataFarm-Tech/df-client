@@ -148,26 +148,6 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getUserNodes(String userEmail) async {
-    try {
-      var response = await makeRequest('${AppSettings().host}/$getUserNodesEndPoint/$userEmail');
-      if (response.statusCode == 200) {
-        final userData = jsonDecode(response.body) as List<dynamic>;
-        List<Node> userDevices = List.empty(growable: true);
-
-        for (var userDevice in userData) {
-          userDevices.add(Node.fromResponse(userDevice));
-        }
-        return userDevices;
-      } else {
-        throw Exception('Failed to fetch user devices');
-      }
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  @override
   Future<String> postNewNode(
     String nodeId,
     String nodeName,
