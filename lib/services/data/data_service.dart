@@ -16,11 +16,6 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getUserNodes(String userEmail) {
-    return provider.getUserNodes(userEmail);
-  }
-
-  @override
   Future<DeviceData> getDeviceData(String nodeId) {
     return provider.getDeviceData(nodeId);
   }
@@ -50,8 +45,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<http.Response> postNewPaddock(String paddockName, String email) {
-    return provider.postNewPaddock(paddockName, email);
+  Future<String> postUserController(String controllerId, String controllerName, String email) {
+    return provider.postUserController(controllerId, controllerName, email);
   }
 
   @override
@@ -60,8 +55,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<Paddock>> getUserPaddocks(String email) {
-    return provider.getUserPaddocks(email);
+  Future<List<Controller>> getUserControllers(String email) {
+    return provider.getUserControllers(email);
   }
 
   @override

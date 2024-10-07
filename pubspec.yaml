@@ -74,8 +74,8 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/icons/icon.jpg"
   min_sdk_android: 21 # android min sdk min:16, default 21
-  adaptive_icon_foreground: "assets/icons/icon_side.png"
-  adaptive_icon_background: "assets/icons/icon_side.png"
+  adaptive_icon_foreground: "assets/icons/icon.jpg"
+  adaptive_icon_background: "assets/icons/icon.jpg"
   web:
     generate: true
     image_path: "assets/icons/icon.jpg"
@@ -102,7 +102,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
       - assets/icons/icon.jpg
-      - assets/icons/icon_side.png
+      - assets/icons/icon.jpg
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

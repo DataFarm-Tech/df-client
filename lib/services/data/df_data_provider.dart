@@ -233,23 +233,26 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<http.Response> postNewPaddock(String paddockName, String email) async {
+  Future<String> postUserController(
+      String controllerId, String controllerName, String email) async {
     //perform post request
     try {
       final response = await http
           .post(
-            Uri.parse('${AppSettings().host}/$postNewPaddockEndPoint'),
+            Uri.parse('${AppSettings().host}/$postNewUserControllerEndPoint'),
             headers: <String, String>{
               'X-API-Key': apiKey,
               'Content-Type': 'application/json',
             },
             body: jsonEncode(<String, String>{
-              'paddockName': paddockName,
-              'userEmail': email,
+              'controllerId': controllerId,
+              'name': controllerName,
+              'email': email,
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
-      return response;
+
+      return response.body;
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
@@ -323,18 +326,19 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<Paddock>> getUserPaddocks(String email) async {
+  Future<List<Controller>> getUserControllers(String email) async {
     try {
       var response =
-          await makeRequest('${AppSettings().host}/$getUserPaddocksEndPoint?email=$email')
+          await makeRequest('${AppSettings().host}/$getUserControllersEndPoint?email=$email')
               .timeout(timeoutSeconds);
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final userData = jsonDecode(response.body) as List<dynamic>;
-        List<Paddock> userPaddocks = List.empty(growable: true);
+        final userData = jsonDecode(response.body);
+        List<Controller> userPaddocks = List.empty(growable: true);
 
-        for (var userPaddock in userData) {
-          userPaddocks.add(Paddock.fromResponse(userPaddock));
+        for (var paddock in userData) {
+          userPaddocks.add(Controller.fromJSON(paddock));
         }
+
         return userPaddocks;
       } else {
         throw Exception('${response.statusCode} Failed to fetch user devices');
@@ -461,7 +465,7 @@ class DFDataProvider implements DataProvider {
     while (retryCount < maxRetries) {
       try {
         var response = await makeRequest(
-          '${AppSettings().host}/$getUserBridgesEndPoint?userEmail=$email',
+          '${AppSettings().host}/$getUserControllersEndPoint?userEmail=$email',
         );
         if (response.statusCode == 200 || response.statusCode == 201) {
           final List<dynamic> responseJson = jsonDecode(response.body);

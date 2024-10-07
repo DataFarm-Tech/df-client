@@ -22,17 +22,16 @@ class AddPaddockDialog extends StatefulWidget {
 
 class AddPaddockDialogState extends State<AddPaddockDialog> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  final TextEditingController newPaddockNameController =
-      TextEditingController();
+  final TextEditingController newPaddockNameController = TextEditingController();
   bool _isLoadingPaddock = false;
 
   //handle adding new paddock
   Future<String> handlePostPaddock() async {
     try {
-      final response = await DFDataProvider().postNewPaddock(
-          newPaddockNameController.text,
-          FirebaseAuthProvider().currentUser!.email);
-      return response.body;
+      // final response = await DFDataProvider().postUserController(
+      //     newPaddockNameController.text, FirebaseAuthProvider().currentUser!.email);
+      // return response.body;
+      return "Dummy";
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
@@ -75,8 +74,7 @@ class AddPaddockDialogState extends State<AddPaddockDialog> {
         TextButton(
           onPressed: () async {
             //validate new paddock name
-            if (formKey.currentState != null &&
-                formKey.currentState!.validate()) {
+            if (formKey.currentState != null && formKey.currentState!.validate()) {
               setState(() {
                 _isLoadingPaddock = true;
               });
@@ -86,8 +84,7 @@ class AddPaddockDialogState extends State<AddPaddockDialog> {
               //handle adding new paddock
               final response = await handlePostPaddock();
               if (response.contains("successfully added")) {
-                widget.appendToPaddockDropdownItemsCallback(
-                    newPaddockNameController.text);
+                widget.appendToPaddockDropdownItemsCallback(newPaddockNameController.text);
                 //clear text field.
                 // newPaddockNameController.clear();
               }
@@ -99,9 +96,7 @@ class AddPaddockDialogState extends State<AddPaddockDialog> {
               });
             }
           },
-          child: _isLoadingPaddock
-              ? const CircularProgressIndicator()
-              : const Text('Add'),
+          child: _isLoadingPaddock ? const CircularProgressIndicator() : const Text('Add'),
         ),
         TextButton(
           onPressed: () {

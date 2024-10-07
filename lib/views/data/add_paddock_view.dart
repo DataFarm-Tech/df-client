@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/theme.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
 
 class AddPaddockView extends StatefulWidget {
@@ -13,21 +16,21 @@ class AddPaddockView extends StatefulWidget {
 
 class _AddPaddockViewState extends State<AddPaddockView> {
   // text fields controller
-  late final TextEditingController paddockIdController;
-  late final TextEditingController paddockNameController;
+  late final TextEditingController controllerIdController;
+  late final TextEditingController controllerNameController;
 
   @override
   void initState() {
     super.initState();
     // assigning the controllers as promised
-    paddockIdController = TextEditingController();
-    paddockNameController = TextEditingController();
+    controllerIdController = TextEditingController();
+    controllerNameController = TextEditingController();
   }
 
   @override
   void dispose() {
-    paddockIdController.dispose();
-    paddockNameController.dispose();
+    controllerIdController.dispose();
+    controllerNameController.dispose();
     super.dispose();
   }
 
@@ -53,7 +56,7 @@ class _AddPaddockViewState extends State<AddPaddockView> {
                   children: [
                     const SizedBox(height: 20),
                     TextFormField(
-                      controller: paddockIdController,
+                      controller: controllerIdController,
                       validator: (value) {
                         if (value != null && value.isEmpty) {
                           return "Enter the Paddock Controller serial number";
@@ -70,7 +73,7 @@ class _AddPaddockViewState extends State<AddPaddockView> {
                     ),
                     const SizedBox(height: 20),
                     TextFormField(
-                      controller: paddockNameController,
+                      controller: controllerNameController,
                       validator: (value) {
                         if (value != null && value.isEmpty) {
                           return "Please enter name for the paddock";
@@ -90,12 +93,20 @@ class _AddPaddockViewState extends State<AddPaddockView> {
               Center(
                 child: ElevatedButton(
                   onPressed: () async {
-                    await addPaddock(
-                      Paddock(
-                        paddockId: paddockIdController.text,
-                        paddockName: paddockNameController.text,
+                    final response = await addController(
+                      Controller(
+                        controllerId: controllerIdController.text,
+                        controllerName: controllerNameController.text,
                       ),
                     );
+                    if (response.isNotEmpty) {
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          mySnackBar(response),
+                        );
+                      }
+                    }
                   },
                   child: const Text('Add'),
                 ),
@@ -107,7 +118,15 @@ class _AddPaddockViewState extends State<AddPaddockView> {
     );
   }
 
-  Future<void> addPaddock(Paddock paddock) {
-    return Future.delayed(const Duration(seconds: 1));
+  Future<String> addController(Controller controller) async {
+    final response = await DFDataProvider().postUserController(
+      controller.controllerId,
+      controller.controllerName,
+      FirebaseAuthProvider().currentUser!.email,
+    );
+
+    print(response);
+
+    return response;
   }
 }

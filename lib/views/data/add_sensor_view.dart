@@ -10,7 +10,7 @@ import 'package:datafarm/utils/providers/location_provider.dart';
 import 'package:flutter/material.dart';
 
 class AddSensorView extends StatefulWidget {
-  final List<Paddock> userPaddocks;
+  final List<Controller> userPaddocks;
 
   const AddSensorView({super.key, required this.userPaddocks});
 
@@ -25,7 +25,7 @@ class _AddSensorViewState extends State<AddSensorView> {
   final LocationCoords _locationCoords = LocationCoords(0.0, 0.0);
   bool _saveLocationToggle = false;
 
-  List<Paddock> userPaddocks = [];
+  List<Controller> userPaddocks = [];
   late Future<List<DropdownMenuItem<String>>> _paddockDropDown;
   late List<String?> _paddockDropDownStrings;
 
@@ -64,14 +64,14 @@ class _AddSensorViewState extends State<AddSensorView> {
       userPaddocks = widget.userPaddocks;
 
       // Create a list of DropdownMenuItem widgets with the values from the userPaddocks list as strings
-      List<DropdownMenuItem<String>> items = userPaddocks.map((Paddock userPaddock) {
+      List<DropdownMenuItem<String>> items = userPaddocks.map((Controller userPaddock) {
         return DropdownMenuItem<String>(
-          value: userPaddock.paddockId,
-          child: Text(userPaddock.paddockName),
+          value: userPaddock.controllerId,
+          child: Text(userPaddock.controllerName),
         );
       }).toList();
 
-      selectedPaddock = userPaddocks[0].paddockId;
+      selectedPaddock = userPaddocks[0].controllerId;
       // Extract the values from the items
       _paddockDropDownStrings = items.map((item) => item.value).toList();
       return items;

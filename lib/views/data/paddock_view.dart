@@ -4,7 +4,7 @@ import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:flutter/material.dart';
 
 class PaddockView extends StatefulWidget {
-  final Paddock paddock;
+  final Controller paddock;
   const PaddockView({super.key, required this.paddock});
 
   @override
@@ -15,7 +15,7 @@ class _PaddockViewState extends State<PaddockView> {
   late List<Node> nodes;
 
   Future<bool> refresh() async {
-    nodes = await DFDataProvider().getPaddockNodes(widget.paddock.paddockId);
+    nodes = await DFDataProvider().getPaddockNodes(widget.paddock.controllerId);
     return true;
   }
 
@@ -23,7 +23,7 @@ class _PaddockViewState extends State<PaddockView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.paddock.paddockName),
+        title: Text(widget.paddock.controllerName),
       ),
       body: RefreshIndicator(
         onRefresh: refresh,

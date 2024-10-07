@@ -22,7 +22,7 @@ class UserDevicesView extends StatefulWidget {
 
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
-  late List<Paddock> userPaddocks;
+  late List<Controller> userPaddocks;
 
   // MUST BE BLOCed
   @override
@@ -31,13 +31,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     super.initState();
   }
 
-  Future<bool> getUserPaddocks() async {
-    userPaddocks = await DFDataProvider().getUserPaddocks(userEmail);
+  Future<bool> getUserControllers() async {
+    userPaddocks = await DFDataProvider().getUserControllers(userEmail);
     return true;
   }
 
   Future<void> refresh() async {
-    await getUserPaddocks();
+    await getUserControllers();
     setState(() {});
   }
 
@@ -51,13 +51,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
-                  height: 48,
-                  width: 48,
+                  height: 44,
+                  width: 44,
                   child: Image.asset('assets/icons/icon.jpg'),
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 16),
             const Text('Paddocks'),
           ],
         ),
@@ -113,8 +113,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 ).then((_) => refresh());
               },
             ),
-            const SizedBox(height: 30),
-            const Divider(),
             ListTile(
               title: const Text('Logout'),
               leading: const Icon(Icons.logout),
@@ -133,7 +131,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         onRefresh: refresh,
         child: Center(
           child: FutureBuilder<bool>(
-            future: getUserPaddocks(),
+            future: getUserControllers(),
             builder: (context, snapshot) {
               if (snapshot.hasData && snapshot.data!) {
                 return ListView.builder(
@@ -143,7 +141,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                       child: Card(
                           elevation: 4,
                           child: ListTile(
-                            title: Text(userPaddocks[index].paddockName),
+                            title: Text(userPaddocks[index].controllerName),
                             onTap: () {
                               Navigator.push(
                                 context,

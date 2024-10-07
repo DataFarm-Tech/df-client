@@ -10,8 +10,6 @@ abstract class DataProvider {
   Future<String> deleteUser(String email);
   Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName);
 
-  Future<List<Node>> getUserNodes(String userEmail);
-
   Future<DeviceData> getDeviceData(String nodeId);
 
   Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration);
@@ -25,11 +23,11 @@ abstract class DataProvider {
     String bridgeSerialNumber,
   );
 
-  Future<List<Paddock>> getUserPaddocks(String email);
+  Future<List<Controller>> getUserControllers(String email);
 
   Future<List<Node>> getPaddockNodes(String paddockId);
 
-  Future<http.Response> postNewPaddock(String paddockName, String email);
+  Future<String> postUserController(String controllerId, String controllerName, String email);
 
   Future<http.Response> deleteNode(String nodeId);
 
