@@ -14,13 +14,11 @@ abstract class DataProvider {
 
   Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration);
 
-  Future<http.Response> postNewNode(
+  Future<String> postNewNode(
     String nodeId,
-    String email,
     String nodeName,
-    String coordinates,
-    String paddockName,
-    String bridgeSerialNumber,
+    String email,
+    String controllerId,
   );
 
   Future<List<Controller>> getUserControllers(String email);

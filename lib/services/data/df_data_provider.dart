@@ -168,24 +168,11 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  // Future<http.Response> postNewNode(String nodeId, String email) async {
-  //   return http.post(Uri.parse('${AppSettings().host}:$port/$postNewNodeEndPoint/'),
-  //       headers: <String, String>{
-  //         'X-API-Key': apiKey,
-  //         'Content-Type': 'application/json',
-  //       },
-  //       body: jsonEncode(<String, String>{
-  //         'nodeId': nodeId,
-  //         'email': email,
-  //       }));
-  // }
-  Future<http.Response> postNewNode(
+  Future<String> postNewNode(
     String nodeId,
-    String email,
     String nodeName,
-    String coordinates,
-    String paddockId,
-    String bridgeSerialNumber,
+    String email,
+    String controllerId,
   ) async {
     //perform post request
     try {
@@ -199,14 +186,12 @@ class DFDataProvider implements DataProvider {
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
               'name': nodeName,
-              'userEmail': email,
-              'paddockId': paddockId,
-              'gps': coordinates,
-              'bridgeId': bridgeSerialNumber,
+              'email': email,
+              'controllerId': controllerId
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
-      return response;
+      return response.body;
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {

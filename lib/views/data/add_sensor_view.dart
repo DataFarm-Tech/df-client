@@ -30,13 +30,13 @@ class _AddSensorViewState extends State<AddSensorView> {
   late List<String?> _paddockDropDownStrings;
 
   //currently selected paddock in the dropdown
-  String? selectedPaddock;
+  String? selectedController;
   // To store the previous paddock before changing to "Add Paddock"
   String? previousPaddock;
 
   void updatePaddockStateOnCancel() {
     setState(() {
-      selectedPaddock = previousPaddock;
+      selectedController = previousPaddock;
     });
   }
 
@@ -71,7 +71,7 @@ class _AddSensorViewState extends State<AddSensorView> {
         );
       }).toList();
 
-      selectedPaddock = userPaddocks[0].controllerId;
+      selectedController = userPaddocks[0].controllerId;
       // Extract the values from the items
       _paddockDropDownStrings = items.map((item) => item.value).toList();
       return items;
@@ -99,7 +99,7 @@ class _AddSensorViewState extends State<AddSensorView> {
     _paddockDropDownStrings = items.map((item) => item.value).toList();
 
     setState(() {
-      selectedPaddock = newPaddockId;
+      selectedController = newPaddockId;
     });
 
     return items;
@@ -124,19 +124,17 @@ class _AddSensorViewState extends State<AddSensorView> {
   Future<String> handleAddDevice() async {
     try {
       //check if user has paddock selected
-      if (selectedPaddock == null) {
+      if (selectedController == null) {
         return "Please create a paddock";
       }
 
       final response = await DFDataProvider().postNewNode(
         _nodeId.text,
-        FirebaseAuthProvider().currentUser!.email,
         _nodeName.text,
-        _locationCoords.toString(),
-        selectedPaddock!,
-        'hgtrrr',
+        FirebaseAuthProvider().currentUser!.email,
+        selectedController!,
       );
-      return response.body;
+      return response;
     } on TimeoutException catch (_) {
       return "Request timed out";
     } catch (e) {
@@ -173,15 +171,15 @@ class _AddSensorViewState extends State<AddSensorView> {
                             return Text('Error: ${snapshot.error}');
                           } else {
                             return DropdownButtonFormField<String>(
-                              value: selectedPaddock,
+                              value: selectedController,
                               onChanged: (String? newValue) {
                                 // When a new item is selected from the dropdown
                                 if (newValue != 'Add Paddock') {
-                                  selectedPaddock = newValue;
+                                  selectedController = newValue;
                                 } else {
-                                  previousPaddock = selectedPaddock;
+                                  previousPaddock = selectedController;
                                   setState(() {
-                                    selectedPaddock = null;
+                                    selectedController = null;
                                   });
                                   _handleAddPaddockBtnClick(
                                       context); // Handle the "Add Paddock" action here
@@ -189,7 +187,7 @@ class _AddSensorViewState extends State<AddSensorView> {
                               },
                               items: snapshot.data ?? [],
                               decoration: InputDecoration(
-                                labelText: selectedPaddock == null
+                                labelText: selectedController == null
                                     ? 'Create New Paddock'
                                     : 'Select Paddock',
                                 border: const OutlineInputBorder(),
