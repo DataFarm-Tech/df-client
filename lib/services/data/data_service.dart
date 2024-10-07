@@ -56,8 +56,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getPaddockNodes(String paddockId) {
-    return provider.getPaddockNodes(paddockId);
+  Future<List<Node>> getControllerNodes(String paddockId) {
+    return provider.getControllerNodes(paddockId);
   }
 
   @override

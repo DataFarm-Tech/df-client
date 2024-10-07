@@ -224,7 +224,7 @@ class _AddSensorViewState extends State<AddSensorView> {
                       enableSuggestions: false,
                       autocorrect: false,
                       decoration: const InputDecoration(
-                        labelText: 'Device Name',
+                        labelText: 'Device Name (Optional)',
                       ),
                     ),
                   ],

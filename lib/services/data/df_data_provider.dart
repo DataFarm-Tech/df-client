@@ -336,24 +336,24 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getPaddockNodes(String paddockId) async {
+  Future<List<Node>> getControllerNodes(String controllerId) async {
     try {
-      List<Node> paddockNodes = List.empty(growable: true);
+      List<Node> nodes = List.empty(growable: true);
 
       var response = await makeRequest(
-        '${AppSettings().host}/$getPaddockNodesEndPoint?paddockId=$paddockId',
+        '${AppSettings().host}/$getControllerNodesEndPoint?controllerId=$controllerId',
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final paddockNodesData = jsonDecode(response.body) as List<dynamic>;
+        final nodesJson = jsonDecode(response.body);
 
-        for (var paddockNodeData in paddockNodesData) {
-          paddockNodes.add(Node.fromResponse(paddockNodeData));
+        for (var nodeJson in nodesJson) {
+          nodes.add(Node.fromJSON(nodeJson));
         }
       } else {
         throw Exception('Failed to fetch user devices');
       }
 
-      return paddockNodes;
+      return nodes;
     } catch (e) {
       rethrow;
     }

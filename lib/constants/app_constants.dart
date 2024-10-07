@@ -47,7 +47,7 @@ const deleteUserEndPoint = 'user/delete/user';
 const updateUserFullNameEndPoint = 'user/edit/details';
 
 // PADDOCK
-const getPaddockNodesEndPoint = 'paddock/get/node';
+const getControllerNodesEndPoint = 'user/get/node'; // needs to be changes
 const updatePaddockEndPoint = 'paddock/edit';
 
 // NODE

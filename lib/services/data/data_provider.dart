@@ -23,7 +23,7 @@ abstract class DataProvider {
 
   Future<List<Controller>> getUserControllers(String email);
 
-  Future<List<Node>> getPaddockNodes(String paddockId);
+  Future<List<Node>> getControllerNodes(String paddockId);
 
   Future<String> postUserController(String controllerId, String controllerName, String email);
 

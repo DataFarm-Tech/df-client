@@ -21,6 +21,13 @@ class Node {
       nodeName: response[1],
     );
   }
+
+  factory Node.fromJSON(Map<String, dynamic> json) {
+    return Node(
+      nodeId: json['nodeId'],
+      nodeName: json['name'],
+    );
+  }
 }
 
 class Controller {

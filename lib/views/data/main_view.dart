@@ -147,7 +147,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => PaddockView(
-                                    paddock: userPaddocks[index],
+                                    controller: userPaddocks[index],
                                   ),
                                 ),
                               );
