@@ -23,6 +23,7 @@ class UserDevicesView extends StatefulWidget {
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
   late List<Controller> userPaddocks;
+  final _key = GlobalKey<ExpandableFabState>();
 
   // MUST BE BLOCed
   @override
@@ -168,6 +169,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       ),
       floatingActionButtonLocation: ExpandableFab.location,
       floatingActionButton: ExpandableFab(
+        key: _key,
         distance: 120.0,
         childrenAnimation: ExpandableFabAnimation.none,
         fanAngle: 60,
@@ -189,6 +191,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   ),
                 ),
               );
+              _key.currentState!.toggle();
             },
             label: const Row(
               children: [
@@ -206,6 +209,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   builder: (context) => const AddPaddockView(),
                 ),
               );
+              _key.currentState!.toggle();
             },
             label: const Row(
               children: [
