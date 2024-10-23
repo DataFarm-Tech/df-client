@@ -5,15 +5,13 @@ import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
-import 'package:datafarm/utils/dialogs/export_data_on_delete_dialog.dart';
 import 'package:datafarm/utils/dialogs/timeout_dialog.dart';
 import 'package:datafarm/utils/generics/custom_dropdown.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart';
 
-enum MenuAction { edit, export, delete }
+enum MenuAction { edit, delete }
 
 class DeviceDataView extends StatefulWidget {
   // final DeviceData deviceData;
@@ -62,65 +60,23 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     }
   }
 
-  Future<String> handleExportData(context) async {
-    Response? res;
-    setState(() {
-      isLoading = true;
-    });
-
-    try {
-      res = await DFDataProvider().exportNodeData(widget.nodeId);
-    } on TimeoutException catch (_) {
-      // show dialog for timeout
-      if (context.mounted) {
-        await showTimeoutDialog(context);
-      }
-    } catch (e) {
-      // Handle other exceptions
-      showErrorDialog(context, e.toString());
-    } finally {
-      setState(() {
-        isLoading = false;
-      });
-    }
-
-    return res!.body;
-  }
-
   Future<void> handleDeleteDevice(BuildContext context) async {
     final shouldDelete = await showDeleteDeviceDialog(context);
     if (shouldDelete) {
-      String emailRes = '';
-
-      //display export data or not dialog
-      if (!context.mounted) return;
-      final shouldExport = await showExportDataDialog(context);
-      if (shouldExport && context.mounted) {
-        emailRes = await handleExportData(context);
-      }
-
       setState(() {
         isLoading = true;
       });
       try {
         // Delete API call, Code goes here
-        await DFDataProvider().deleteNode(widget.nodeId).then((res) async {
-          // handle dialog response for user based on user selections
-          String response;
-          if (shouldExport && shouldDelete) {
-            response = "${res.body} and $emailRes";
-          } else {
-            response = res.body;
-          }
+        final res = await DFDataProvider().deleteNode(widget.nodeId);
 
-          // navigate back to devices view
-          if (context.mounted) {
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              mySnackBar(response),
-            );
-          }
-        });
+        // navigate back to devices view
+        if (context.mounted) {
+          Navigator.of(context).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            mySnackBar(res.body),
+          );
+        }
       } on TimeoutException catch (_) {
         // show dialog for timeout
         if (context.mounted) {
@@ -174,12 +130,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                       ),
                       PopupMenuItem<MenuAction>(
                         // parameter value
-                        value: MenuAction.export,
-                        // user displayed text
-                        child: Text('Export Data'),
-                      ),
-                      PopupMenuItem<MenuAction>(
-                        // parameter value
                         value: MenuAction.delete,
                         // user displayed text
                         child: Text('Delete'),
@@ -190,16 +140,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                     switch (value) {
                       case MenuAction.edit:
                         await handleEditDevice(context);
-                      case MenuAction.export:
-                        if (await showExportDataDialog(context) && context.mounted) {
-                          final response = await handleExportData(context);
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              mySnackBar(response),
-                            );
-                          }
-                        }
                       case MenuAction.delete:
                         await handleDeleteDevice(context);
                     }
