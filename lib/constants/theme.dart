@@ -5,8 +5,8 @@ const borderWidth = 2.0;
 const padding = 16.0;
 
 class MyTheme {
-  static Color secondaryColor = const Color.fromARGB(255, 255, 255, 255);
   static Color primaryColor = const Color.fromARGB(255, 80, 200, 120);
+  static Color secondaryColor = const Color.fromARGB(255, 255, 255, 255);
 
   static InputDecorationTheme myInputDecoration(Color color) {
     return InputDecorationTheme(
@@ -47,6 +47,12 @@ class MyTheme {
       fontWeight: FontWeight.w600,
       fontSize: 16,
       color: Colors.grey[600],
+    );
+  }
+
+  static ListTileThemeData myListTileTheme() {
+    return ListTileThemeData(
+      tileColor: primaryColor,
     );
   }
 }

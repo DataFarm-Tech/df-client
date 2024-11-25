@@ -44,8 +44,9 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
         elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
+        // listTileTheme: MyTheme.myListTileTheme(),
         cardTheme: CardTheme(
-          color: MyTheme.secondaryColor,
+          color: Colors.greenAccent[100],
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.0),
           ),

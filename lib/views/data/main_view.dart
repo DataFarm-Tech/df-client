@@ -23,17 +23,20 @@ class UserDevicesView extends StatefulWidget {
 class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
   late List<Controller> userPaddocks;
+  late Future<List<Controller>> userPaddocksFuture;
   final _key = GlobalKey<ExpandableFabState>();
 
   // MUST BE BLOCed
   @override
   void initState() {
     userEmail = FirebaseAuthProvider().currentUser!.email;
+    getUserControllers();
     super.initState();
   }
 
   Future<bool> getUserControllers() async {
-    userPaddocks = await DFDataProvider().getUserControllers(userEmail);
+    userPaddocksFuture = DFDataProvider().getUserControllers(userEmail);
+    userPaddocks = await userPaddocksFuture;
     return true;
   }
 
@@ -131,10 +134,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       body: RefreshIndicator(
         onRefresh: refresh,
         child: Center(
-          child: FutureBuilder<bool>(
-            future: getUserControllers(),
+          child: FutureBuilder<List<Controller>>(
+            future: userPaddocksFuture,
             builder: (context, snapshot) {
-              if (snapshot.hasData && snapshot.data!) {
+              if (snapshot.hasData && snapshot.data != null) {
                 return ListView.builder(
                   itemBuilder: (context, index) {
                     return Padding(
@@ -208,6 +211,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 MaterialPageRoute(
                   builder: (context) => const AddPaddockView(),
                 ),
+              ).then(
+                (_) {
+                  refresh();
+                },
               );
               _key.currentState!.toggle();
             },
