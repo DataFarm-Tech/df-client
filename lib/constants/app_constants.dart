@@ -44,7 +44,6 @@ const defaultSnackBarDuration = 3;
 // USER
 const getUserControllersEndPoint = 'user/get/controllers';
 const getUserDisplayNameEndPoint = 'user/get/names';
-const deleteUserEndPoint = 'user/delete/user';
 const updateUserFullNameEndPoint = 'user/edit/details';
 
 // PADDOCK

@@ -155,7 +155,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     return Stack(
       children: [
         DefaultTabController(
-          length: 2,
+          length: 3,
           child: Scaffold(
             // backgroundColor: Colors.black12,
             appBar: AppBar(
@@ -213,6 +213,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                 tabs: [
                   Tab(text: 'pH'),
                   Tab(text: 'Moisture'),
+                  Tab(text: 'Nitrogen')
                 ],
               ),
             ),
@@ -278,6 +279,14 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                                     else
                                       const Text(
                                           "No Moisture data available in node"),
+                                    if (deviceData.nitrogen.isNotEmpty)
+                                      DataGraphicWidget(
+                                        sensorData: deviceData.nitrogen,
+                                        sensorName: 'Nitrogen',
+                                      )
+                                    else
+                                      const Text(
+                                          "No Nitrogen data available in node"),
                                   ],
                                 ),
                               ),
@@ -306,4 +315,4 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   }
 }
 
-enum Sensors { pH, moisture }
+enum Sensors { pH, moisture,nitrogen }

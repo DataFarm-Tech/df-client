@@ -27,7 +27,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<DeviceData> getDeviceData(String nodeId) async {
-    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
+    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty(),List.empty());
 
     try {
       var response =
@@ -57,7 +57,7 @@ class DFDataProvider implements DataProvider {
   @override
   Future<DeviceData> getDeviceDataByTime(
       String nodeId, String level, String duration) async {
-    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
+    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty(),List.empty());
     String currentDate = DateFormat(dateTimeFormat).format(DateTime.now());
 
     String startDate;
@@ -91,13 +91,6 @@ class DFDataProvider implements DataProvider {
     }
 
     try {
-      print(jsonEncode(<String, String>{
-        'nodeId': nodeId,
-        'type': "ph",
-        'level': level,
-        'startDate': startDate,
-        'endDate': currentDate,
-      }));
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getDataByTime'),
@@ -140,6 +133,29 @@ class DFDataProvider implements DataProvider {
       if (moistResponse.statusCode == 200 || moistResponse.statusCode == 201) {
         var payload = jsonDecode(moistResponse.body) as List<dynamic>;
         deviceData.moisture = payload;
+      } else {
+        throw Exception('Failed to fetch device data');
+      }
+
+      final nitrogenResponse = await http
+          .post(
+            Uri.parse('${AppSettings().host}/$getDataByTime'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(<String, String>{
+              'nodeId': nodeId,
+              'type': "nitrogen",
+              'level': level,
+              'startDate': startDate,
+              'endDate': currentDate,
+            }),
+          )
+          .timeout(timeoutSeconds);
+      if (nitrogenResponse.statusCode == 200 || nitrogenResponse.statusCode == 201) {
+        var payload = jsonDecode(nitrogenResponse.body) as List<dynamic>;
+        deviceData.nitrogen = payload;
       } else {
         throw Exception('Failed to fetch device data');
       }
@@ -478,7 +494,6 @@ class DFDataProvider implements DataProvider {
                 nodes: [], // Default empty node list for now
               );
             }).toList();
-            print(bridges);
             return bridges;
           } else {
             throw Exception(

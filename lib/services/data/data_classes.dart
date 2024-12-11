@@ -52,8 +52,9 @@ class DeviceData {
   String nodeId;
   List<dynamic> ph;
   List<dynamic> moisture;
+  List<dynamic> nitrogen;
 
-  DeviceData(this.nodeId, this.ph, this.moisture);
+  DeviceData(this.nodeId, this.ph, this.moisture, this.nitrogen);
 }
 
 class LocationCoords {
