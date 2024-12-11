@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:datafarm/constants/app_settings.dart';
-import 'package:datafarm/views/data/user_devices_view.dart';
+import 'package:datafarm/views/data/main_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/constants/routes.dart';
@@ -24,39 +24,47 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => AppSettings(),
-      child: MaterialApp(
-        title: 'My Notes',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
-          useMaterial3: true,
-          // primarySwatch: Colors.blue,
-          inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
-          elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
-          cardTheme: CardTheme(
-            color: MyTheme.secondaryColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.0),
-            ),
-          ),
-          appBarTheme: AppBarTheme(
-            color: MyTheme.primaryColor,
-            titleTextStyle: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 22,
-              color: Colors.black,
-            ),
-          ),
-        ),
-        home: BlocProvider(
-          create: (context) => AuthBloc(FirebaseAuthProvider()),
-          child: const HomePage(),
-        ),
-        routes: {
-          forgotPasswordRoute: (context) => const ForgotPasswordView(),
-        },
+      child: BlocProvider(
+        create: (context) => AuthBloc(FirebaseAuthProvider()),
+        child: const MyApp(),
       ),
     ),
   );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'My Notes',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
+        useMaterial3: true,
+        inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
+        elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
+        cardTheme: CardTheme(
+          color: MyTheme.secondaryColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+        ),
+        appBarTheme: AppBarTheme(
+          color: MyTheme.primaryColor,
+          titleTextStyle: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 22,
+            color: Colors.black,
+          ),
+        ),
+      ),
+      home: const HomePage(),
+      routes: {
+        forgotPasswordRoute: (context) => const ForgotPasswordView(),
+      },
+    );
+  }
 }
 
 class HomePage extends StatefulWidget {
@@ -68,6 +76,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late StreamSubscription<ConnectivityResult> subscription;
+
   @override
   void initState() {
     subscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {

@@ -18,9 +18,8 @@ enum MenuAction { edit, export, delete }
 class DeviceDataView extends StatefulWidget {
   // final DeviceData deviceData;
   final String nodeId;
-  final List<Node> nodes;
 
-  const DeviceDataView({super.key, required this.nodeId, required this.nodes});
+  const DeviceDataView({super.key, required this.nodeId});
 
   @override
   State<DeviceDataView> createState() => _DeviceDataViewState();
@@ -37,7 +36,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   String selectedLevel = "Top Soil";
 
   List<String> times = ["Past Day", "Past Week", "Past Month", "Past Year"];
-  String selectedTime = "Past Week";
+  String selectedTime = "Past Month";
 
   @override
   void initState() {
@@ -146,7 +145,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     await showDialog(
       context: context,
       builder: (BuildContext context) {
-        return EditNodeNameDialog(nodeId: widget.nodeId, nodes: widget.nodes);
+        return EditNodeNameDialog(nodeId: widget.nodeId);
       },
     );
   }

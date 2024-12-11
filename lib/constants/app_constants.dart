@@ -19,13 +19,13 @@ const getDataByTime = 'node/get/data';
 
 // POST
 const postNewNodeEndPoint = 'user/add/node';
-const postNewPaddockEndPoint = 'paddock/add';
+const postNewUserControllerEndPoint = 'user/add/controller';
 const postNewUserEndPoint = 'user/create';
 
 //PATCH
 
 // DELETE
-const deleteNodeEndPoint = 'node/delete';
+const deleteNodeEndPoint = 'user/delete/node';
 const deletePaddockEndPoint = 'paddock/delete';
 const deleteUserEndPoint = 'user/delete';
 
@@ -42,12 +42,13 @@ const deleteBridgeEndPoint = 'bridge/delete';
 const defaultSnackBarDuration = 3;
 
 // USER
-const getUserBridgesEndPoint = 'user/get/bridge';
-const getUserPaddocksEndPoint = 'user/get/paddock';
+const getUserControllersEndPoint = 'user/get/controllers';
 const getUserDisplayNameEndPoint = 'user/get/names';
+const deleteUserEndPoint = 'user/delete/user';
+const updateUserFullNameEndPoint = 'user/edit/details';
 
 // PADDOCK
-const getPaddockNodesEndPoint = 'paddock/get/node';
+const getControllerNodesEndPoint = 'user/get/node'; // needs to be changes
 const updatePaddockEndPoint = 'paddock/edit';
 
 // NODE

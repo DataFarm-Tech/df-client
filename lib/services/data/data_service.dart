@@ -16,11 +16,6 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<Node>> getUserNodes(String userEmail) {
-    return provider.getUserNodes(userEmail);
-  }
-
-  @override
   Future<DeviceData> getDeviceData(String nodeId) {
     return provider.getDeviceData(nodeId);
   }
@@ -32,27 +27,18 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<http.Response> postNewNode(
+  Future<String> postNewNode(
     String nodeId,
-    String email,
     String nodeName,
-    String coordinates,
-    String paddockName,
-    String bridgeSerialNumber,
+    String email,
+    String controllerId,
   ) {
-    return provider.postNewNode(
-      nodeId,
-      email,
-      nodeName,
-      coordinates,
-      paddockName,
-      bridgeSerialNumber,
-    );
+    return provider.postNewNode(nodeId, nodeName, email, controllerId);
   }
 
   @override
-  Future<http.Response> postNewPaddock(String paddockName, String email) {
-    return provider.postNewPaddock(paddockName, email);
+  Future<String> postUserController(String controllerId, String controllerName, String email) {
+    return provider.postUserController(controllerId, controllerName, email);
   }
 
   @override
@@ -61,8 +47,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<Paddock>> getUserPaddocks(String email) {
-    return provider.getUserPaddocks(email);
+  Future<List<Controller>> getUserControllers(String email) {
+    return provider.getUserControllers(email);
   }
 
   @override
@@ -71,8 +57,8 @@ class DataService implements DataProvider {
   }
 
   @override
-  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks) {
-    return provider.getPaddockNodes(paddocks);
+  Future<List<Node>> getControllerNodes(String paddockId) {
+    return provider.getControllerNodes(paddockId);
   }
 
   @override
@@ -113,5 +99,15 @@ class DataService implements DataProvider {
   @override
   Future<String> getUserDisplayName(String email) {
     return provider.getUserDisplayName(email);
+  }
+
+  @override
+  Future<String> deleteUser(String email) {
+    return provider.deleteUser(email);
+  }
+
+  @override
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName) {
+    return provider.updateUserFullName(currEmail, newFirstName, newLastName);
   }
 }

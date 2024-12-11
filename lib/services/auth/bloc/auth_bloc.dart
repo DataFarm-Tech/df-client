@@ -8,7 +8,8 @@ import 'package:datafarm/utils/providers/device_info_provider.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   // passing auth provider to bloc, default state loading
-  AuthBloc(AuthProvider authProvider) : super(const Uninitialised(isLoading: true)) {
+  AuthBloc(AuthProvider authProvider)
+      : super(const Uninitialised(isLoading: true)) {
     // here we handle the events and produce states
 
     // initialise
@@ -53,7 +54,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             if (deviceId == null) {}
 
             // make Net-Link call to update DB
-            String response = await DFDataProvider().postApiKey(deviceId!, apiKey);
+            String response =
+                await DFDataProvider().postApiKey(deviceId!, apiKey);
 
             emit(LoggedIn(user: user, isLoading: false));
           } else {
@@ -96,11 +98,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         try {
           await authProvider.createUser(email: email, password: password);
           await DFDataProvider().postUser(User(
-            email: email,
-            firstName: firstName,
-            lastname: lastName,
-          ));
-          await authProvider.sendEmailVerification();
+              email: email,
+              firstName: firstName,
+              lastname: lastName,
+              password: password));
           emit(NeedsVerification(isLoading: false, email: email));
         } on Exception catch (e) {
           emit(Registering(exception: e, isLoading: false));

@@ -1,0 +1,222 @@
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/services/data/data_classes.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/dialogs/logout_dialog.dart';
+import 'package:datafarm/views/data/add_paddock_view.dart';
+import 'package:datafarm/views/data/add_sensor_view.dart';
+import 'package:datafarm/views/data/paddock_view.dart';
+import 'package:datafarm/views/other/dev_tools_view.dart';
+import 'package:datafarm/views/other/settings_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
+import 'package:provider/provider.dart';
+
+class UserDevicesView extends StatefulWidget {
+  const UserDevicesView({super.key});
+
+  @override
+  State<UserDevicesView> createState() => _UserDevicesViewState();
+}
+
+class _UserDevicesViewState extends State<UserDevicesView> {
+  late String userEmail;
+  late List<Controller> userPaddocks;
+
+  // MUST BE BLOCed
+  @override
+  void initState() {
+    userEmail = FirebaseAuthProvider().currentUser!.email;
+    super.initState();
+  }
+
+  Future<bool> getUserControllers() async {
+    userPaddocks = await DFDataProvider().getUserControllers(userEmail);
+    return true;
+  }
+
+  Future<void> refresh() async {
+    await getUserControllers();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Flexible(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: 44,
+                  width: 44,
+                  child: Image.asset('assets/icons/icon.jpg'),
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            const Text('Paddocks'),
+          ],
+        ),
+      ),
+      endDrawer: Drawer(
+        child: ListView(
+          // Important: Remove any padding from the ListView.
+          padding: EdgeInsets.zero,
+          children: [
+            const SizedBox(height: 60),
+            ListTile(
+              title: const Text('Info'),
+              leading: const Icon(Icons.info),
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: const Text('Info'),
+                      content: const Text('This page displays your devices\'s information.'),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+            ListTile(
+              title: const Text('Settings'),
+              leading: const Icon(Icons.settings),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SettingsView()),
+                );
+              },
+            ),
+            const SizedBox(height: 30),
+            const Divider(),
+            ListTile(
+              title: const Text('Developer Tools'),
+              leading: const Icon(Icons.developer_mode),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const DevToolsView()),
+                ).then((_) => refresh());
+              },
+            ),
+            ListTile(
+              title: const Text('Logout'),
+              leading: const Icon(Icons.logout),
+              onTap: () async {
+                Navigator.pop(context);
+                final shouldLogout = await showLogOutDialog(context);
+                if (shouldLogout && context.mounted) {
+                  context.read<AuthBloc>().add(const LogOut());
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+      body: RefreshIndicator(
+        onRefresh: refresh,
+        child: Center(
+          child: FutureBuilder<bool>(
+            future: getUserControllers(),
+            builder: (context, snapshot) {
+              if (snapshot.hasData && snapshot.data!) {
+                return ListView.builder(
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                      child: Card(
+                          elevation: 4,
+                          child: ListTile(
+                            title: Text(userPaddocks[index].controllerName),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PaddockView(
+                                    controller: userPaddocks[index],
+                                  ),
+                                ),
+                              );
+                            },
+                          )),
+                    );
+                  },
+                  itemCount: userPaddocks.length,
+                );
+              } else if (snapshot.hasError) {
+                return Text('${snapshot.error}');
+              } else {
+                return const CircularProgressIndicator();
+              }
+            },
+          ),
+        ),
+      ),
+      floatingActionButtonLocation: ExpandableFab.location,
+      floatingActionButton: ExpandableFab(
+        distance: 120.0,
+        childrenAnimation: ExpandableFabAnimation.none,
+        fanAngle: 60,
+        openButtonBuilder: RotateFloatingActionButtonBuilder(
+          child: const Icon(Icons.add),
+        ),
+        overlayStyle: ExpandableFabOverlayStyle(
+          color: Colors.black.withOpacity(0.5),
+          blur: 5,
+        ),
+        children: [
+          FloatingActionButton.extended(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AddSensorView(
+                    userPaddocks: userPaddocks,
+                  ),
+                ),
+              );
+            },
+            label: const Row(
+              children: [
+                Text('Sensor'),
+                SizedBox(width: 5),
+                Icon(Icons.sensors),
+              ],
+            ),
+          ),
+          FloatingActionButton.extended(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const AddPaddockView(),
+                ),
+              );
+            },
+            label: const Row(
+              children: [
+                Text('Paddock'),
+                SizedBox(width: 5),
+                Icon(Icons.lan_outlined),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

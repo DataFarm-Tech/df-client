@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
+import 'package:datafarm/services/auth/bloc/auth_event.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
 
 class AccountView extends StatefulWidget {
   final String userFullName;
   final String userEmail;
+  final Function(String)?
+      onDisplayNameChanged; // Callback function to update the display name
 
   const AccountView({
     super.key,
     required this.userFullName,
     required this.userEmail,
+    this.onDisplayNameChanged,
   });
 
   @override
@@ -16,9 +24,55 @@ class AccountView extends StatefulWidget {
 }
 
 class _AccountViewState extends State<AccountView> {
+  late String userFullName;
+  late String userEmail;
+
   @override
   void initState() {
     super.initState();
+    // Initialise the user's full name and email taken from the SettingsView
+    userFullName = widget.userFullName;
+    userEmail = widget.userEmail;
+  }
+
+  Future<void> refresh() async {
+    // Get the user's full name from the server after updating it
+    try {
+      final response = await DFDataProvider().getUserDisplayName(userEmail);
+      setState(() {
+        userFullName = response;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error getting user display name'),
+        ),
+      );
+    }
+  }
+
+  // Delete account function
+  void _deleteAccount(String email) async {
+    // Delete all bridges and paddocks connected to the account
+    print('Attempting to delete account for email: $email');
+    try {
+      String result = await DFDataProvider().deleteUser(email);
+      print(result);
+      if (result == "User's account delete failure") {
+        // Display error message if deletion failed through snackbar
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to delete user'),
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error deleting user: $e'),
+        ),
+      );
+    }
   }
 
   @override
@@ -77,9 +131,9 @@ class _AccountViewState extends State<AccountView> {
                       ),
                       child: Center(
                         child: Text(
-                          widget.userFullName.isEmpty
+                          userFullName.isEmpty
                               ? '?'
-                              : widget.userFullName[0].toUpperCase(),
+                              : userFullName[0].toUpperCase(),
                           style: const TextStyle(
                             color: Colors.black,
                             fontSize: 72,
@@ -111,8 +165,7 @@ class _AccountViewState extends State<AccountView> {
                   children: [
                     TextFormField(
                       readOnly: true,
-                      controller:
-                          TextEditingController(text: widget.userFullName),
+                      controller: TextEditingController(text: userFullName),
                       decoration: InputDecoration(
                         labelText: "Full Name",
                         prefixIcon: Icon(
@@ -136,7 +189,7 @@ class _AccountViewState extends State<AccountView> {
                     const SizedBox(height: 20),
                     TextFormField(
                       readOnly: true,
-                      controller: TextEditingController(text: widget.userEmail),
+                      controller: TextEditingController(text: userEmail),
                       decoration: InputDecoration(
                         labelText: "Email",
                         prefixIcon: Icon(
@@ -163,7 +216,25 @@ class _AccountViewState extends State<AccountView> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () async {
+                          final result = await showDialog<bool>(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return EditAccountDialog(
+                                oldFullName: userFullName,
+                                oldEmail: userEmail,
+                              );
+                            },
+                          );
+
+                          // If dialog = true, update the profile and refresh the page
+                          if (result == true) {
+                            await refresh();
+                            if (widget.onDisplayNameChanged != null) {
+                              widget.onDisplayNameChanged!(userFullName);
+                            }
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                             backgroundColor: MyTheme.primaryColor,
                             side: BorderSide.none,
@@ -235,7 +306,7 @@ class _AccountViewState extends State<AccountView> {
                                         if (emailController.text.isNotEmpty) {
                                           // Check if the email is correct
                                           if (emailController.text !=
-                                              widget.userEmail) {
+                                              userEmail) {
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(
                                               const SnackBar(
@@ -245,10 +316,16 @@ class _AccountViewState extends State<AccountView> {
                                             );
                                             // Return to prevent further execution
                                             return;
+                                          } else {
+                                            _deleteAccount(
+                                                emailController.text);
+                                            // Successfully deleted the user so log them out
+                                            context
+                                                .read<AuthBloc>()
+                                                .add(const LogOut());
                                           }
-
-                                          // TODO: Log the user out and call the delete account function
-                                          Navigator.of(context).pop();
+                                          Navigator.of(context).popUntil(
+                                              (route) => route.isFirst);
                                         } else {
                                           // Show an error message if the email is empty
                                           ScaffoldMessenger.of(context)

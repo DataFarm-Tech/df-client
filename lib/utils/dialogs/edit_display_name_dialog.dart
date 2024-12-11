@@ -1,5 +1,8 @@
-import 'package:datafarm/utils/snackbars/snackbar.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:datafarm/utils/snackbars/snackbar.dart';
+import 'package:datafarm/services/data/df_data_provider.dart';
+import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 
 class EditDisplayNameDialog extends StatefulWidget {
   const EditDisplayNameDialog({super.key});
@@ -9,7 +12,51 @@ class EditDisplayNameDialog extends StatefulWidget {
 }
 
 class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
-  final TextEditingController serialNumberController = TextEditingController();
+  late TextEditingController userFullName = TextEditingController();
+  late String userEmail;
+
+  @override
+  void initState() {
+    userEmail = FirebaseAuthProvider().currentUser!.email;
+    _initialiseUserFullName();
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    userFullName.dispose();
+    super.dispose();
+  }
+
+  // Fetch the user's full name and set it in the text field
+  Future<void> _initialiseUserFullName() async {
+    final name = await DFDataProvider().getUserDisplayName(userEmail);
+    userFullName.text = name;
+  }
+
+  Future<String?> handleUpdateAccount() async {
+    try {
+      // Split full name into first and last names
+      final fullName = userFullName.text.split(' ');
+      final newFirstName = fullName.first;
+      // If full name has more than one word, join the rest to form last name
+      final newLastName =
+          fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
+
+      final response = await DFDataProvider().updateUserFullName(
+        userEmail,
+        newFirstName, 
+        newLastName,
+      );
+
+      // Return the new display name instead of "Success"
+      return response == 'Success' ? userFullName.text : null;
+    } on TimeoutException catch (_) {
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +67,7 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
           children: [
             const SizedBox(height: 20),
             TextFormField(
-              controller: serialNumberController,
+              controller: userFullName,
               validator: (value) {
                 if (value != null && value.isEmpty) {
                   return "Please enter your name";
@@ -37,21 +84,26 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
       ),
       actions: [
         TextButton(
+          onPressed: () {
+            Navigator.pop(context, null);
+          },
+          child: const Text('Cancel'),
+        ),
+        TextButton(
           onPressed: () async {
-            if (context.mounted) {
-              Navigator.of(context).pop(true);
+            final newName = await handleUpdateAccount();
+            if (newName != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 mySnackBar('Display name updated successfully'),
+              );
+              Navigator.pop(context, newName);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                mySnackBar('Failed to update display name'),
               );
             }
           },
           child: const Text('Update'),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context, false);
-          },
-          child: const Text('Cancel'),
         ),
       ],
     );

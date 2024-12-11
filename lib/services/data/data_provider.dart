@@ -7,28 +7,26 @@ abstract class DataProvider {
   Future<http.Response> postUser(User user);
 
   Future<String> getUserDisplayName(String email);
-
-  Future<List<Node>> getUserNodes(String userEmail);
+  Future<String> deleteUser(String email);
+  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName);
 
   Future<DeviceData> getDeviceData(String nodeId);
 
   Future<DeviceData> getDeviceDataByTime(
       String nodeId, String level, String duration);
 
-  Future<http.Response> postNewNode(
+  Future<String> postNewNode(
     String nodeId,
-    String email,
     String nodeName,
-    String coordinates,
-    String paddockName,
-    String bridgeSerialNumber,
+    String email,
+    String controllerId,
   );
 
-  Future<List<Paddock>> getUserPaddocks(String email);
+  Future<List<Controller>> getUserControllers(String email);
 
-  Future<List<List<Node>>> getPaddockNodes(List<Paddock> paddocks);
+  Future<List<Node>> getControllerNodes(String paddockId);
 
-  Future<http.Response> postNewPaddock(String paddockName, String email);
+  Future<String> postUserController(String controllerId, String controllerName, String email);
 
   Future<http.Response> deleteNode(String nodeId);
 

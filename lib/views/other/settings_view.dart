@@ -17,35 +17,30 @@ class SettingsView extends StatefulWidget {
 class _SettingsViewState extends State<SettingsView> {
   bool darkMode = false;
   late Future<String> displayName;
-  late String userFullName = '';
-  late String userEmail = '';
-
-  void refresh() {
-    setState(() {});
-  }
+  late ValueNotifier<String> displayNameNotifier;
+  late String userEmail;
 
   @override
   void initState() {
-    displayName = DFDataProvider().getUserDisplayName(FirebaseAuthProvider().currentUser!.email);
-
     super.initState();
-    refresh();
     userEmail = FirebaseAuthProvider().currentUser!.email;
-    _fetchUserFullName();
+    displayNameNotifier = ValueNotifier<String>('');
+    _fetchUserDisplayName();
   }
 
-  // Fetch user's full name before Account view is open to avoid delay
-  Future<void> _fetchUserFullName() async {
+  Future<void> _fetchUserDisplayName() async {
     try {
-      String fullName = await DFDataProvider().getUserDisplayName(userEmail);
-      setState(() {
-        userFullName = fullName;
-      });
+      final name = await DFDataProvider().getUserDisplayName(userEmail);
+      displayNameNotifier.value = name;
     } catch (e) {
-      setState(() {
-        userFullName = 'Error fetching name';
-      });
+      displayNameNotifier.value = 'Error fetching name';
     }
+  }
+
+  @override
+  void dispose() {
+    displayNameNotifier.dispose();
+    super.dispose();
   }
 
   @override
@@ -62,36 +57,47 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsTile.navigation(
                 leading: const Icon(Icons.person),
                 title: const Text('Display Name'),
-                value: FutureBuilder<String>(
-                  future: displayName,
-                  builder: (context, snapshot) {
-                    return Text(snapshot.hasData ? snapshot.data! : '');
+                value: ValueListenableBuilder<String>(
+                  valueListenable: displayNameNotifier,
+                  builder: (context, displayName, child) {
+                    return Text(displayName);
                   },
                 ),
                 onPressed: (context) async {
-                  await showDialog(
+                  final newName = await showDialog<String>(
                     context: context,
                     builder: (context) {
                       return const EditDisplayNameDialog();
                     },
-                  ).then((_) {
-                    refresh();
-                  });
+                  );
+                  if (newName != null && newName.isNotEmpty) {
+                    displayNameNotifier.value = newName;
+                  }
                 },
               ),
               SettingsTile.navigation(
                 leading: const Icon(Icons.account_circle),
                 title: const Text('My Account'),
-                onPressed: (context) {
-                  Navigator.push(
+                onPressed: (context) async {
+                  // Use the current display name from the notifier
+                  final currentFullName = displayNameNotifier.value;
+                  final updatedName = await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => AccountView(
-                        userFullName: userFullName,
+                        userFullName: currentFullName,
                         userEmail: userEmail,
+                        onDisplayNameChanged: (name) {
+                          displayNameNotifier.value = name;
+                        },
                       ),
                     ),
                   );
+
+                  // If the display name was updated, update the notifier
+                  if (updatedName != null && updatedName.isNotEmpty) {
+                    displayNameNotifier.value = updatedName;
+                  }
                 },
               ),
             ],

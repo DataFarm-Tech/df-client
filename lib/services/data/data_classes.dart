@@ -2,8 +2,12 @@ class User {
   final String email;
   final String firstName;
   final String lastname;
-
-  User({required this.email, required this.firstName, required this.lastname});
+  final String password;
+  User(
+      {required this.email,
+      required this.firstName,
+      required this.lastname,
+      required this.password});
 }
 
 class Node {
@@ -17,19 +21,30 @@ class Node {
       nodeName: response[1],
     );
   }
+
+  factory Node.fromJSON(Map<String, dynamic> json) {
+    return Node(
+      nodeId: json['nodeId'],
+      nodeName: json['name'],
+    );
+  }
 }
 
-class Paddock {
-  final String paddockId;
-  final String paddockName;
+class Controller {
+  final String controllerId;
+  final String controllerName;
 
-  Paddock({required this.paddockId, required this.paddockName});
+  Controller({required this.controllerId, required this.controllerName});
 
-  factory Paddock.fromResponse(List<dynamic> response) {
-    return Paddock(
-      paddockId: response[0].toString(),
-      paddockName: response[1],
+  factory Controller.fromResponse(List<dynamic> response) {
+    return Controller(
+      controllerId: response[0].toString(),
+      controllerName: response[1],
     );
+  }
+
+  factory Controller.fromJSON(Map<String, dynamic> json) {
+    return Controller(controllerId: json['controllerId'], controllerName: json['name']);
   }
 }
 
