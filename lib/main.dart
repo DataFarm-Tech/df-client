@@ -38,14 +38,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'My Notes',
+      title: 'DataFarm',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
         useMaterial3: true,
         inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
         elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
+        // listTileTheme: MyTheme.myListTileTheme(),
         cardTheme: CardTheme(
-          color: MyTheme.secondaryColor,
+          color: Colors.greenAccent[100],
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.0),
           ),

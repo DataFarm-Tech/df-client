@@ -23,16 +23,17 @@ class DataGraphicWidget extends StatelessWidget {
     return Column(
       children: [
         Card(
-          child: ListTile(
-            title: Text(
-              '$sensorName $sensorReading',
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
+          child: MyChart(
+            sensorData: sensorData,
+            sensorName: sensorName,
           ),
         ),
         Card(
-          child: MyChart(
-            sensorData: sensorData,
+          child: ListTile(
+            title: Text(
+              'Current $sensorName: $sensorReading',
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
         ),
       ],
@@ -42,7 +43,8 @@ class DataGraphicWidget extends StatelessWidget {
 
 class MyChart extends StatelessWidget {
   final List<dynamic> sensorData;
-  const MyChart({super.key, required this.sensorData});
+  final String sensorName;
+  const MyChart({super.key, required this.sensorData, required this.sensorName});
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class MyChart extends StatelessWidget {
       var output = tmp.split(', ');
       var x = DateTime.parse(output[0]).millisecondsSinceEpoch / 1000.0;
       var y = double.parse(output[1]);
+      if (sensorName == 'Moisture') y *= 9;
       return FlSpot(x, y);
     }).toList();
 
@@ -61,6 +64,7 @@ class MyChart extends StatelessWidget {
       width: MediaQuery.of(context).size.width,
       child: LineChartWidget(
         spots: spots,
+        dataType: sensorName,
       ),
     );
   }
