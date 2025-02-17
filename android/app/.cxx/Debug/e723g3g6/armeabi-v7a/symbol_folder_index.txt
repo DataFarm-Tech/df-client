@@ -1,0 +1,1 @@
+/home/mohnish/Uni/datafarm/DataFarm-App/build/app/intermediates/cxx/Debug/e723g3g6/obj/armeabi-v7a

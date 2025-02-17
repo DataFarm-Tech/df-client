@@ -10,7 +10,7 @@ import device_info_plus
 import firebase_analytics
 import firebase_auth
 import firebase_core
-import flutter_blue_plus
+import flutter_blue_plus_darwin
 import geolocator_apple
 import location
 import path_provider_foundation
