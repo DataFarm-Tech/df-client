@@ -157,7 +157,6 @@ class EditNodeNameDialog extends StatelessWidget {
     required this.nodes,
   });
 
-  // TODO: Change the layout to accept user input to change bridge name? and call POST request using API
   @override
   Widget build(BuildContext context) {
     return AlertDialog(

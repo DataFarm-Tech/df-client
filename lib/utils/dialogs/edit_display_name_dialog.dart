@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 
 class EditDisplayNameDialog extends StatefulWidget {
   const EditDisplayNameDialog({super.key});
@@ -17,8 +17,7 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
 
   @override
   void initState() {
-    userEmail = FirebaseAuthProvider().currentUser!.email;
-    _initialiseUserFullName();
+    _initialise();
     super.initState();
   }
 
@@ -29,7 +28,8 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
   }
 
   // Fetch the user's full name and set it in the text field
-  Future<void> _initialiseUserFullName() async {
+  Future<void> _initialise() async {
+    userEmail = AppSettings().getEmail();
     final name = await DFDataProvider().getUserDisplayName(userEmail);
     userFullName.text = name;
   }
@@ -40,12 +40,11 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
       final fullName = userFullName.text.split(' ');
       final newFirstName = fullName.first;
       // If full name has more than one word, join the rest to form last name
-      final newLastName =
-          fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
+      final newLastName = fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
 
       final response = await DFDataProvider().updateUserFullName(
         userEmail,
-        newFirstName, 
+        newFirstName,
         newLastName,
       );
 

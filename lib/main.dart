@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/services/auth/df_auth_provider.dart';
 import 'package:datafarm/views/data/main_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +11,6 @@ import 'package:datafarm/utils/loading/loading_screen.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/views/auth/forgot_password_view.dart';
 import 'package:datafarm/views/auth/login_view.dart';
@@ -20,12 +20,11 @@ import 'package:provider/provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
   runApp(
     ChangeNotifierProvider(
       create: (context) => AppSettings(),
       child: BlocProvider(
-        create: (context) => AuthBloc(FirebaseAuthProvider()),
+        create: (context) => AuthBloc(DFAuthProvider()),
         child: const MyApp(),
       ),
     ),

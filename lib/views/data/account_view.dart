@@ -9,8 +9,7 @@ import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
 class AccountView extends StatefulWidget {
   final String userFullName;
   final String userEmail;
-  final Function(String)?
-      onDisplayNameChanged; // Callback function to update the display name
+  final Function(String)? onDisplayNameChanged; // Callback function to update the display name
 
   const AccountView({
     super.key,
@@ -54,10 +53,8 @@ class _AccountViewState extends State<AccountView> {
   // Delete account function
   void _deleteAccount(String email) async {
     // Delete all bridges and paddocks connected to the account
-    print('Attempting to delete account for email: $email');
     try {
       String result = await DFDataProvider().deleteUser(email);
-      print(result);
       if (result == "User's account delete failure") {
         // Display error message if deletion failed through snackbar
         ScaffoldMessenger.of(context).showSnackBar(
@@ -88,8 +85,7 @@ class _AccountViewState extends State<AccountView> {
                 builder: (BuildContext context) {
                   return AlertDialog(
                     title: const Text('Info'),
-                    content: const Text(
-                        'This page displays your account\'s information.'),
+                    content: const Text('This page displays your account\'s information.'),
                     actions: <Widget>[
                       TextButton(
                         onPressed: () {
@@ -108,8 +104,7 @@ class _AccountViewState extends State<AccountView> {
       ),
       body: SingleChildScrollView(
         child: Container(
-          padding: const EdgeInsets.fromLTRB(
-              padding, padding + 10, padding, padding),
+          padding: const EdgeInsets.fromLTRB(padding, padding + 10, padding, padding),
           child: Column(
             children: [
               // User's Profile Picture by Initials
@@ -131,9 +126,7 @@ class _AccountViewState extends State<AccountView> {
                       ),
                       child: Center(
                         child: Text(
-                          userFullName.isEmpty
-                              ? '?'
-                              : userFullName[0].toUpperCase(),
+                          userFullName.isEmpty ? '?' : userFullName[0].toUpperCase(),
                           style: const TextStyle(
                             color: Colors.black,
                             fontSize: 72,
@@ -149,10 +142,8 @@ class _AccountViewState extends State<AccountView> {
                       width: 35,
                       height: 35,
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(100),
-                          color: MyTheme.primaryColor),
-                      child:
-                          const Icon(Icons.edit, color: Colors.black, size: 20),
+                          borderRadius: BorderRadius.circular(100), color: MyTheme.primaryColor),
+                      child: const Icon(Icons.edit, color: Colors.black, size: 20),
                     ),
                   ),
                 ],
@@ -272,8 +263,7 @@ class _AccountViewState extends State<AccountView> {
                             showDialog(
                               context: context,
                               builder: (BuildContext context) {
-                                TextEditingController emailController =
-                                    TextEditingController();
+                                TextEditingController emailController = TextEditingController();
                                 return AlertDialog(
                                   title: const Text('Delete Account'),
                                   content: Column(
@@ -285,12 +275,10 @@ class _AccountViewState extends State<AccountView> {
                                       TextField(
                                         controller: emailController,
                                         decoration: const InputDecoration(
-                                          labelText:
-                                              'Enter your email to confirm',
+                                          labelText: 'Enter your email to confirm',
                                           border: OutlineInputBorder(),
                                         ),
-                                        keyboardType:
-                                            TextInputType.emailAddress,
+                                        keyboardType: TextInputType.emailAddress,
                                       ),
                                     ],
                                   ),
@@ -305,10 +293,8 @@ class _AccountViewState extends State<AccountView> {
                                       onPressed: () {
                                         if (emailController.text.isNotEmpty) {
                                           // Check if the email is correct
-                                          if (emailController.text !=
-                                              userEmail) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
+                                          if (emailController.text != userEmail) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
                                               const SnackBar(
                                                 content: Text(
                                                     'The email you entered does not match the account\'s email.'),
@@ -317,22 +303,16 @@ class _AccountViewState extends State<AccountView> {
                                             // Return to prevent further execution
                                             return;
                                           } else {
-                                            _deleteAccount(
-                                                emailController.text);
+                                            _deleteAccount(emailController.text);
                                             // Successfully deleted the user so log them out
-                                            context
-                                                .read<AuthBloc>()
-                                                .add(const LogOut());
+                                            context.read<AuthBloc>().add(const LogOut());
                                           }
-                                          Navigator.of(context).popUntil(
-                                              (route) => route.isFirst);
+                                          Navigator.of(context).popUntil((route) => route.isFirst);
                                         } else {
                                           // Show an error message if the email is empty
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
+                                          ScaffoldMessenger.of(context).showSnackBar(
                                             const SnackBar(
-                                              content: Text(
-                                                  'Please enter your email to confirm.'),
+                                              content: Text('Please enter your email to confirm.'),
                                             ),
                                           );
                                         }

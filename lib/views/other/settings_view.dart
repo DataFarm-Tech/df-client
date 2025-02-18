@@ -1,7 +1,7 @@
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/views/data/bridge_view.dart';
@@ -22,8 +22,12 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   void initState() {
+    _initialise();
     super.initState();
-    userEmail = FirebaseAuthProvider().currentUser!.email;
+  }
+
+  Future<void> _initialise() async {
+    userEmail = AppSettings().getEmail();
     displayNameNotifier = ValueNotifier<String>('');
     _fetchUserDisplayName();
   }

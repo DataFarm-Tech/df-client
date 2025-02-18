@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AppSettings extends ChangeNotifier {
   // Singleton logic
   static final AppSettings _shared = AppSettings._internal();
-  factory AppSettings() => _shared;
+  late SharedPreferences session;
   AppSettings._internal();
+  factory AppSettings() => _shared;
 
-  // String _host = 'http://45.79.239.100:8001';
   String _host = 'http://194.195.255.90:80';
 
   String get host => _host;
@@ -14,5 +15,27 @@ class AppSettings extends ChangeNotifier {
   set host(String newHost) {
     _host = newHost;
     notifyListeners();
+  }
+
+  // Auth Persistent Data
+
+  Future<void> initSession() async {
+    session = await SharedPreferences.getInstance();
+  }
+
+  bool isLoggedIn() {
+    return session.getBool('isLoggedIn') ?? false;
+  }
+
+  Future<void> setLogIn(bool isLoggedIn) async {
+    await session.setBool('isLoggedIn', isLoggedIn);
+  }
+
+  String getEmail() {
+    return session.getString('email') ?? '';
+  }
+
+  Future<void> setEmail(String email) async {
+    await session.setString('email', email);
   }
 }

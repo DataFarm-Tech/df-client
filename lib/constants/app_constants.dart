@@ -45,6 +45,8 @@ const getUserControllersEndPoint = 'user/get/controllers';
 const getUserDisplayNameEndPoint = 'user/get/names';
 const deleteUserEndPoint = 'user/delete/user';
 const updateUserFullNameEndPoint = 'user/edit/details';
+const createUserEndPoint = 'user/create';
+const loginUserEndPoint = 'user/login';
 
 // PADDOCK
 const getControllerNodesEndPoint = 'user/get/node'; // needs to be changes
@@ -53,4 +55,12 @@ const updatePaddockEndPoint = 'paddock/edit';
 // NODE
 const updateNodeNameEndPoint = 'user/edit/node';
 
+// Date format
 const dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+
+class AuthStatus {
+  static String createUserSuccess = 'create-user-success';
+  static String createUserFailure = 'create-user-failure';
+  static String loginUserSuccess = 'login-user-success';
+  static String loginUserFailure = 'login-user-failure';
+}

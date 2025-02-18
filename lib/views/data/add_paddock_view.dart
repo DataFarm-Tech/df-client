@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
@@ -122,10 +122,8 @@ class _AddPaddockViewState extends State<AddPaddockView> {
     final response = await DFDataProvider().postUserController(
       controller.controllerId,
       controller.controllerName,
-      FirebaseAuthProvider().currentUser!.email,
+      AppSettings().getEmail(),
     );
-
-    print(response);
 
     return response;
   }

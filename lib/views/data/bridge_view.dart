@@ -1,8 +1,8 @@
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/widgets/bridge_expansion_tile.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'dart:async';
 
 class BridgeView extends StatefulWidget {
@@ -22,10 +22,14 @@ class _BridgeViewState extends State<BridgeView> {
 
   @override
   void initState() {
-    super.initState();
     // Post user to database if they do not exist already
-    userEmail = FirebaseAuthProvider().currentUser!.email;
+    _initialise();
     fetchBridges();
+    super.initState();
+  }
+
+  Future<void> _initialise() async {
+    userEmail = AppSettings().getEmail();
   }
 
   Future<void> fetchBridges() async {
@@ -78,8 +82,7 @@ class _BridgeViewState extends State<BridgeView> {
                 builder: (BuildContext context) {
                   return AlertDialog(
                     title: const Text('Info'),
-                    content: const Text(
-                        'This page displays all bridges in the system.'),
+                    content: const Text('This page displays all bridges in the system.'),
                     actions: <Widget>[
                       TextButton(
                         onPressed: () {
@@ -122,8 +125,7 @@ class _BridgeViewState extends State<BridgeView> {
                         child: BridgeExpansionTile(
                           bridge: bridge,
                           isExpanded: expandedBridgeId == bridge.bridgeId,
-                          onExpansionChanged: () =>
-                              setExpandedBridge(bridge.bridgeId),
+                          onExpansionChanged: () => setExpandedBridge(bridge.bridgeId),
                           refresh: refresh,
                         ),
                       );

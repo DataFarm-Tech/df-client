@@ -1,1 +1,0 @@
-/home/mohnish/Uni/datafarm/DataFarm-App/build/app/intermediates/cxx/Debug/e723g3g6/obj/x86_64

@@ -1,6 +1,6 @@
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
@@ -29,9 +29,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   // MUST BE BLOCed
   @override
   void initState() {
-    userEmail = FirebaseAuthProvider().currentUser!.email;
+    _initialise();
     getUserControllers();
     super.initState();
+  }
+
+  Future<void> _initialise() async {
+    userEmail = AppSettings().getEmail();
   }
 
   Future<bool> getUserControllers() async {
@@ -57,7 +61,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 child: SizedBox(
                   height: 44,
                   width: 44,
-                  child: Image.asset('assets/icons/icon.jpg'),
+                  child: Image.asset('assets/icons/logo.png'),
                 ),
               ),
             ),

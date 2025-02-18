@@ -1,6 +1,5 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:equatable/equatable.dart';
-import 'package:datafarm/services/auth/auth_user.dart';
 
 abstract class AuthState {
   final bool isLoading;
@@ -24,8 +23,8 @@ class Registering extends AuthState {
 }
 
 class LoggedIn extends AuthState {
-  final AuthUser user;
-  const LoggedIn({required super.isLoading, required this.user});
+  final String email;
+  const LoggedIn({required super.isLoading, required this.email});
 }
 
 class NeedsVerification extends AuthState {

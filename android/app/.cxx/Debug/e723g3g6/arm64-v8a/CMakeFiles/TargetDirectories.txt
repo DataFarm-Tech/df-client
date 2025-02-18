@@ -1,2 +1,0 @@
-/home/mohnish/Uni/datafarm/DataFarm-App/android/app/.cxx/Debug/e723g3g6/arm64-v8a/CMakeFiles/edit_cache.dir
-/home/mohnish/Uni/datafarm/DataFarm-App/android/app/.cxx/Debug/e723g3g6/arm64-v8a/CMakeFiles/rebuild_cache.dir

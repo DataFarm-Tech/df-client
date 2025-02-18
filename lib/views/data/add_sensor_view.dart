@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/constants/theme.dart';
@@ -131,7 +131,7 @@ class _AddSensorViewState extends State<AddSensorView> {
       final response = await DFDataProvider().postNewNode(
         _nodeId.text,
         _nodeName.text,
-        FirebaseAuthProvider().currentUser!.email,
+        AppSettings().getEmail(),
         selectedController!,
       );
       return response;

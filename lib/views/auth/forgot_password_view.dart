@@ -1,8 +1,8 @@
+import 'package:datafarm/services/auth/df_auth_provider.dart';
 import 'package:datafarm/utils/loading/loading_screen.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 import 'package:datafarm/utils/dialogs/password_reset_email_sent_dialog.dart';
@@ -16,7 +16,7 @@ class ForgotPasswordView extends StatefulWidget {
 
 class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   late final TextEditingController _textController;
-  AuthProvider provider = FirebaseAuthProvider();
+  AuthProvider provider = DFAuthProvider();
 
   //form key for forgot password
   final _forgotPassFormkey = GlobalKey<FormState>();

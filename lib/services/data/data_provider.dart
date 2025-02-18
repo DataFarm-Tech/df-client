@@ -2,10 +2,6 @@ import 'package:datafarm/services/data/data_classes.dart';
 import 'package:http/http.dart' as http;
 
 abstract class DataProvider {
-  String? get currentUser;
-
-  Future<http.Response> postUser(User user);
-
   Future<String> getUserDisplayName(String email);
   Future<String> deleteUser(String email);
   Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName);

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:datafarm/constants/app_settings.dart';
-import 'package:datafarm/services/auth/firebase_auth_provider.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/app_constants.dart';
@@ -21,9 +20,6 @@ class DFDataProvider implements DataProvider {
       headers: {'X-API-Key': apiKey},
     );
   }
-
-  @override
-  String? get currentUser => FirebaseAuthProvider().currentUser?.email;
 
   @override
   Future<DeviceData> getDeviceData(String nodeId) async {
@@ -88,13 +84,6 @@ class DFDataProvider implements DataProvider {
     }
 
     try {
-      print(jsonEncode(<String, String>{
-        'nodeId': nodeId,
-        'type': "ph",
-        'level': level,
-        'startDate': startDate,
-        'endDate': currentDate,
-      }));
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getDataByTime'),
@@ -111,7 +100,7 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
-      if (phResponse.statusCode == 200 || phResponse.statusCode == 201) {
+      if (isRequestSuccessful(phResponse.statusCode)) {
         var payload = jsonDecode(phResponse.body) as List<dynamic>;
         deviceData.ph = payload;
       } else {
@@ -134,7 +123,7 @@ class DFDataProvider implements DataProvider {
             }),
           )
           .timeout(timeoutSeconds);
-      if (moistResponse.statusCode == 200 || moistResponse.statusCode == 201) {
+      if (isRequestSuccessful(moistResponse.statusCode)) {
         var payload = jsonDecode(moistResponse.body) as List<dynamic>;
         deviceData.moisture = payload;
       } else {
@@ -226,39 +215,12 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<http.Response> postUser(User user) async {
-    //perform post request
-    try {
-      final response = await http
-          .post(
-            Uri.parse('${AppSettings().host}/$postNewUserEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(<String, String>{
-              'email': user.email,
-              'firstName': user.firstName,
-              'lastName': user.lastname,
-              'password': user.password,
-            }),
-          )
-          .timeout(timeoutSeconds); // Timeout for the entire request
-      return response;
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
-    } catch (e) {
-      rethrow; // Rethrow the exception for further handling or logging
-    }
-  }
-
-  @override
   Future<String> getUserDisplayName(String email) async {
     String displayName = 'DataFarm User';
     try {
       var response =
           await makeRequest('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email');
-      if (successfulRequest(response.statusCode)) {
+      if (isRequestSuccessful(response.statusCode)) {
         var names = jsonDecode(response.body) as List<dynamic>;
         displayName = '${names[0][0]} ${names[0][1]}';
       } else {
@@ -296,7 +258,7 @@ class DFDataProvider implements DataProvider {
       var response =
           await makeRequest('${AppSettings().host}/$getUserControllersEndPoint?email=$email')
               .timeout(timeoutSeconds);
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (isRequestSuccessful(response.statusCode)) {
         final userData = jsonDecode(response.body);
         List<Controller> userPaddocks = List.empty(growable: true);
 
@@ -323,7 +285,7 @@ class DFDataProvider implements DataProvider {
       var response = await makeRequest(
         '${AppSettings().host}/$getControllerNodesEndPoint?controllerId=$controllerId',
       );
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (isRequestSuccessful(response.statusCode)) {
         final nodesJson = jsonDecode(response.body);
 
         for (var nodeJson in nodesJson) {
@@ -432,7 +394,7 @@ class DFDataProvider implements DataProvider {
         var response = await makeRequest(
           '${AppSettings().host}/$getUserControllersEndPoint?userEmail=$email',
         );
-        if (response.statusCode == 200 || response.statusCode == 201) {
+        if (isRequestSuccessful(response.statusCode)) {
           final List<dynamic> responseJson = jsonDecode(response.body);
           if (responseJson.every((item) => item is List && item.length == 3)) {
             List<Bridge> bridges = responseJson.map((item) {
@@ -471,6 +433,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<String> updateBridgeName(String bridgeId, String newBridgeName) async {
+    final email = AppSettings().getEmail();
     try {
       final response = await http
           .put(
@@ -481,7 +444,7 @@ class DFDataProvider implements DataProvider {
             },
             body: jsonEncode(<String, String>{
               'bridgeId': bridgeId,
-              'userEmail': currentUser ?? '', // Use the current user's email
+              'userEmail': email,
               'name': newBridgeName,
             }),
           )

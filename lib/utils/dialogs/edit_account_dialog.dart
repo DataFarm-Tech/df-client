@@ -7,8 +7,7 @@ class EditAccountDialog extends StatefulWidget {
   final String oldFullName;
   final String oldEmail;
 
-  const EditAccountDialog(
-      {super.key, required this.oldFullName, required this.oldEmail});
+  const EditAccountDialog({super.key, required this.oldFullName, required this.oldEmail});
 
   @override
   State<EditAccountDialog> createState() => _EditAccountDialogState();
@@ -38,8 +37,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
       final fullName = userFullName.text.split(' ');
       final newFirstName = fullName.first;
       // If full name has more than one word, join the rest to form last name
-      final newLastName =
-          fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
+      final newLastName = fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
 
       final response = await DFDataProvider().updateUserFullName(
         widget.oldEmail,

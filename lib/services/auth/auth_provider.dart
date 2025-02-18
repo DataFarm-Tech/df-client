@@ -1,19 +1,17 @@
-import 'package:datafarm/services/auth/auth_user.dart';
-
 // interface for all authentication functionalities
 abstract class AuthProvider {
   Future<void> initialise();
 
-  AuthUser? get currentUser;
-
-  Future<AuthUser> logIn({
+  Future<bool> logIn({
     required String email,
     required String password,
   });
 
-  Future<AuthUser> createUser({
+  Future<bool> createUser({
     required String email,
     required String password,
+    required String firstName,
+    required String lastName,
   });
 
   Future<void> logOut();
