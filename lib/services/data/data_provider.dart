@@ -2,13 +2,11 @@ import 'package:datafarm/services/data/data_classes.dart';
 import 'package:http/http.dart' as http;
 
 abstract class DataProvider {
-  Future<String> getUserDisplayName(String email);
-  Future<String> deleteUser(String email);
-  Future<String> updateUserFullName(String currEmail, String newFirstName, String newLastName);
-
-  Future<DeviceData> getDeviceData(String nodeId);
-
-  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration);
+  Future<DeviceData> getDeviceData(
+    String nodeId,
+    String level,
+    String duration,
+  );
 
   Future<String> postNewNode(
     String nodeId,
@@ -16,26 +14,28 @@ abstract class DataProvider {
     String email,
     String controllerId,
   );
+  Future<String> postUserController(
+    String controllerId,
+    String controllerName,
+    String email,
+  );
 
   Future<List<Controller>> getUserControllers(String email);
 
-  Future<List<Node>> getControllerNodes(String paddockId);
-
-  Future<String> postUserController(String controllerId, String controllerName, String email);
-
-  Future<http.Response> deleteNode(String nodeId);
-
-  Future<http.Response> exportNodeData(String nodeId);
-
   Future<String> updatePaddock(String paddockId, String paddockName);
-  Future<String> updateNodeName(String nodeId, String newNodeName);
 
   Future<String> deletePaddock(String paddockId);
 
-  Future<String> postApiKey(String deviceId, String apiKey);
+  Future<List<Node>> getControllerNodes(String paddockId);
+
+  Future<String> updateNodeName(String nodeId, String newNodeName);
+
+  Future<http.Response> deleteNode(String nodeId);
 
   // Bridges
   Future<List<Bridge>> getUserBridges(String email);
+
   Future<String> updateBridgeName(String bridgeId, String newBridgeName);
+
   Future<String> deleteBridge(String bridgeId);
 }

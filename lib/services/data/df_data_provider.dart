@@ -22,81 +22,26 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceData(String nodeId) async {
+  Future<DeviceData> getDeviceData(String nodeId, String soilLevel, String duration) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
-    try {
-      var response = await makeRequest('${AppSettings().host}/$getPHEndPoint/$nodeId');
-      if (response.statusCode == 200) {
-        var payload = jsonDecode(response.body) as List<dynamic>;
-        deviceData.ph = payload;
-      } else {
-        throw Exception('Failed to fetch device data');
-      }
-
-      response = await makeRequest('${AppSettings().host}/$getMoistureEndPoint/$nodeId');
-      if (response.statusCode == 200) {
-        var payload = jsonDecode(response.body) as List<dynamic>;
-        deviceData.moisture = payload;
-      } else {
-        throw Exception('Failed to fetch device data');
-      }
-    } catch (e) {
-      rethrow;
-    }
-
-    return deviceData;
-  }
-
-  @override
-  Future<DeviceData> getDeviceDataByTime(String nodeId, String level, String duration) async {
-    DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
-    String currentDate = DateFormat(dateTimeFormat).format(DateTime.now());
-
-    String startDate;
-    if (level == "Top Soil") {
-      level = '1';
-    } else if (level == "Middle Soil") {
-      level = '2';
-    } else if (level == "Bottom Soil") {
-      level = '3';
-    }
-
-    if (duration == "Past Day") {
-      // If Past Day, set start date to yesterday
-      startDate =
-          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 1)));
-    } else if (duration == "Past Week") {
-      // If Past Week, set start date to a week ago
-      startDate =
-          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 7)));
-    } else if (duration == "Past Month") {
-      // If Past Month, set start date to a month ago
-      startDate =
-          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 30)));
-    } else if (duration == "Past Year") {
-      // If Past Year, set start date to a year ago
-      startDate =
-          DateFormat(dateTimeFormat).format(DateTime.now().subtract(const Duration(days: 365)));
-    } else {
-      // Handle unknown duration (optional)
-      throw ArgumentError('Unknown duration: $duration');
-    }
+    Map<String, String> level = {"Top Soil": "1", "Middle Soil": "2", "Bottom Soil": "3"};
+    Map<String, int> period = {"Past Day": 1, "Past Week": 7, "Past Month": 30, "Past Year": 365};
+    String startDate = DateFormat(dateTimeFormat)
+        .format(DateTime.now().subtract(Duration(days: period[duration]!)));
+    String endDate = DateFormat(dateTimeFormat).format(DateTime.now());
 
     try {
       final phResponse = await http
           .post(
-            Uri.parse('${AppSettings().host}/$getDataByTime'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            Uri.parse('${AppSettings().host}/$getNodeData'),
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
               'type': "ph",
-              'level': level,
+              'level': level[soilLevel]!,
               'startDate': startDate,
-              'endDate': currentDate,
+              'endDate': endDate,
             }),
           )
           .timeout(timeoutSeconds);
@@ -109,17 +54,14 @@ class DFDataProvider implements DataProvider {
 
       final moistResponse = await http
           .post(
-            Uri.parse('${AppSettings().host}/$getDataByTime'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            Uri.parse('${AppSettings().host}/$getNodeData'),
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
               'type': "moisture",
-              'level': level,
+              'level': level[soilLevel]!,
               'startDate': startDate,
-              'endDate': currentDate,
+              'endDate': endDate,
             }),
           )
           .timeout(timeoutSeconds);
@@ -148,10 +90,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$postNewNodeEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
               'name': nodeName,
@@ -194,10 +133,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$postNewUserControllerEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'controllerId': controllerId,
               'name': controllerName,
@@ -207,44 +143,6 @@ class DFDataProvider implements DataProvider {
           .timeout(timeoutSeconds); // Timeout for the entire request
 
       return response.body;
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
-    } catch (e) {
-      rethrow; // Rethrow the exception for further handling or logging
-    }
-  }
-
-  @override
-  Future<String> getUserDisplayName(String email) async {
-    String displayName = 'DataFarm User';
-    try {
-      var response =
-          await makeRequest('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email');
-      if (isRequestSuccessful(response.statusCode)) {
-        var names = jsonDecode(response.body) as List<dynamic>;
-        displayName = '${names[0][0]} ${names[0][1]}';
-      } else {
-        throw Exception('Failed to display name');
-      }
-    } catch (e) {
-      rethrow;
-    }
-
-    return displayName;
-  }
-
-  @override
-  Future<http.Response> exportNodeData(String nodeId) async {
-    //perform post request
-    try {
-      final response = await http.get(
-        Uri.parse('${AppSettings().host}/$exportNodeDataEndPoint/$nodeId'),
-        headers: <String, String>{
-          'X-API-Key': apiKey,
-          'Content-Type': 'application/json',
-        },
-      ).timeout(timeoutSeconds); // Timeout for the entire request
-      return response;
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
@@ -307,10 +205,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .put(
             Uri.parse('${AppSettings().host}/$updatePaddockEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'paddockId': paddockId,
               'newName': paddockName,
@@ -334,10 +229,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .put(
             Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'nodeId': nodeId,
               'name': newNodeName,
@@ -376,11 +268,6 @@ class DFDataProvider implements DataProvider {
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
     }
-  }
-
-  @override
-  Future<String> postApiKey(String deviceId, String apiKey) async {
-    return "success";
   }
 
   @override
@@ -438,10 +325,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .put(
             Uri.parse('${AppSettings().host}/$updateBridgeEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'bridgeId': bridgeId,
               'userEmail': email,
@@ -486,64 +370,6 @@ class DFDataProvider implements DataProvider {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {
       rethrow; // Rethrow the exception for further handling or logging
-    }
-  }
-
-  @override
-  Future<String> deleteUser(String email) async {
-    try {
-      final response = await http.delete(
-        Uri.parse('${AppSettings().host}/$deleteUserEndPoint/$email'),
-        headers: <String, String>{
-          'X-API-Key': apiKey,
-        },
-      ).timeout(timeoutSeconds); // Timeout for the entire request
-      if (response.statusCode == 200) {
-        if (response.body.isNotEmpty) {
-          final decodedBody = jsonDecode(response.body);
-          if (decodedBody != null && decodedBody is String) {
-            return decodedBody;
-          }
-        }
-        return "User's account deleted successfully"; // Default success message if response body is null or empty
-      }
-      return "User's account delete failure";
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
-    } catch (e) {
-      rethrow; // Rethrow the exception for further handling or logging
-    }
-  }
-
-  @override
-  Future<String> updateUserFullName(
-      String currEmail, String newFirstName, String newLastName) async {
-    try {
-      final response = await http
-          .put(
-            Uri.parse('${AppSettings().host}/$updateUserFullNameEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(<String, String>{
-              'currEmail': currEmail,
-              'newFirstName': newFirstName,
-              'newLastName': newLastName,
-            }),
-          )
-          .timeout(timeoutSeconds); // Timeout for the entire request
-      if (response.statusCode == 200) {
-        if (response.body.contains('Duplicate entry')) {
-          return 'This entry already exists';
-        }
-        return jsonDecode(response.body) ?? 'Success'; // Return 'Success' instead of null
-      }
-      return "User's fullname update failure";
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
-    } catch (e) {
-      return "An error occurred: $e";
     }
   }
 }

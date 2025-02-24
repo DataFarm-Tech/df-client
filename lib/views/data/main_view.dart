@@ -184,7 +184,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
           child: const Icon(Icons.add),
         ),
         overlayStyle: ExpandableFabOverlayStyle(
-          color: Colors.black.withOpacity(0.5),
+          color: Colors.black.withValues(alpha: 0.5),
           blur: 5,
         ),
         children: [

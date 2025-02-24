@@ -13,6 +13,11 @@ class DFAuthProvider implements AuthProvider {
   DFAuthProvider._internal();
 
   @override
+  Future<void> initialise() async {
+    await AppSettings().initSession();
+  }
+
+  @override
   Future<bool> createUser({
     required String email,
     required String password,
@@ -23,10 +28,7 @@ class DFAuthProvider implements AuthProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$createUserEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'email': email,
               'password': password,
@@ -44,8 +46,69 @@ class DFAuthProvider implements AuthProvider {
   }
 
   @override
-  Future<void> initialise() async {
-    await AppSettings().initSession();
+  Future<bool> deleteUser(String email) async {
+    try {
+      final response = await http
+          .delete(
+            Uri.parse('${AppSettings().host}/$deleteUserEndPoint/?email=$email'),
+            headers: dfHeaders,
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
+      return (response.statusCode == 200) ? true : false;
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow; // Rethrow the exception for further handling or logging
+    }
+  }
+
+  @override
+  Future<String> getUserDisplayName(String email) async {
+    String displayName = 'DataFarm User';
+    try {
+      var response = await http.get(
+          Uri.parse('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email'),
+          headers: dfHeaders);
+      if (isRequestSuccessful(response.statusCode)) {
+        var names = jsonDecode(response.body) as List<dynamic>;
+        displayName = '${names[0][0]} ${names[0][1]}';
+      } else {
+        throw Exception('Failed to display name');
+      }
+    } catch (e) {
+      rethrow;
+    }
+
+    return displayName;
+  }
+
+  @override
+  Future<String> updateUserDetails(
+      String currEmail, String newFirstName, String newLastName) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('${AppSettings().host}/$updateUserFullNameEndPoint'),
+            headers: dfHeaders,
+            body: jsonEncode(<String, String>{
+              'currEmail': currEmail,
+              'newFirstName': newFirstName,
+              'newLastName': newLastName,
+            }),
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
+      if (response.statusCode == 200) {
+        if (response.body.contains('Duplicate entry')) {
+          return 'This entry already exists';
+        }
+        return jsonDecode(response.body) ?? 'Success'; // Return 'Success' instead of null
+      }
+      return "User's fullname update failure";
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      return "An error occurred: $e";
+    }
   }
 
   @override
@@ -54,10 +117,7 @@ class DFAuthProvider implements AuthProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$loginUserEndPoint'),
-            headers: <String, String>{
-              'X-API-Key': apiKey,
-              'Content-Type': 'application/json',
-            },
+            headers: dfHeaders,
             body: jsonEncode(<String, String>{
               'email': email,
               'password': password,

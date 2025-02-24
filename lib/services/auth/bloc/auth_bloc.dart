@@ -3,7 +3,6 @@ import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   // passing auth provider to bloc, default state loading
@@ -98,31 +97,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ShouldRegister>(
       (event, emit) {
         emit(const Registering(exception: null, isLoading: false));
-      },
-    );
-
-    on<DisplayData>(
-      (event, emit) async {
-        emit(const ViewingData(
-          isLoading: true,
-          deviceData: null,
-          exception: null,
-        ));
-        // Get Device Data logic
-        try {
-          final deviceData = await DFDataProvider().getDeviceData(event.nodeId);
-          emit(ViewingData(
-            isLoading: false,
-            deviceData: deviceData,
-            exception: null,
-          ));
-        } on Exception catch (e) {
-          emit(ViewingData(
-            isLoading: false,
-            deviceData: null,
-            exception: e,
-          ));
-        }
       },
     );
   }

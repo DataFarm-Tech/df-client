@@ -1,7 +1,7 @@
 import 'dart:async';
+import 'package:datafarm/services/auth/df_auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
 
 class EditAccountDialog extends StatefulWidget {
   final String oldFullName;
@@ -39,7 +39,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
       // If full name has more than one word, join the rest to form last name
       final newLastName = fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
 
-      final response = await DFDataProvider().updateUserFullName(
+      final response = await DFAuthProvider().updateUserDetails(
         widget.oldEmail,
         newFirstName,
         newLastName,
@@ -108,15 +108,17 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         TextButton(
           onPressed: () async {
             final response = await handleUpdateAccount();
-            if (response == 'Success') {
-              ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar('Account details updated successfully'),
-              );
-              Navigator.pop(context, true);
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar('Failed to update account details'),
-              );
+            if (context.mounted) {
+              if (response == 'Success') {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  mySnackBar('Account details updated successfully'),
+                );
+                Navigator.pop(context, true);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  mySnackBar('Failed to update account details'),
+                );
+              }
             }
           },
           child: const Text('Update'),

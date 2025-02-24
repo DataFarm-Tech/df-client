@@ -42,7 +42,7 @@ class LineChartWidget extends StatelessWidget {
               barWidth: 4,
               belowBarData: BarAreaData(
                 show: true,
-                color: MyTheme.primaryColor.withOpacity(0.6),
+                color: MyTheme.primaryColor.withValues(alpha: .6),
               ),
             ),
           ],

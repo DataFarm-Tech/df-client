@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/services/auth/df_auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
 
 class EditDisplayNameDialog extends StatefulWidget {
   const EditDisplayNameDialog({super.key});
@@ -30,7 +30,7 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
   // Fetch the user's full name and set it in the text field
   Future<void> _initialise() async {
     userEmail = AppSettings().getEmail();
-    final name = await DFDataProvider().getUserDisplayName(userEmail);
+    final name = await DFAuthProvider().getUserDisplayName(userEmail);
     userFullName.text = name;
   }
 
@@ -42,7 +42,7 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
       // If full name has more than one word, join the rest to form last name
       final newLastName = fullName.length > 1 ? fullName.sublist(1).join(' ') : '';
 
-      final response = await DFDataProvider().updateUserFullName(
+      final response = await DFAuthProvider().updateUserDetails(
         userEmail,
         newFirstName,
         newLastName,
@@ -91,15 +91,16 @@ class _EditDisplayNameDialogState extends State<EditDisplayNameDialog> {
         TextButton(
           onPressed: () async {
             final newName = await handleUpdateAccount();
-            if (newName != null) {
+            String message = newName != null
+                ? 'Display name updated successfully'
+                : 'Failed to update display name';
+            if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar('Display name updated successfully'),
+                mySnackBar(message),
               );
-              Navigator.pop(context, newName);
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                mySnackBar('Failed to update display name'),
-              );
+              if (newName != null) {
+                Navigator.pop(context, newName);
+              }
             }
           },
           child: const Text('Update'),

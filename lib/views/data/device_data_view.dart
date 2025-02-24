@@ -38,7 +38,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
 
   @override
   void initState() {
-    deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+    deviceData = DFDataProvider().getDeviceData(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
   }
 
@@ -50,7 +50,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
     }
 
     try {
-      deviceData = DFDataProvider().getDeviceDataByTime(widget.nodeId, selectedLevel, selectedTime);
+      deviceData = DFDataProvider().getDeviceData(widget.nodeId, selectedLevel, selectedTime);
 
       await deviceData; // Await the Future to wait for completion
     } finally {

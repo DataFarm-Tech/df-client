@@ -1,4 +1,3 @@
-import 'package:datafarm/services/data/data_classes.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class AuthState {
@@ -42,14 +41,4 @@ class LoggedOut extends AuthState with EquatableMixin {
 
   @override
   List<Object?> get props => [exception, isLoading];
-}
-
-class ViewingData extends AuthState {
-  final DeviceData? deviceData;
-  final Exception? exception;
-  const ViewingData({
-    required super.isLoading,
-    required this.deviceData,
-    required this.exception,
-  });
 }

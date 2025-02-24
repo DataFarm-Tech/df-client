@@ -1,9 +1,9 @@
+import 'package:datafarm/services/auth/df_auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/constants/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/edit_account_dialog.dart';
 
 class AccountView extends StatefulWidget {
@@ -34,14 +34,13 @@ class _AccountViewState extends State<AccountView> {
     userEmail = widget.userEmail;
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh(BuildContext context) async {
     // Get the user's full name from the server after updating it
-    try {
-      final response = await DFDataProvider().getUserDisplayName(userEmail);
-      setState(() {
-        userFullName = response;
-      });
-    } catch (e) {
+    final response = await DFAuthProvider().getUserDisplayName(userEmail);
+    setState(() {
+      userFullName = response;
+    });
+    if (response == '' && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Error getting user display name'),
@@ -51,24 +50,18 @@ class _AccountViewState extends State<AccountView> {
   }
 
   // Delete account function
-  void _deleteAccount(String email) async {
+  Future<void> _deleteAccount(BuildContext context, String email) async {
     // Delete all bridges and paddocks connected to the account
-    try {
-      String result = await DFDataProvider().deleteUser(email);
-      if (result == "User's account delete failure") {
-        // Display error message if deletion failed through snackbar
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to delete user'),
-          ),
-        );
-      }
-    } catch (e) {
+    bool result = await DFAuthProvider().deleteUser(email);
+    String message = result ? 'Account delete successfully' : 'Failed to delete user';
+    if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error deleting user: $e'),
+          content: Text(message),
         ),
       );
+      // Successfully deleted the user so log them out
+      context.read<AuthBloc>().add(const LogOut());
     }
   }
 
@@ -219,8 +212,8 @@ class _AccountViewState extends State<AccountView> {
                           );
 
                           // If dialog = true, update the profile and refresh the page
-                          if (result == true) {
-                            await refresh();
+                          if (result == true && context.mounted) {
+                            await refresh(context);
                             if (widget.onDisplayNameChanged != null) {
                               widget.onDisplayNameChanged!(userFullName);
                             }
@@ -290,31 +283,17 @@ class _AccountViewState extends State<AccountView> {
                                       child: const Text('Cancel'),
                                     ),
                                     TextButton(
-                                      onPressed: () {
-                                        if (emailController.text.isNotEmpty) {
-                                          // Check if the email is correct
-                                          if (emailController.text != userEmail) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                    'The email you entered does not match the account\'s email.'),
-                                              ),
-                                            );
-                                            // Return to prevent further execution
-                                            return;
-                                          } else {
-                                            _deleteAccount(emailController.text);
-                                            // Successfully deleted the user so log them out
-                                            context.read<AuthBloc>().add(const LogOut());
-                                          }
-                                          Navigator.of(context).popUntil((route) => route.isFirst);
-                                        } else {
-                                          // Show an error message if the email is empty
+                                      onPressed: () async {
+                                        // Check if the email is correct
+                                        if (emailController.text != userEmail) {
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             const SnackBar(
-                                              content: Text('Please enter your email to confirm.'),
+                                              content: Text(
+                                                  'The email you entered does not match the account\'s email.'),
                                             ),
                                           );
+                                        } else {
+                                          await _deleteAccount(context, emailController.text);
                                         }
                                       },
                                       child: const Text('Delete'),
@@ -325,7 +304,7 @@ class _AccountViewState extends State<AccountView> {
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.redAccent.withOpacity(0.1),
+                            backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
                             elevation: 0,
                             foregroundColor: Colors.red,
                             shape: const StadiumBorder(),

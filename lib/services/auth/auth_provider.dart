@@ -2,11 +2,6 @@
 abstract class AuthProvider {
   Future<void> initialise();
 
-  Future<bool> logIn({
-    required String email,
-    required String password,
-  });
-
   Future<bool> createUser({
     required String email,
     required String password,
@@ -14,6 +9,16 @@ abstract class AuthProvider {
     required String lastName,
   });
 
+  Future<bool> deleteUser(String email);
+
+  Future<String> getUserDisplayName(String email);
+
+  Future<String> updateUserDetails(String currEmail, String newFirstName, String newLastName);
+
+  Future<bool> logIn({
+    required String email,
+    required String password,
+  });
   Future<void> logOut();
 
   Future<void> sendEmailVerification();

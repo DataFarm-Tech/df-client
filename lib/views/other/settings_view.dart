@@ -1,8 +1,8 @@
 import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/services/auth/df_auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
-import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
 import 'package:datafarm/views/data/bridge_view.dart';
 import 'package:datafarm/views/data/account_view.dart';
@@ -34,7 +34,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   Future<void> _fetchUserDisplayName() async {
     try {
-      final name = await DFDataProvider().getUserDisplayName(userEmail);
+      final name = await DFAuthProvider().getUserDisplayName(userEmail);
       displayNameNotifier.value = name;
     } catch (e) {
       displayNameNotifier.value = 'Error fetching name';

@@ -16,7 +16,7 @@ class EditBridgeDialog extends StatefulWidget {
   });
 
   @override
-  _EditBridgeDialogState createState() => _EditBridgeDialogState();
+  State<EditBridgeDialog> createState() => _EditBridgeDialogState();
 }
 
 class _EditBridgeDialogState extends State<EditBridgeDialog> {
@@ -36,6 +36,8 @@ class _EditBridgeDialogState extends State<EditBridgeDialog> {
         widget.bridgeId,
         _controller.text,
       );
+      if (!context.mounted) return;
+
       if (result == "Bridge update failure") {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -101,6 +103,8 @@ class DeleteBridgeDialog extends StatelessWidget {
   Future<void> _deleteBridge(BuildContext context) async {
     try {
       String result = await DFDataProvider().deleteBridge(bridgeId);
+      if (!context.mounted) return;
+
       if (result == "Bridge delete failure") {
         // Display error message if deletion failed through snackbar
         ScaffoldMessenger.of(context).showSnackBar(
@@ -189,7 +193,7 @@ class BridgeExpansionTile extends StatefulWidget {
   });
 
   @override
-  _BridgeExpansionTileState createState() => _BridgeExpansionTileState();
+  State<BridgeExpansionTile> createState() => _BridgeExpansionTileState();
 }
 
 class _BridgeExpansionTileState extends State<BridgeExpansionTile> {
