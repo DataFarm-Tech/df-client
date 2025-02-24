@@ -1,3 +1,4 @@
+import 'package:datafarm/widgets/bar_chart.dart';
 import 'package:datafarm/widgets/line_chart.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +63,8 @@ class MyChart extends StatelessWidget {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.75,
       width: MediaQuery.of(context).size.width,
-      child: LineChartWidget(
+      // child: LineChartWidget(
+      child: BarChartWidget(
         spots: spots,
         dataType: sensorName,
       ),
