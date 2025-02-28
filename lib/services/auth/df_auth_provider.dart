@@ -70,8 +70,8 @@ class DFAuthProvider implements AuthProvider {
           Uri.parse('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email'),
           headers: dfHeaders);
       if (isRequestSuccessful(response.statusCode)) {
-        var names = jsonDecode(response.body) as List<dynamic>;
-        displayName = '${names[0][0]} ${names[0][1]}';
+        var names = jsonDecode(response.body) as Map<String, dynamic>;
+        displayName = '${names['first_name']} ${names['last_name']}';
       } else {
         throw Exception('Failed to display name');
       }
