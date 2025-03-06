@@ -59,8 +59,8 @@ class MyApp extends StatelessWidget {
       //     ),
       //   ),
       // ),
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: Provider.of<AppSettings>(context).themeData,
+      // darkTheme: darkTheme,
       home: const HomePage(),
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),

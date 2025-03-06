@@ -113,6 +113,7 @@ class _SettingsViewState extends State<SettingsView> {
                   setState(() {
                     darkMode = !darkMode;
                   });
+                  AppSettings().setTheme(darkMode);
                 },
                 initialValue: darkMode,
                 leading: const Icon(Icons.brightness_4),
