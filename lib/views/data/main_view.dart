@@ -215,10 +215,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 MaterialPageRoute(
                   builder: (context) => const AddPaddockView(),
                 ),
-              ).then(
-                (_) {
-                  refresh();
-                },
               );
               _key.currentState!.toggle();
             },

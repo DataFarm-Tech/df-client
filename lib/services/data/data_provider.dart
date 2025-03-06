@@ -31,11 +31,4 @@ abstract class DataProvider {
   Future<String> updateNodeName(String nodeId, String newNodeName);
 
   Future<http.Response> deleteNode(String nodeId);
-
-  // Bridges
-  Future<List<Bridge>> getUserBridges(String email);
-
-  Future<String> updateBridgeName(String bridgeId, String newBridgeName);
-
-  Future<String> deleteBridge(String bridgeId);
 }
