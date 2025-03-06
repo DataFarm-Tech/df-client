@@ -38,27 +38,29 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'DataFarm',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
-        useMaterial3: true,
-        inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
-        elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
-        // listTileTheme: MyTheme.myListTileTheme(),
-        cardTheme: CardTheme(
-          color: Colors.greenAccent[100],
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
-          ),
-        ),
-        appBarTheme: AppBarTheme(
-          color: MyTheme.primaryColor,
-          titleTextStyle: const TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 22,
-            color: Colors.black,
-          ),
-        ),
-      ),
+      // theme: ThemeData(
+      //   colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
+      //   useMaterial3: true,
+      //   inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
+      //   elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
+      //   // listTileTheme: MyTheme.myListTileTheme(),
+      //   cardTheme: CardTheme(
+      //     color: Colors.greenAccent[100],
+      //     shape: RoundedRectangleBorder(
+      //       borderRadius: BorderRadius.circular(16.0),
+      //     ),
+      //   ),
+      //   appBarTheme: AppBarTheme(
+      //     color: MyTheme.primaryColor,
+      //     titleTextStyle: const TextStyle(
+      //       fontWeight: FontWeight.w500,
+      //       fontSize: 22,
+      //       color: Colors.black,
+      //     ),
+      //   ),
+      // ),
+      theme: lightTheme,
+      darkTheme: darkTheme,
       home: const HomePage(),
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),
