@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/helper.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +22,7 @@ class BarChartWidget extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: spot.y,
-                  color: MyTheme.primaryColor,
+                  color: Theme.of(context).colorScheme.primary,
                   width: 16,
                 ),
               ],

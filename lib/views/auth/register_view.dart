@@ -8,7 +8,6 @@ import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
 import 'package:datafarm/utils/loading/loading_screen.dart';
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 
 class RegisterView extends StatefulWidget {
@@ -84,9 +83,9 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Text(
+                  const Text(
                     'Enter your email address and a password',
-                    style: MyTheme.myTextStyle(),
+                    // style: MyTheme.myTextStyle(),
                   ),
                   const SizedBox(height: 20),
                   Form(

@@ -11,7 +11,6 @@ import 'package:datafarm/utils/loading/loading_screen.dart';
 import 'package:datafarm/services/auth/bloc/auth_bloc.dart';
 import 'package:datafarm/services/auth/bloc/auth_event.dart';
 import 'package:datafarm/services/auth/bloc/auth_state.dart';
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/views/auth/forgot_password_view.dart';
 import 'package:datafarm/views/auth/login_view.dart';
 import 'package:datafarm/views/auth/register_view.dart';
@@ -39,23 +38,15 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'DataFarm',
       // theme: ThemeData(
-      //   colorScheme: ColorScheme.fromSeed(seedColor: MyTheme.primaryColor),
+      //   colorScheme: ColorScheme.fromSeed(seedColor: Theme.of(context).colorScheme.primary),
       //   useMaterial3: true,
-      //   inputDecorationTheme: MyTheme.myInputDecoration(MyTheme.primaryColor),
+      //   inputDecorationTheme: MyTheme.myInputDecoration(Theme.of(context).colorScheme.primary),
       //   elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
-      //   // listTileTheme: MyTheme.myListTileTheme(),
+      //   listTileTheme: MyTheme.myListTileTheme(),
       //   cardTheme: CardTheme(
       //     color: Colors.greenAccent[100],
       //     shape: RoundedRectangleBorder(
       //       borderRadius: BorderRadius.circular(16.0),
-      //     ),
-      //   ),
-      //   appBarTheme: AppBarTheme(
-      //     color: MyTheme.primaryColor,
-      //     titleTextStyle: const TextStyle(
-      //       fontWeight: FontWeight.w500,
-      //       fontSize: 22,
-      //       color: Colors.black,
       //     ),
       //   ),
       // ),

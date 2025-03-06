@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/helper.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -20,12 +19,12 @@ class LineChartWidget extends StatelessWidget {
             LineChartBarData(
               // isCurved: true,
               spots: spots,
-              color: MyTheme.primaryColor,
+              color: Theme.of(context).colorScheme.primary,
               isCurved: true,
               barWidth: 4,
               belowBarData: BarAreaData(
                 show: true,
-                color: MyTheme.primaryColor.withValues(alpha: .6),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: .6),
               ),
             ),
           ],

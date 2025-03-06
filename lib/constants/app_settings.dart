@@ -41,12 +41,12 @@ class AppSettings extends ChangeNotifier {
   }
 
   // Theme Settings
-  ThemeData _themeData = lightTheme;
+  ThemeData _themeData = myLightTheme;
 
   ThemeData get themeData => _themeData;
 
   void setTheme(bool darkMode) {
-    _themeData = darkMode ? darkTheme : lightTheme;
+    _themeData = darkMode ? myDarkTheme : myLightTheme;
     notifyListeners();
   }
 }

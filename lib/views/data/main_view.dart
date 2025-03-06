@@ -147,20 +147,20 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                       child: Card(
-                          elevation: 4,
-                          child: ListTile(
-                            title: Text(userPaddocks[index].controllerName),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => PaddockView(
-                                    controller: userPaddocks[index],
-                                  ),
+                        child: ListTile(
+                          title: Text(userPaddocks[index].controllerName),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PaddockView(
+                                  controller: userPaddocks[index],
                                 ),
-                              );
-                            },
-                          )),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     );
                   },
                   itemCount: userPaddocks.length,

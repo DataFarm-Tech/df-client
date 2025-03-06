@@ -5,80 +5,115 @@ const borderWidth = 2.0;
 const padding = 16.0;
 
 class MyTheme {
-  static Color primaryColor = const Color.fromARGB(255, 80, 200, 120);
-  static Color secondaryColor = const Color.fromARGB(255, 255, 255, 255);
+  // static Color primaryColor = const Color.fromARGB(255, 80, 200, 120);
+  // static Color secondaryColor = const Color.fromARGB(255, 255, 255, 255);
 
-  static InputDecorationTheme myInputDecoration(Color color) {
-    return InputDecorationTheme(
-      // padding
-      contentPadding: const EdgeInsets.all(padding),
-      isDense: false,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      // borders
-      enabledBorder: buildBorder(Colors.grey[600]!),
-      disabledBorder: buildBorder(Colors.grey[300]!),
-      focusedBorder: buildBorder(const Color(0xFF99abff)),
-      errorBorder: buildBorder(Colors.red),
-    );
-  }
-
-  static OutlineInputBorder buildBorder(Color color, {bool isNote = false}) {
-    return OutlineInputBorder(
-      borderRadius: const BorderRadius.all(
-        Radius.circular(borderRadius),
-      ),
-      borderSide: BorderSide(
-        color: color,
-        width: (isNote) ? borderWidth * 2 : borderWidth,
-      ),
-    );
-  }
-
-  static ElevatedButtonThemeData myElevatedButtonTheme() {
-    return ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        shape: const StadiumBorder(),
-      ),
-    );
-  }
-
-  static TextStyle myTextStyle() {
-    return TextStyle(
-      fontWeight: FontWeight.w600,
-      fontSize: 16,
-      color: Colors.grey[600],
-    );
-  }
-
-  static ListTileThemeData myListTileTheme() {
-    return ListTileThemeData(
-      tileColor: primaryColor,
-    );
-  }
-
-  // static ThemeData myLightTheme() {
-  //   return ThemeData.light(useMaterial3: true);
+  // static InputDecorationTheme myInputDecoration(Color color) {
+  //   return InputDecorationTheme(
+  //     // padding
+  //     contentPadding: const EdgeInsets.all(padding),
+  //     isDense: false,
+  //     floatingLabelBehavior: FloatingLabelBehavior.auto,
+  //     // borders
+  //     enabledBorder: buildBorder(Colors.grey[600]!),
+  //     disabledBorder: buildBorder(Colors.grey[300]!),
+  //     focusedBorder: buildBorder(const Color(0xFF99abff)),
+  //     errorBorder: buildBorder(Colors.red),
+  //   );
   // }
 
-  // static ThemeData myDarkTheme() {
-  //   return ThemeData.dark(useMaterial3: true);
+  // static OutlineInputBorder buildBorder(Color color, {bool isNote = false}) {
+  //   return OutlineInputBorder(
+  //     borderRadius: const BorderRadius.all(
+  //       Radius.circular(borderRadius),
+  //     ),
+  //     borderSide: BorderSide(
+  //       color: color,
+  //       width: (isNote) ? borderWidth * 2 : borderWidth,
+  //     ),
+  //   );
+  // }
+
+  // static ElevatedButtonThemeData myElevatedButtonTheme() {
+  //   return ElevatedButtonThemeData(
+  //     style: ElevatedButton.styleFrom(
+  //       shape: const StadiumBorder(),
+  //     ),
+  //   );
+  // }
+
+  // static TextStyle myTextStyle() {
+  //   return TextStyle(
+  //     fontWeight: FontWeight.w600,
+  //     fontSize: 16,
+  //     color: Colors.grey[600],
+  //   );
+  // }
+
+  // static ListTileThemeData myListTileTheme() {
+  //   return ListTileThemeData(
+  //     tileColor: primaryColor,
+  //   );
   // }
 }
 
-ThemeData lightTheme = ThemeData(
+// Light Theme
+Color lightThemeSurface = Colors.grey.shade400;
+Color lightThemePrimary = Colors.grey.shade300;
+Color lightThemeSecondary = Colors.grey.shade200;
+
+ThemeData myLightTheme = ThemeData(
   brightness: Brightness.light,
   colorScheme: ColorScheme.light(
-    surface: Colors.grey.shade400,
-    primary: Colors.grey.shade300,
-    secondary: Colors.grey.shade200,
+    surface: lightThemeSurface,
+    primary: lightThemePrimary,
+    secondary: lightThemeSecondary,
   ),
+  inputDecorationTheme: inputDecorationTheme,
+  cardTheme: cardTheme,
 );
 
-ThemeData darkTheme = ThemeData(
+// Dark Theme
+Color darkThemeSurface = Colors.grey.shade400;
+Color darkThemePrimary = Colors.grey.shade300;
+Color darkThemeSecondary = Colors.grey.shade200;
+
+ThemeData myDarkTheme = ThemeData(
   brightness: Brightness.dark,
   colorScheme: ColorScheme.dark(
     surface: Colors.grey.shade900,
     primary: Colors.grey.shade800,
     secondary: Colors.grey.shade700,
   ),
+  inputDecorationTheme: inputDecorationTheme,
+  cardTheme: cardTheme,
 );
+
+// Decorations
+InputDecorationTheme inputDecorationTheme = InputDecorationTheme(
+  // padding
+  contentPadding: const EdgeInsets.all(padding),
+  isDense: false,
+  floatingLabelBehavior: FloatingLabelBehavior.auto,
+  // borders
+  errorBorder: buildBorder(Colors.red),
+);
+
+CardTheme cardTheme = CardTheme(
+  elevation: 4,
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(16.0),
+  ),
+);
+
+OutlineInputBorder buildBorder(Color color, {bool isNote = false}) {
+  return OutlineInputBorder(
+    borderRadius: const BorderRadius.all(
+      Radius.circular(borderRadius),
+    ),
+    borderSide: BorderSide(
+      color: color,
+      width: (isNote) ? borderWidth * 2 : borderWidth,
+    ),
+  );
+}

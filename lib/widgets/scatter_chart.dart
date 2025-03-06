@@ -1,4 +1,3 @@
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/helper.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +20,7 @@ class ScatterChartWidget extends StatelessWidget {
             return ScatterSpot(
               spot.x,
               spot.y,
-              color: MyTheme.primaryColor,
+              color: Theme.of(context).colorScheme.primary,
               radius: 8,
             );
           }).toList(),
