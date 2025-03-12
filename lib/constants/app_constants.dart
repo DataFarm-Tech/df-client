@@ -56,6 +56,7 @@ const updateNodeNameEndPoint = 'user/edit/node';
 
 // Date format
 const dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
+const dateFormat = 'yyyy-MM-dd';
 
 class AuthStatus {
   static String createUserSuccess = 'create-user-success';

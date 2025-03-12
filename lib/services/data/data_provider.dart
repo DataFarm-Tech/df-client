@@ -5,7 +5,8 @@ abstract class DataProvider {
   Future<DeviceData> getDeviceData(
     String nodeId,
     String level,
-    String duration,
+    String startDate,
+    String endDate,
   );
 
   Future<String> postNewNode(

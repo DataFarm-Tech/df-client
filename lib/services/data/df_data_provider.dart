@@ -5,7 +5,6 @@ import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/app_constants.dart';
 import 'package:datafarm/utils/helper.dart';
-import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
 class DFDataProvider implements DataProvider {
@@ -22,14 +21,11 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceData(String nodeId, String soilLevel, String duration) async {
+  Future<DeviceData> getDeviceData(
+      String nodeId, String soilLevel, String startDate, String endDate) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     Map<String, String> level = {"Top Soil": "1", "Middle Soil": "2", "Bottom Soil": "3"};
-    Map<String, int> period = {"Past Day": 1, "Past Week": 7, "Past Month": 30, "Past Year": 365};
-    String startDate = DateFormat(dateTimeFormat)
-        .format(DateTime.now().subtract(Duration(days: period[duration]!)));
-    String endDate = DateFormat(dateTimeFormat).format(DateTime.now());
 
     try {
       final phResponse = await http

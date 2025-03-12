@@ -17,10 +17,9 @@ class LineChartWidget extends StatelessWidget {
           maxY: getMaxByType(dataType),
           lineBarsData: [
             LineChartBarData(
-              // isCurved: true,
               spots: spots,
               color: Theme.of(context).colorScheme.primary,
-              isCurved: true,
+              // isCurved: true,
               barWidth: 4,
               belowBarData: BarAreaData(
                 show: true,

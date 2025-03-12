@@ -19,22 +19,12 @@ class DataGraphicWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sensorReading = extractSensorReading(sensorData.last.toString());
-
     return Column(
       children: [
         Card(
           child: MyChart(
             sensorData: sensorData,
             sensorName: sensorName,
-          ),
-        ),
-        Card(
-          child: ListTile(
-            title: Text(
-              'Current $sensorName: $sensorReading',
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
           ),
         ),
       ],
@@ -64,7 +54,7 @@ class MyChart extends StatelessWidget {
       height: MediaQuery.of(context).size.height * 0.75,
       width: MediaQuery.of(context).size.width,
       // child: LineChartWidget(
-      child: BarChartWidget(
+      child: LineChartWidget(
         spots: spots,
         dataType: sensorName,
       ),

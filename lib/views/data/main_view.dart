@@ -166,7 +166,12 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                   itemCount: userPaddocks.length,
                 );
               } else if (snapshot.hasError) {
-                return Text('${snapshot.error}');
+                return Center(
+                  child: ElevatedButton(
+                    child: const Text('Refresh'),
+                    onPressed: () => refresh(),
+                  ),
+                );
               } else {
                 return const CircularProgressIndicator();
               }

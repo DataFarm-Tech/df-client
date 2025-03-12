@@ -7,6 +7,7 @@ import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 import 'package:datafarm/utils/dialogs/timeout_dialog.dart';
 import 'package:datafarm/utils/generics/custom_dropdown.dart';
+import 'package:datafarm/utils/helper.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/widgets/data_graphic.dart';
 import 'package:flutter/material.dart';
@@ -26,46 +27,58 @@ class DeviceDataView extends StatefulWidget {
 class _DeviceDataViewState extends State<DeviceDataView> {
   late Future<DeviceData> deviceData;
 
-  //for indicate loading for deleting device
-  bool isLoading = false;
-
   //for the dropdown
   List<String> levels = ["Top Soil", "Middle Soil", "Bottom Soil"];
   String selectedLevel = "Top Soil";
 
-  List<String> times = ["Past Day", "Past Week", "Past Month", "Past Year"];
-  String selectedTime = "Past Month";
+  late DateTime startDate, endDate;
+
+  void _setInitialWeek() {
+    final now = DateTime.now();
+    final weekday = now.weekday;
+    endDate = now;
+    startDate = now.subtract(Duration(days: weekday - 1));
+  }
+
+  void _previousWeek() {
+    setState(() {
+      endDate = startDate.subtract(const Duration(days: 1));
+      startDate = endDate.subtract(const Duration(days: 6));
+    });
+  }
+
+  void _nextWeek() {
+    setState(() {
+      startDate = endDate.add(const Duration(days: 1));
+      endDate = startDate.add(const Duration(days: 6));
+    });
+  }
 
   @override
   void initState() {
-    deviceData = DFDataProvider().getDeviceData(widget.nodeId, selectedLevel, selectedTime);
     super.initState();
+    _setInitialWeek();
+    deviceData = DFDataProvider().getDeviceData(
+      widget.nodeId,
+      selectedLevel,
+      stringifyDateTime(startDate),
+      stringifyDateTime(endDate),
+    );
   }
 
-  Future<void> refresh({bool pullDown = true}) async {
-    if (!pullDown) {
-      setState(() {
-        isLoading = true; // Set loading to true while awaiting
-      });
-    }
-
-    try {
-      deviceData = DFDataProvider().getDeviceData(widget.nodeId, selectedLevel, selectedTime);
-
-      await deviceData; // Await the Future to wait for completion
-    } finally {
-      setState(() {
-        isLoading = false; // Set loading to false after the Future is complete
-      });
-    }
+  Future<void> refresh() async {
+    deviceData = DFDataProvider().getDeviceData(
+      widget.nodeId,
+      selectedLevel,
+      stringifyDateTime(startDate),
+      stringifyDateTime(endDate),
+    );
+    // await deviceData; // Await the Future to wait for completion
   }
 
   Future<void> handleDeleteDevice(BuildContext context) async {
     final shouldDelete = await showDeleteDeviceDialog(context);
     if (shouldDelete) {
-      setState(() {
-        isLoading = true;
-      });
       try {
         // Delete API call, Code goes here
         final res = await DFDataProvider().deleteNode(widget.nodeId);
@@ -87,10 +100,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
         if (context.mounted) {
           await showErrorDialog(context, e.toString());
         }
-      } finally {
-        setState(() {
-          isLoading = false;
-        });
       }
     }
   }
@@ -161,27 +170,46 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                     CustomDropdown(
                         items: levels,
                         selectedItem: selectedLevel,
-                        onChanged: (String? value) {
+                        onChanged: (String? value) async {
                           if (value != null) {
                             setState(() async {
                               selectedLevel = value;
-                              await refresh(pullDown: false);
                             });
+                            await refresh();
                             // You can perform any actions based on the selected value here
                           }
                         }),
                     const SizedBox(width: 60.0),
-                    CustomDropdown(
-                        items: times,
-                        selectedItem: selectedTime,
-                        onChanged: (String? value) {
-                          if (value != null) {
-                            setState(() async {
-                              selectedTime = value;
-                              await refresh(pullDown: false);
-                            });
-                          }
+                    // CustomDropdown(
+                    //     items: times,
+                    //     selectedItem: selectedTime,
+                    //     onChanged: (String? value) async {
+                    //       if (value != null) {
+                    //         setState(() {
+                    //           selectedTime = value;
+                    //         });
+                    //         await refresh();
+                    //       }
+                    //     }),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                        icon: const Icon(Icons.arrow_left),
+                        onPressed: () async {
+                          _previousWeek();
+                          await refresh();
                         }),
+                    Text('${stringifyDate(startDate)} - ${stringifyDate(endDate)}'),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_right),
+                      onPressed: () async {
+                        _nextWeek();
+                        await refresh();
+                      },
+                    ),
                   ],
                 ),
                 Expanded(
@@ -199,20 +227,14 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                                 width: MediaQuery.of(context).size.width,
                                 child: TabBarView(
                                   children: [
-                                    if (deviceData.ph.isNotEmpty)
-                                      DataGraphicWidget(
-                                        sensorData: deviceData.ph,
-                                        sensorName: 'pH',
-                                      )
-                                    else
-                                      const Text("No pH data available in node"),
-                                    if (deviceData.moisture.isNotEmpty)
-                                      DataGraphicWidget(
-                                        sensorData: deviceData.moisture,
-                                        sensorName: 'Moisture',
-                                      )
-                                    else
-                                      const Text("No Moisture data available in node"),
+                                    DataGraphicWidget(
+                                      sensorData: deviceData.ph,
+                                      sensorName: 'pH',
+                                    ),
+                                    DataGraphicWidget(
+                                      sensorData: deviceData.moisture,
+                                      sensorName: 'Moisture',
+                                    )
                                   ],
                                 ),
                               ),
@@ -229,13 +251,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
             ),
           ),
         ),
-        if (isLoading)
-          Container(
-            color: Colors.black54,
-            child: const Center(
-              child: CircularProgressIndicator(),
-            ),
-          ),
       ],
     );
   }
