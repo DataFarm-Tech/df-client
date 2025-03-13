@@ -197,14 +197,20 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                        icon: const Icon(Icons.arrow_left),
+                        icon: const Icon(
+                          Icons.arrow_left_rounded,
+                          size: 48,
+                        ),
                         onPressed: () async {
                           _previousWeek();
                           await refresh();
                         }),
                     Text('${stringifyDate(startDate)} - ${stringifyDate(endDate)}'),
                     IconButton(
-                      icon: const Icon(Icons.arrow_right),
+                      icon: const Icon(
+                        Icons.arrow_right_rounded,
+                        size: 48,
+                      ),
                       onPressed: () async {
                         _nextWeek();
                         await refresh();

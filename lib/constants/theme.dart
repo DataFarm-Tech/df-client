@@ -70,23 +70,29 @@ ThemeData myLightTheme = ThemeData(
     secondary: lightThemeSecondary,
   ),
   inputDecorationTheme: inputDecorationTheme,
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    foregroundColor: Colors.black,
+  ),
   cardTheme: cardTheme,
 );
 
 // Dark Theme
-Color darkThemeSurface = Colors.grey.shade400;
-Color darkThemePrimary = Colors.grey.shade300;
-Color darkThemeSecondary = Colors.grey.shade200;
+Color darkThemeSurface = Colors.grey.shade900;
+Color darkThemePrimary = Colors.grey.shade800;
+Color darkThemeSecondary = Colors.grey.shade700;
 
 ThemeData myDarkTheme = ThemeData(
   brightness: Brightness.dark,
   colorScheme: ColorScheme.dark(
-    surface: Colors.grey.shade900,
-    primary: Colors.grey.shade800,
-    secondary: Colors.grey.shade700,
+    surface: darkThemeSurface,
+    primary: darkThemePrimary,
+    secondary: darkThemeSecondary,
   ),
   inputDecorationTheme: inputDecorationTheme,
   cardTheme: cardTheme,
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    foregroundColor: Colors.white,
+  ),
 );
 
 // Decorations
@@ -100,7 +106,7 @@ InputDecorationTheme inputDecorationTheme = InputDecorationTheme(
 );
 
 CardTheme cardTheme = CardTheme(
-  elevation: 4,
+  elevation: 6,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(16.0),
   ),
