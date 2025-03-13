@@ -22,12 +22,17 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<DeviceData> getDeviceData(
-      String nodeId, String soilLevel, String startDate, String endDate) async {
+    String nodeId,
+    String soilLevel,
+    String startDate,
+    String endDate,
+  ) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     Map<String, String> level = {"Top Soil": "1", "Middle Soil": "2", "Bottom Soil": "3"};
 
     try {
+      endDate = endDate.replaceFirst('00:00:00', '23:59:59');
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getNodeData'),

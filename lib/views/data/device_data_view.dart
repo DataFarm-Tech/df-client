@@ -34,10 +34,10 @@ class _DeviceDataViewState extends State<DeviceDataView> {
   late DateTime startDate, endDate;
 
   void _setInitialWeek() {
-    final now = DateTime.now();
-    final weekday = now.weekday;
+    DateTime now = DateTime.now();
+    now = DateTime(now.year, now.month, now.day);
     endDate = now;
-    startDate = now.subtract(Duration(days: weekday - 1));
+    startDate = now.subtract(Duration(days: now.weekday - 1));
   }
 
   void _previousWeek() {
@@ -180,17 +180,6 @@ class _DeviceDataViewState extends State<DeviceDataView> {
                           }
                         }),
                     const SizedBox(width: 60.0),
-                    // CustomDropdown(
-                    //     items: times,
-                    //     selectedItem: selectedTime,
-                    //     onChanged: (String? value) async {
-                    //       if (value != null) {
-                    //         setState(() {
-                    //           selectedTime = value;
-                    //         });
-                    //         await refresh();
-                    //       }
-                    //     }),
                   ],
                 ),
                 Row(
