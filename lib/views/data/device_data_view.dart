@@ -73,6 +73,7 @@ class _DeviceDataViewState extends State<DeviceDataView> {
       stringifyDateTime(startDate),
       stringifyDateTime(endDate),
     );
+    setState(() {});
     // await deviceData; // Await the Future to wait for completion
   }
 
