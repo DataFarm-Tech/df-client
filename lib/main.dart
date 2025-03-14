@@ -17,8 +17,9 @@ import 'package:datafarm/views/auth/register_view.dart';
 import 'package:datafarm/views/auth/verify_email_view.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppSettings().initSession();
   runApp(
     ChangeNotifierProvider(
       create: (context) => AppSettings(),
@@ -37,21 +38,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'DataFarm',
-      // theme: ThemeData(
-      //   colorScheme: ColorScheme.fromSeed(seedColor: Theme.of(context).colorScheme.primary),
-      //   useMaterial3: true,
-      //   inputDecorationTheme: MyTheme.myInputDecoration(Theme.of(context).colorScheme.primary),
-      //   elevatedButtonTheme: MyTheme.myElevatedButtonTheme(),
-      //   listTileTheme: MyTheme.myListTileTheme(),
-      //   cardTheme: CardTheme(
-      //     color: Colors.greenAccent[100],
-      //     shape: RoundedRectangleBorder(
-      //       borderRadius: BorderRadius.circular(16.0),
-      //     ),
-      //   ),
-      // ),
       theme: Provider.of<AppSettings>(context).themeData,
-      // darkTheme: darkTheme,
       home: const HomePage(),
       routes: {
         forgotPasswordRoute: (context) => const ForgotPasswordView(),

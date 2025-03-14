@@ -8,7 +8,6 @@ import 'package:datafarm/views/data/add_paddock_view.dart';
 import 'package:datafarm/views/data/add_sensor_view.dart';
 import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
-import 'package:datafarm/views/other/settings_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:provider/provider.dart';
@@ -99,15 +98,15 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 );
               },
             ),
-            ListTile(
-              title: const Text('Settings'),
-              leading: const Icon(Icons.settings),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SettingsView()),
-                );
+            SwitchListTile(
+              title: const Text('Dark Mode'),
+              value: AppSettings().isDarkMode(),
+              onChanged: (bool value) async {
+                AppSettings().setTheme(value);
+                setState(() {});
               },
+              secondary: const Icon(Icons.brightness_2),
+              controlAffinity: ListTileControlAffinity.trailing,
             ),
             const SizedBox(height: 30),
             const Divider(),
@@ -118,7 +117,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const DevToolsView()),
-                ).then((_) => refresh());
+                );
               },
             ),
             ListTile(

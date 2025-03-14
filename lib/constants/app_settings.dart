@@ -41,12 +41,16 @@ class AppSettings extends ChangeNotifier {
   }
 
   // Theme Settings
-  ThemeData _themeData = myLightTheme;
+  ThemeData get themeData {
+    return isDarkMode() ? myDarkTheme : myLightTheme;
+  }
 
-  ThemeData get themeData => _themeData;
+  bool isDarkMode() {
+    return session.getBool('isDarkMode') ?? false;
+  }
 
-  void setTheme(bool darkMode) {
-    _themeData = darkMode ? myDarkTheme : myLightTheme;
+  Future<void> setTheme(bool isDarkMode) async {
+    await session.setBool('isDarkMode', isDarkMode);
     notifyListeners();
   }
 }

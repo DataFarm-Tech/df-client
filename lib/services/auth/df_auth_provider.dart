@@ -13,9 +13,7 @@ class DFAuthProvider implements AuthProvider {
   DFAuthProvider._internal();
 
   @override
-  Future<void> initialise() async {
-    await AppSettings().initSession();
-  }
+  Future<void> initialise() async {}
 
   @override
   Future<bool> createUser({
