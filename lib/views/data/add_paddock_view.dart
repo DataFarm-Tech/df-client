@@ -1,8 +1,4 @@
-import 'dart:async';
-
 import 'package:datafarm/constants/app_settings.dart';
-import 'package:datafarm/services/data/data_classes.dart';
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:flutter/material.dart';
@@ -46,9 +42,9 @@ class _AddPaddockViewState extends State<AddPaddockView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Enter the device details.',
-                style: MyTheme.myTextStyle(),
+                // style: MyTheme.myTextStyle(),
               ),
               const SizedBox(height: 20),
               Form(
@@ -93,11 +89,10 @@ class _AddPaddockViewState extends State<AddPaddockView> {
               Center(
                 child: ElevatedButton(
                   onPressed: () async {
-                    final response = await addController(
-                      Controller(
-                        controllerId: controllerIdController.text,
-                        controllerName: controllerNameController.text,
-                      ),
+                    final response = await DFDataProvider().postUserController(
+                      controllerIdController.text,
+                      controllerNameController.text,
+                      AppSettings().getEmail(),
                     );
                     if (response.isNotEmpty) {
                       if (context.mounted) {
@@ -116,15 +111,5 @@ class _AddPaddockViewState extends State<AddPaddockView> {
         ),
       ),
     );
-  }
-
-  Future<String> addController(Controller controller) async {
-    final response = await DFDataProvider().postUserController(
-      controller.controllerId,
-      controller.controllerName,
-      AppSettings().getEmail(),
-    );
-
-    return response;
   }
 }

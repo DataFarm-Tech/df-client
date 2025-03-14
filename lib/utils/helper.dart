@@ -1,3 +1,4 @@
+import 'package:datafarm/constants/app_constants.dart';
 import 'package:intl/intl.dart';
 
 bool isRequestSuccessful(int statusCode) {
@@ -20,4 +21,12 @@ double getMaxByType(String dataType) {
     default:
       return 100;
   }
+}
+
+String stringifyDateTime(DateTime dateTime) {
+  return DateFormat(dateTimeFormat).format(dateTime);
+}
+
+String stringifyDate(DateTime dateTime) {
+  return DateFormat(dateFormat).format(dateTime);
 }

@@ -5,7 +5,6 @@ import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/constants/app_constants.dart';
 import 'package:datafarm/utils/helper.dart';
-import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
 class DFDataProvider implements DataProvider {
@@ -22,26 +21,28 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
-  Future<DeviceData> getDeviceData(String nodeId, String soilLevel, String duration) async {
+  Future<DeviceData> getDeviceData(
+    String nodeId,
+    String soilLevel,
+    String startDate,
+    String endDate,
+  ) async {
     DeviceData deviceData = DeviceData(nodeId, List.empty(), List.empty());
 
     Map<String, String> level = {"Top Soil": "1", "Middle Soil": "2", "Bottom Soil": "3"};
-    Map<String, int> period = {"Past Day": 1, "Past Week": 7, "Past Month": 30, "Past Year": 365};
-    String startDate = DateFormat(dateTimeFormat)
-        .format(DateTime.now().subtract(Duration(days: period[duration]!)));
-    String endDate = DateFormat(dateTimeFormat).format(DateTime.now());
 
     try {
+      endDate = endDate.replaceFirst('00:00:00', '23:59:59');
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getNodeData'),
             headers: dfHeaders,
             body: jsonEncode(<String, String>{
-              'nodeId': nodeId,
+              'node_id': nodeId,
               'type': "ph",
               'level': level[soilLevel]!,
-              'startDate': startDate,
-              'endDate': endDate,
+              'start_date': startDate,
+              'end_date': endDate,
             }),
           )
           .timeout(timeoutSeconds);
@@ -57,11 +58,11 @@ class DFDataProvider implements DataProvider {
             Uri.parse('${AppSettings().host}/$getNodeData'),
             headers: dfHeaders,
             body: jsonEncode(<String, String>{
-              'nodeId': nodeId,
+              'node_id': nodeId,
               'type': "moisture",
               'level': level[soilLevel]!,
-              'startDate': startDate,
-              'endDate': endDate,
+              'start_date': startDate,
+              'end_date': endDate,
             }),
           )
           .timeout(timeoutSeconds);
@@ -92,10 +93,10 @@ class DFDataProvider implements DataProvider {
             Uri.parse('${AppSettings().host}/$postNewNodeEndPoint'),
             headers: dfHeaders,
             body: jsonEncode(<String, String>{
-              'nodeId': nodeId,
+              'node_id': nodeId,
               'name': nodeName,
               'email': email,
-              'controllerId': controllerId
+              'controller_id': controllerId
             }),
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
@@ -135,7 +136,7 @@ class DFDataProvider implements DataProvider {
             Uri.parse('${AppSettings().host}/$postNewUserControllerEndPoint'),
             headers: dfHeaders,
             body: jsonEncode(<String, String>{
-              'controllerId': controllerId,
+              'controller_id': controllerId,
               'name': controllerName,
               'email': email,
             }),
@@ -181,7 +182,7 @@ class DFDataProvider implements DataProvider {
       List<Node> nodes = List.empty(growable: true);
 
       var response = await makeRequest(
-        '${AppSettings().host}/$getControllerNodesEndPoint?controllerId=$controllerId',
+        '${AppSettings().host}/$getControllerNodesEndPoint?controller_id=$controllerId',
       );
       if (isRequestSuccessful(response.statusCode)) {
         final nodesJson = jsonDecode(response.body);
@@ -231,7 +232,7 @@ class DFDataProvider implements DataProvider {
             Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
             headers: dfHeaders,
             body: jsonEncode(<String, String>{
-              'nodeId': nodeId,
+              'node_id': nodeId,
               'name': newNodeName,
             }),
           )
@@ -263,109 +264,6 @@ class DFDataProvider implements DataProvider {
         return jsonDecode(response.body);
       }
       return "Paddock delete failure";
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
-    } catch (e) {
-      rethrow; // Rethrow the exception for further handling or logging
-    }
-  }
-
-  @override
-  Future<List<Bridge>> getUserBridges(String email) async {
-    const int maxRetries = 3;
-    int retryCount = 0;
-    int delaySeconds = 2;
-
-    while (retryCount < maxRetries) {
-      try {
-        var response = await makeRequest(
-          '${AppSettings().host}/$getUserControllersEndPoint?userEmail=$email',
-        );
-        if (isRequestSuccessful(response.statusCode)) {
-          final List<dynamic> responseJson = jsonDecode(response.body);
-          if (responseJson.every((item) => item is List && item.length == 3)) {
-            List<Bridge> bridges = responseJson.map((item) {
-              return Bridge(
-                bridgeId: item[0], // First item is the bridgeId
-                bridgeName: item[1], // Second item is the bridgeName
-                nodes: [], // Default empty node list for now
-              );
-            }).toList();
-
-            return bridges;
-          } else {
-            throw Exception(
-                'Unexpected response format: Expected a list of lists with two elements each');
-          }
-        } else if (response.statusCode == 429) {
-          // Handle rate limit exceeded error
-          await Future.delayed(Duration(seconds: delaySeconds));
-          delaySeconds *= 2;
-          retryCount++;
-        } else {
-          throw Exception('Failed to fetch user\'s bridges');
-        }
-      } catch (e) {
-        if (retryCount >= maxRetries) {
-          throw Exception('Failed to fetch user\'s bridges after $maxRetries attempts');
-        }
-        retryCount++;
-        await Future.delayed(Duration(seconds: delaySeconds)); // Wait before retrying
-        delaySeconds *= 2;
-      }
-    }
-    // If all retries fail, throw an exception
-    throw Exception('Failed to fetch user\'s bridges after $maxRetries attempts');
-  }
-
-  @override
-  Future<String> updateBridgeName(String bridgeId, String newBridgeName) async {
-    final email = AppSettings().getEmail();
-    try {
-      final response = await http
-          .put(
-            Uri.parse('${AppSettings().host}/$updateBridgeEndPoint'),
-            headers: dfHeaders,
-            body: jsonEncode(<String, String>{
-              'bridgeId': bridgeId,
-              'userEmail': email,
-              'name': newBridgeName,
-            }),
-          )
-          .timeout(timeoutSeconds); // Timeout for the entire request
-      if (response.statusCode == 200) {
-        if (response.body.contains('Duplicate entry')) {
-          return 'This entry already exists';
-        }
-        return jsonDecode(response.body);
-      }
-      return "Bridge name update failure";
-    } on TimeoutException catch (_) {
-      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
-    } catch (e) {
-      return "An error occurred: $e";
-    }
-  }
-
-  @override
-  Future<String> deleteBridge(String bridgeId) async {
-    try {
-      final response = await http.delete(
-        Uri.parse('${AppSettings().host}/$deleteBridgeEndPoint?bridgeId=$bridgeId'),
-        headers: <String, String>{
-          'X-API-Key': apiKey,
-        },
-      ).timeout(timeoutSeconds); // Timeout for the entire request
-      if (response.statusCode == 200) {
-        if (response.body.isNotEmpty) {
-          final decodedBody = jsonDecode(response.body);
-          if (decodedBody != null && decodedBody is String) {
-            return decodedBody;
-          }
-        }
-        return "Bridge deleted successfully"; // Default success message if response body is null or empty
-      }
-      return "Bridge delete failure";
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
     } catch (e) {

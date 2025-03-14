@@ -3,7 +3,6 @@ import 'package:datafarm/utils/loading/loading_screen.dart';
 import 'package:datafarm/views/auth/auth_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/error_dialog.dart';
 import 'package:datafarm/utils/dialogs/password_reset_email_sent_dialog.dart';
 
@@ -66,9 +65,9 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
+                const Text(
                   'Enter email to send password reset link',
-                  style: MyTheme.myTextStyle(),
+                  // style: MyTheme.myTextStyle(),
                 ),
                 const SizedBox(height: 20),
                 Form(

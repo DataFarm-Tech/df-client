@@ -1,5 +1,4 @@
 import 'package:datafarm/services/data/data_classes.dart';
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/edit_node_name_dialog.dart';
 import 'package:datafarm/utils/dialogs/edit_paddock_dialog.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
@@ -54,7 +53,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
         });
       },
       leading: CircleAvatar(
-        backgroundColor: MyTheme.primaryColor,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         child: const Text('P'),
       ),
       children: <Widget>[
@@ -81,7 +80,7 @@ class _MyExpansionTileState extends State<MyExpansionTile> {
                     widget.nodes[index].nodeName,
                   ),
                   leading: CircleAvatar(
-                    backgroundColor: MyTheme.secondaryColor,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
                     child: const Text('N'),
                   ),
                   trailing: IconButton(

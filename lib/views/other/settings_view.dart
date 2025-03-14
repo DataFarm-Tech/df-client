@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:datafarm/widgets/bt_scanner.dart';
 import 'package:datafarm/utils/dialogs/edit_display_name_dialog.dart';
-import 'package:datafarm/views/data/bridge_view.dart';
 import 'package:datafarm/views/data/account_view.dart';
 
 class SettingsView extends StatefulWidget {
@@ -114,6 +113,7 @@ class _SettingsViewState extends State<SettingsView> {
                   setState(() {
                     darkMode = !darkMode;
                   });
+                  AppSettings().setTheme(darkMode);
                 },
                 initialValue: darkMode,
                 leading: const Icon(Icons.brightness_4),
@@ -135,18 +135,6 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                   );
                   return true;
-                },
-              ),
-              SettingsTile.navigation(
-                leading: const Icon(Icons.view_list),
-                title: const Text('Show All Bridges'),
-                onPressed: (context) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const BridgeView(),
-                    ),
-                  );
                 },
               ),
             ],

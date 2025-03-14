@@ -5,7 +5,8 @@ abstract class DataProvider {
   Future<DeviceData> getDeviceData(
     String nodeId,
     String level,
-    String duration,
+    String startDate,
+    String endDate,
   );
 
   Future<String> postNewNode(
@@ -31,11 +32,4 @@ abstract class DataProvider {
   Future<String> updateNodeName(String nodeId, String newNodeName);
 
   Future<http.Response> deleteNode(String nodeId);
-
-  // Bridges
-  Future<List<Bridge>> getUserBridges(String email);
-
-  Future<String> updateBridgeName(String bridgeId, String newBridgeName);
-
-  Future<String> deleteBridge(String bridgeId);
 }

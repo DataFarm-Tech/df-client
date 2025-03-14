@@ -142,12 +142,14 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             future: userPaddocksFuture,
             builder: (context, snapshot) {
               if (snapshot.hasData && snapshot.data != null) {
-                return ListView.builder(
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-                      child: Card(
-                          elevation: 4,
+                if (userPaddocks.isEmpty) {
+                  return const Text('It\'s empty in here 🤔');
+                } else {
+                  return ListView.builder(
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                        child: Card(
                           child: ListTile(
                             title: Text(userPaddocks[index].controllerName),
                             onTap: () {
@@ -160,13 +162,20 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                                 ),
                               );
                             },
-                          )),
-                    );
-                  },
-                  itemCount: userPaddocks.length,
-                );
+                          ),
+                        ),
+                      );
+                    },
+                    itemCount: userPaddocks.length,
+                  );
+                }
               } else if (snapshot.hasError) {
-                return Text('${snapshot.error}');
+                return Center(
+                  child: ElevatedButton(
+                    child: const Text('Refresh'),
+                    onPressed: () => refresh(),
+                  ),
+                );
               } else {
                 return const CircularProgressIndicator();
               }
@@ -215,10 +224,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 MaterialPageRoute(
                   builder: (context) => const AddPaddockView(),
                 ),
-              ).then(
-                (_) {
-                  refresh();
-                },
               );
               _key.currentState!.toggle();
             },

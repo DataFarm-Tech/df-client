@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/constants/theme.dart';
 import 'package:datafarm/utils/dialogs/add_paddock_dialog.dart';
 import 'package:datafarm/utils/snackbars/snackbar.dart';
 import 'package:datafarm/utils/providers/location_provider.dart';
@@ -154,9 +153,9 @@ class _AddSensorViewState extends State<AddSensorView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Enter the device details.',
-                style: MyTheme.myTextStyle(),
+                // style: MyTheme.myTextStyle(),
               ),
               const SizedBox(height: 20),
               Form(

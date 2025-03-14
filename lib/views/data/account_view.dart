@@ -112,7 +112,7 @@ class _AccountViewState extends State<AccountView> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: MyTheme.primaryColor, // Border color
+                          color: Theme.of(context).colorScheme.primary, // Border color
                           width: 3, // Border width
                         ),
                         color: Colors.white, // Background color
@@ -135,7 +135,8 @@ class _AccountViewState extends State<AccountView> {
                       width: 35,
                       height: 35,
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(100), color: MyTheme.primaryColor),
+                          borderRadius: BorderRadius.circular(100),
+                          color: Theme.of(context).colorScheme.primary),
                       child: const Icon(Icons.edit, color: Colors.black, size: 20),
                     ),
                   ),
@@ -154,7 +155,7 @@ class _AccountViewState extends State<AccountView> {
                         labelText: "Full Name",
                         prefixIcon: Icon(
                           Icons.person,
-                          color: MyTheme.primaryColor,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderSide: const BorderSide(
@@ -178,7 +179,7 @@ class _AccountViewState extends State<AccountView> {
                         labelText: "Email",
                         prefixIcon: Icon(
                           Icons.email,
-                          color: MyTheme.primaryColor,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderSide: const BorderSide(
@@ -220,7 +221,7 @@ class _AccountViewState extends State<AccountView> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                            backgroundColor: MyTheme.primaryColor,
+                            backgroundColor: Theme.of(context).colorScheme.primary,
                             side: BorderSide.none,
                             shape: const StadiumBorder()),
                         child: const Text(

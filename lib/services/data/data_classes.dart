@@ -24,7 +24,7 @@ class Node {
 
   factory Node.fromJSON(Map<String, dynamic> json) {
     return Node(
-      nodeId: json['nodeId'],
+      nodeId: json['node_id'],
       nodeName: json['name'],
     );
   }
@@ -44,7 +44,7 @@ class Controller {
   }
 
   factory Controller.fromJSON(Map<String, dynamic> json) {
-    return Controller(controllerId: json['controllerId'], controllerName: json['name']);
+    return Controller(controllerId: json['controller_id'], controllerName: json['name']);
   }
 }
 
