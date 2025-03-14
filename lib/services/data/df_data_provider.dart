@@ -153,6 +153,7 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<List<Controller>> getUserControllers(String email) async {
+    print('User email is $email');
     try {
       var response =
           await makeRequest('${AppSettings().host}/$getUserControllersEndPoint?email=$email')

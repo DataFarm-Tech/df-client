@@ -40,8 +40,23 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   Future<void> _initialise() async {
     userEmail = AppSettings().getEmail();
     tzdata.initializeTimeZones();
-    _selectedTimezone = tz.local.name;
-    _timezones = tz.timeZoneDatabase.locations.keys.toList();
+    _selectedTimezone = AppSettings().getTimezone();
+    _timezones = [
+      'Australia/Sydney',
+      'Australia/Melbourne',
+      'Australia/Brisbane',
+      'Australia/Adelaide',
+      'Australia/Hobart',
+      'UTC',
+      'America/New_York',
+      'Europe/London',
+      'Asia/Tokyo',
+      'America/Los_Angeles',
+      'Europe/Paris',
+      'Asia/Shanghai',
+      'Asia/Dubai',
+      'America/Sao_Paulo',
+    ];
   }
 
   Future<bool> getUserControllers() async {
@@ -77,90 +92,89 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
       ),
       endDrawer: Drawer(
-        child: Expanded(
-          child: ListView(
-            // Important: Remove any padding from the ListView.
-            padding: EdgeInsets.zero,
-            children: [
-              const SizedBox(height: 60),
-              ListTile(
-                title: const Text('Info'),
-                leading: const Icon(Icons.info),
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        title: const Text('Info'),
-                        content: const Text('This page displays your devices\'s information.'),
-                        actions: <Widget>[
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: const Text('OK'),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
-              SwitchListTile(
-                title: const Text('Dark Mode'),
-                value: AppSettings().isDarkMode(),
-                onChanged: (bool value) async {
-                  AppSettings().setTheme(value);
-                  setState(() {});
-                },
-                secondary: const Icon(Icons.brightness_2),
-                controlAffinity: ListTileControlAffinity.trailing,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: DropdownMenu<String>(
-                  enableSearch: false,
-                  label: const Text('Select Timezone'),
-                  onSelected: (timezone) {
-                    setState(() {
-                      if (timezone != null) {
-                        _selectedTimezone = timezone;
-                      }
-                    });
-                  },
-                  dropdownMenuEntries: _timezones.map((timezone) {
-                    return DropdownMenuEntry(
-                      value: timezone,
-                      label: timezone,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const SizedBox(height: 60),
+            ListTile(
+              title: const Text('Info'),
+              leading: const Icon(Icons.info),
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: const Text('Info'),
+                      content: const Text('This page displays your devices\'s information.'),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('OK'),
+                        ),
+                      ],
                     );
-                  }).toList(),
-                ),
-              ),
-              // const SizedBox(height: 30),
-              const Divider(),
-              ListTile(
-                title: const Text('Developer Tools'),
-                leading: const Icon(Icons.developer_mode),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const DevToolsView()),
-                  );
-                },
-              ),
-              ListTile(
-                title: const Text('Logout'),
-                leading: const Icon(Icons.logout),
-                onTap: () async {
-                  Navigator.pop(context);
-                  final shouldLogout = await showLogOutDialog(context);
-                  if (shouldLogout && context.mounted) {
-                    context.read<AuthBloc>().add(const LogOut());
+                  },
+                );
+              },
+            ),
+            SwitchListTile(
+              title: const Text('Dark Mode'),
+              value: AppSettings().isDarkMode(),
+              onChanged: (bool value) async {
+                AppSettings().setTheme(value);
+                setState(() {});
+              },
+              secondary: const Icon(Icons.brightness_2),
+              controlAffinity: ListTileControlAffinity.trailing,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: DropdownMenu<String>(
+                enableSearch: false,
+                label: const Text('Set Timezone'),
+                initialSelection: _selectedTimezone,
+                onSelected: (timezone) async {
+                  if (timezone != null) {
+                    setState(() {
+                      _selectedTimezone = timezone;
+                    });
+                    await AppSettings().setTimezone(timezone);
                   }
                 },
+                dropdownMenuEntries: _timezones.map((timezone) {
+                  return DropdownMenuEntry(
+                    value: timezone,
+                    label: timezone,
+                  );
+                }).toList(),
               ),
-            ],
-          ),
+            ),
+            // const SizedBox(height: 30),
+            const Divider(),
+            ListTile(
+              title: const Text('Developer Tools'),
+              leading: const Icon(Icons.developer_mode),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const DevToolsView()),
+                );
+              },
+            ),
+            ListTile(
+              title: const Text('Logout'),
+              leading: const Icon(Icons.logout),
+              onTap: () async {
+                Navigator.pop(context);
+                final shouldLogout = await showLogOutDialog(context);
+                if (shouldLogout && context.mounted) {
+                  context.read<AuthBloc>().add(const LogOut());
+                }
+              },
+            ),
+          ],
         ),
       ),
       body: RefreshIndicator(
@@ -201,7 +215,11 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 return Center(
                   child: ElevatedButton(
                     child: const Text('Refresh'),
-                    onPressed: () => refresh(),
+                    onPressed: () async {
+                      print('Refreshing');
+                      await refresh();
+                      setState(() {});
+                    },
                   ),
                 );
               } else {

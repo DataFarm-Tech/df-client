@@ -1,6 +1,7 @@
 import 'package:datafarm/constants/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class AppSettings extends ChangeNotifier {
   // Singleton logic
@@ -52,5 +53,14 @@ class AppSettings extends ChangeNotifier {
   Future<void> setTheme(bool isDarkMode) async {
     await session.setBool('isDarkMode', isDarkMode);
     notifyListeners();
+  }
+
+  // Timezone Settings
+  String getTimezone() {
+    return session.getString('timezone') ?? tz.local.name;
+  }
+
+  Future<void> setTimezone(String timezone) async {
+    await session.setString('timezone', timezone);
   }
 }
