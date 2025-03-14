@@ -11,6 +11,8 @@ import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:provider/provider.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});
@@ -20,10 +22,12 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
+  final _key = GlobalKey<ExpandableFabState>();
   late String userEmail;
   late List<Controller> userPaddocks;
   late Future<List<Controller>> userPaddocksFuture;
-  final _key = GlobalKey<ExpandableFabState>();
+  late String _selectedTimezone;
+  List<String> _timezones = [];
 
   // MUST BE BLOCed
   @override
@@ -35,6 +39,9 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
   Future<void> _initialise() async {
     userEmail = AppSettings().getEmail();
+    tzdata.initializeTimeZones();
+    _selectedTimezone = tz.local.name;
+    _timezones = tz.timeZoneDatabase.locations.keys.toList();
   }
 
   Future<bool> getUserControllers() async {
@@ -107,6 +114,25 @@ class _UserDevicesViewState extends State<UserDevicesView> {
               },
               secondary: const Icon(Icons.brightness_2),
               controlAffinity: ListTileControlAffinity.trailing,
+            ),
+            DropdownButtonFormField<String>(
+              value: _selectedTimezone,
+              items: _timezones.map((timezone) {
+                return DropdownMenuItem<String>(
+                  value: timezone,
+                  child: Text(timezone),
+                );
+              }).toList(),
+              onChanged: (timezone) {
+                // Call Appsetting change tz
+                setState(() {
+                  _selectedTimezone = timezone!;
+                });
+              },
+              decoration: const InputDecoration(
+                labelText: 'Timezone',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 30),
             const Divider(),
