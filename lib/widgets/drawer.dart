@@ -70,14 +70,10 @@ class _MyDrawerState extends State<MyDrawer> {
             title: const Text('Logout'),
             leading: const Icon(Icons.logout),
             onTap: () async {
-              print('Logout tapped');
               Navigator.pop(context);
-              print('Context popped');
               final shouldLogout = await showLogOutDialog(context);
               if (shouldLogout && context.mounted) {
-                print('Context mounted');
                 context.read<AuthBloc>().add(const LogOut());
-                print('Logout sent');
               }
             },
           ),
