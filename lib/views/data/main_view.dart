@@ -11,8 +11,6 @@ import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:provider/provider.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
-import 'package:timezone/timezone.dart' as tz;
 
 class UserDevicesView extends StatefulWidget {
   const UserDevicesView({super.key});
@@ -39,7 +37,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
   Future<void> _initialise() async {
     userEmail = AppSettings().getEmail();
-    tzdata.initializeTimeZones();
     _selectedTimezone = AppSettings().getTimezone();
     _timezones = [
       'Australia/Sydney',
