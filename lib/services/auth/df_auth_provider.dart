@@ -13,9 +13,7 @@ class DFAuthProvider implements AuthProvider {
   DFAuthProvider._internal();
 
   @override
-  Future<void> initialise() async {
-    await AppSettings().initSession();
-  }
+  Future<void> initialise() async {}
 
   @override
   Future<bool> createUser({
@@ -28,7 +26,7 @@ class DFAuthProvider implements AuthProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$createUserEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'email': email,
               'password': password,
@@ -51,7 +49,7 @@ class DFAuthProvider implements AuthProvider {
       final response = await http
           .delete(
             Uri.parse('${AppSettings().host}/$deleteUserEndPoint/?email=$email'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
           )
           .timeout(timeoutSeconds); // Timeout for the entire request
       return (response.statusCode == 200) ? true : false;
@@ -67,8 +65,9 @@ class DFAuthProvider implements AuthProvider {
     String displayName = 'DataFarm User';
     try {
       var response = await http.get(
-          Uri.parse('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email'),
-          headers: dfHeaders);
+        Uri.parse('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email'),
+        headers: AppSettings().dfHeaders,
+      );
       if (isRequestSuccessful(response.statusCode)) {
         var names = jsonDecode(response.body) as Map<String, dynamic>;
         displayName = '${names['first_name']} ${names['last_name']}';
@@ -89,7 +88,7 @@ class DFAuthProvider implements AuthProvider {
       final response = await http
           .put(
             Uri.parse('${AppSettings().host}/$updateUserFullNameEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'currEmail': currEmail,
               'newFirstName': newFirstName,
@@ -117,7 +116,7 @@ class DFAuthProvider implements AuthProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$loginUserEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'email': email,
               'password': password,
@@ -128,6 +127,9 @@ class DFAuthProvider implements AuthProvider {
       if (isRequestSuccessful(response.statusCode)) {
         await AppSettings().setEmail(email);
         await AppSettings().setLogIn(true);
+        final responseContent = jsonDecode(response.body) as Map<String, dynamic>;
+        final apiKey = responseContent['access_token'];
+        await AppSettings().setApiKey(apiKey);
       }
 
       return AppSettings().isLoggedIn();

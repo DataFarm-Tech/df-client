@@ -8,7 +8,6 @@ import 'package:datafarm/views/data/add_paddock_view.dart';
 import 'package:datafarm/views/data/add_sensor_view.dart';
 import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
-import 'package:datafarm/views/other/settings_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:provider/provider.dart';
@@ -21,10 +20,12 @@ class UserDevicesView extends StatefulWidget {
 }
 
 class _UserDevicesViewState extends State<UserDevicesView> {
+  final _key = GlobalKey<ExpandableFabState>();
   late String userEmail;
   late List<Controller> userPaddocks;
   late Future<List<Controller>> userPaddocksFuture;
-  final _key = GlobalKey<ExpandableFabState>();
+  late String _selectedTimezone;
+  List<String> _timezones = [];
 
   // MUST BE BLOCed
   @override
@@ -36,6 +37,23 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
   Future<void> _initialise() async {
     userEmail = AppSettings().getEmail();
+    _selectedTimezone = AppSettings().getTimezone();
+    _timezones = [
+      'Australia/Sydney',
+      'Australia/Melbourne',
+      'Australia/Brisbane',
+      'Australia/Adelaide',
+      'Australia/Hobart',
+      'UTC',
+      'America/New_York',
+      'Europe/London',
+      'Asia/Tokyo',
+      'America/Los_Angeles',
+      'Europe/Paris',
+      'Asia/Shanghai',
+      'Asia/Dubai',
+      'America/Sao_Paulo',
+    ];
   }
 
   Future<bool> getUserControllers() async {
@@ -72,7 +90,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
       ),
       endDrawer: Drawer(
         child: ListView(
-          // Important: Remove any padding from the ListView.
           padding: EdgeInsets.zero,
           children: [
             const SizedBox(height: 60),
@@ -99,17 +116,39 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 );
               },
             ),
-            ListTile(
-              title: const Text('Settings'),
-              leading: const Icon(Icons.settings),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SettingsView()),
-                );
+            SwitchListTile(
+              title: const Text('Dark Mode'),
+              value: AppSettings().isDarkMode(),
+              onChanged: (bool value) async {
+                AppSettings().setTheme(value);
+                setState(() {});
               },
+              secondary: const Icon(Icons.brightness_2),
+              controlAffinity: ListTileControlAffinity.trailing,
             ),
-            const SizedBox(height: 30),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: DropdownMenu<String>(
+                enableSearch: false,
+                label: const Text('Set Timezone'),
+                initialSelection: _selectedTimezone,
+                onSelected: (timezone) async {
+                  if (timezone != null) {
+                    setState(() {
+                      _selectedTimezone = timezone;
+                    });
+                    await AppSettings().setTimezone(timezone);
+                  }
+                },
+                dropdownMenuEntries: _timezones.map((timezone) {
+                  return DropdownMenuEntry(
+                    value: timezone,
+                    label: timezone,
+                  );
+                }).toList(),
+              ),
+            ),
+            // const SizedBox(height: 30),
             const Divider(),
             ListTile(
               title: const Text('Developer Tools'),
@@ -118,7 +157,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const DevToolsView()),
-                ).then((_) => refresh());
+                );
               },
             ),
             ListTile(
@@ -171,9 +210,17 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 }
               } else if (snapshot.hasError) {
                 return Center(
-                  child: ElevatedButton(
-                    child: const Text('Refresh'),
-                    onPressed: () => refresh(),
+                  child: Column(
+                    children: [
+                      Text('${snapshot.error}'),
+                      ElevatedButton(
+                        child: const Text('Refresh'),
+                        onPressed: () async {
+                          await refresh();
+                          setState(() {});
+                        },
+                      ),
+                    ],
                   ),
                 );
               } else {
