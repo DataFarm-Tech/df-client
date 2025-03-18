@@ -213,13 +213,18 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                 }
               } else if (snapshot.hasError) {
                 return Center(
-                  child: ElevatedButton(
-                    child: const Text('Refresh'),
-                    onPressed: () async {
-                      print('Refreshing');
-                      await refresh();
-                      setState(() {});
-                    },
+                  child: Column(
+                    children: [
+                      Text('${snapshot.error}'),
+                      ElevatedButton(
+                        child: const Text('Refresh'),
+                        onPressed: () async {
+                          print('Refreshing');
+                          await refresh();
+                          setState(() {});
+                        },
+                      ),
+                    ],
                   ),
                 );
               } else {

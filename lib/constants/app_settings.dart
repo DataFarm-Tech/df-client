@@ -41,7 +41,7 @@ class AppSettings extends ChangeNotifier {
     await session.setString('email', email);
   }
 
-  // Theme Settings
+  // Theme
   ThemeData get themeData {
     return isDarkMode() ? myDarkTheme : myLightTheme;
   }
@@ -55,12 +55,21 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Timezone Settings
+  // Timezone
   String getTimezone() {
     return session.getString('timezone') ?? tz.local.name;
   }
 
   Future<void> setTimezone(String timezone) async {
     await session.setString('timezone', timezone);
+  }
+
+  // API Key
+  String getApiKey() {
+    return session.getString('apiKey') ?? '';
+  }
+
+  Future<void> setApiKey(String apiKey) async {
+    await session.setString('apiKey', apiKey);
   }
 }

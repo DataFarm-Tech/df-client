@@ -16,10 +16,13 @@ import 'package:datafarm/views/auth/login_view.dart';
 import 'package:datafarm/views/auth/register_view.dart';
 import 'package:datafarm/views/auth/verify_email_view.dart';
 import 'package:provider/provider.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  tz.initializeTimeZones();
   await AppSettings().initSession();
+  print('Current Timezone: ${AppSettings().getTimezone()}');
   runApp(
     ChangeNotifierProvider(
       create: (context) => AppSettings(),
