@@ -219,7 +219,6 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                       ElevatedButton(
                         child: const Text('Refresh'),
                         onPressed: () async {
-                          print('Refreshing');
                           await refresh();
                           setState(() {});
                         },

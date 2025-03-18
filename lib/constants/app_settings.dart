@@ -65,8 +65,15 @@ class AppSettings extends ChangeNotifier {
   }
 
   // API Key
+  Map<String, String> get dfHeaders {
+    return <String, String>{
+      'access_token': getApiKey(),
+      'Content-Type': 'application/json',
+    };
+  }
+
   String getApiKey() {
-    return session.getString('apiKey') ?? '';
+    return session.getString('apiKey') ?? 'api-key-not-found';
   }
 
   Future<void> setApiKey(String apiKey) async {

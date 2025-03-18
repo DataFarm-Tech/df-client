@@ -22,6 +22,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
   await AppSettings().initSession();
+  print('Current ApiKey: ${AppSettings().getApiKey()}');
   print('Current Timezone: ${AppSettings().getTimezone()}');
   runApp(
     ChangeNotifierProvider(

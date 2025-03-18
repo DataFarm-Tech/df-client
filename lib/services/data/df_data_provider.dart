@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:datafarm/constants/app_settings.dart';
+import 'package:datafarm/constants/app_constants.dart';
 import 'package:datafarm/services/data/data_provider.dart';
 import 'package:datafarm/services/data/data_classes.dart';
-import 'package:datafarm/constants/app_constants.dart';
+import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/utils/helper.dart';
 import 'package:http/http.dart' as http;
 
@@ -16,7 +16,7 @@ class DFDataProvider implements DataProvider {
   Future<http.Response> makeRequest(String url) async {
     return await http.get(
       Uri.parse(url),
-      headers: {'X-API-Key': apiKey},
+      headers: AppSettings().dfHeaders,
     );
   }
 
@@ -36,7 +36,7 @@ class DFDataProvider implements DataProvider {
       final phResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getNodeData'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'node_id': nodeId,
               'type': "ph",
@@ -56,7 +56,7 @@ class DFDataProvider implements DataProvider {
       final moistResponse = await http
           .post(
             Uri.parse('${AppSettings().host}/$getNodeData'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'node_id': nodeId,
               'type': "moisture",
@@ -91,7 +91,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$postNewNodeEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'node_id': nodeId,
               'name': nodeName,
@@ -112,12 +112,12 @@ class DFDataProvider implements DataProvider {
   Future<http.Response> deleteNode(String nodeId) async {
     //perform post request
     try {
-      final response = await http.delete(
-        Uri.parse('${AppSettings().host}/$deleteNodeEndPoint?nodeId=$nodeId'),
-        headers: <String, String>{
-          'X-API-Key': apiKey,
-        },
-      ).timeout(timeoutSeconds); // Timeout for the entire request
+      final response = await http
+          .delete(
+            Uri.parse('${AppSettings().host}/$deleteNodeEndPoint?nodeId=$nodeId'),
+            headers: AppSettings().dfHeaders,
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
       return response;
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
@@ -134,7 +134,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .post(
             Uri.parse('${AppSettings().host}/$postNewUserControllerEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'controller_id': controllerId,
               'name': controllerName,
@@ -153,7 +153,6 @@ class DFDataProvider implements DataProvider {
 
   @override
   Future<List<Controller>> getUserControllers(String email) async {
-    print('User email is $email');
     try {
       var response =
           await makeRequest('${AppSettings().host}/$getUserControllersEndPoint?email=$email')
@@ -207,7 +206,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .put(
             Uri.parse('${AppSettings().host}/$updatePaddockEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'paddockId': paddockId,
               'newName': paddockName,
@@ -231,7 +230,7 @@ class DFDataProvider implements DataProvider {
       final response = await http
           .put(
             Uri.parse('${AppSettings().host}/$updateNodeNameEndPoint'),
-            headers: dfHeaders,
+            headers: AppSettings().dfHeaders,
             body: jsonEncode(<String, String>{
               'node_id': nodeId,
               'name': newNodeName,
@@ -255,12 +254,12 @@ class DFDataProvider implements DataProvider {
   @override
   Future<String> deletePaddock(String paddockId) async {
     try {
-      final response = await http.delete(
-        Uri.parse('${AppSettings().host}/$deletePaddockEndPoint/$paddockId'),
-        headers: <String, String>{
-          'X-API-Key': apiKey,
-        },
-      ).timeout(timeoutSeconds); // Timeout for the entire request
+      final response = await http
+          .delete(
+            Uri.parse('${AppSettings().host}/$deletePaddockEndPoint/$paddockId'),
+            headers: AppSettings().dfHeaders,
+          )
+          .timeout(timeoutSeconds); // Timeout for the entire request
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       }
