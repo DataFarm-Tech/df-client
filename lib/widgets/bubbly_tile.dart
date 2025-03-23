@@ -11,25 +11,26 @@ class BubblyTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.greenAccent[100], // Adjust color as needed
+        // color: Colors.greenAccent[100], // Adjust color as needed
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20.0), // Rounded corners
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.5),
+            color: Theme.of(context).shadowColor,
             spreadRadius: 2,
             blurRadius: 7,
             offset: const Offset(0, 3), // changes position of shadow
           ),
         ],
-        gradient: LinearGradient(
-          // Subtle gradient for shine
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.greenAccent[200]!,
-            Colors.greenAccent[100]!,
-          ],
-        ),
+        // gradient: LinearGradient(
+        //   // Subtle gradient for shine
+        //   begin: Alignment.topLeft,
+        //   end: Alignment.bottomRight,
+        //   colors: [
+        //     Colors.greenAccent[200]!,
+        //     Colors.greenAccent[100]!,
+        //   ],
+        // ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,10 +45,10 @@ class BubblyTile extends StatelessWidget {
           const SizedBox(height: 8.0),
           Text(
             '$value',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 24.0,
               fontWeight: FontWeight.w600,
-              color: Colors.greenAccent[800],
+              // color: Colors.greenAccent[800],
             ),
           ),
         ],
