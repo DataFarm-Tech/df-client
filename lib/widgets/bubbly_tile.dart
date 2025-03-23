@@ -62,7 +62,6 @@ Widget bubblyTileCluster(List<(String, double)> tilesData) {
   // for (var tileData in tilesData) {
   //   bubblyTiles.add(BubblyTile(title: tileData.$1, value: tileData.$2));
   // }
-  print(tilesData.length);
 
   return GridView.count(
     crossAxisCount: tilesData.length, // Adjust number of columns

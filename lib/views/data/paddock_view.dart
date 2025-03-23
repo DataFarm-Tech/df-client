@@ -19,13 +19,11 @@ class _PaddockViewState extends State<PaddockView> {
   List<(String, double)> tilesData = List.empty(growable: true);
 
   Future<void> createDashboard() async {
-    print('creating dashboard');
     DateTime now = DateTime.now();
     String endDate = stringifyDateTime(DateTime(now.year, now.month, now.day, 23, 59, 59));
     String startDate = stringifyDateTime(now.subtract(const Duration(days: 7)));
     nodesData.clear();
     tilesData.clear();
-    print('cleared lists');
     for (int i = 0; i < nodes.length; i++) {
       nodesData.add(await DFDataProvider().getDeviceData(
         nodes[i].nodeId,
@@ -34,36 +32,32 @@ class _PaddockViewState extends State<PaddockView> {
         endDate,
       ));
     }
-    print('pulled data');
 
     // ph
-    int total = 0, cnt = 0;
+    double total = 0;
+    int cnt = 0;
     for (var nodeData in nodesData) {
       cnt += nodeData.ph.length;
       for (List entry in nodeData.ph) {
-        print(entry);
-        total += entry[1] as int;
+        total += entry[1] as double;
       }
     }
 
-    print('start adding to tiles data');
-    tilesData.add(('pH', total / ((cnt > 0) ? cnt * 1.0 : 1.0)));
+    tilesData.add(('pH', total / ((cnt > 0) ? cnt : 1)));
     // moisture
     total = 0;
     cnt = 0;
     for (var nodeData in nodesData) {
       cnt += nodeData.moisture.length;
-      for (int entry in nodeData.moisture) {
-        total += entry;
+      for (List entry in nodeData.moisture) {
+        total += entry[1] as double;
       }
     }
-    tilesData.add(('Moisture', total / ((cnt > 0) ? cnt * 1.0 : 1.0)));
+    tilesData.add(('Moisture', total / ((cnt > 0) ? cnt : 1.0)));
     // dummy tiles data
-    tilesData.add(('Nitrogen', 18));
-    tilesData.add(('Phosphorus', 25));
-    tilesData.add(('Potassium', 34));
-
-    print('finished with tiles data');
+    tilesData.add(('Nitrogen', 18.0));
+    tilesData.add(('Phosphorus', 25.0));
+    tilesData.add(('Potassium', 34.0));
   }
 
   Future<bool> refresh() async {
