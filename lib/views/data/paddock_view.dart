@@ -1,6 +1,5 @@
 import 'package:datafarm/services/data/data_classes.dart';
 import 'package:datafarm/services/data/df_data_provider.dart';
-import 'package:datafarm/utils/helper.dart';
 import 'package:datafarm/views/data/device_data_view.dart';
 import 'package:datafarm/widgets/bubbly_tile.dart';
 import 'package:flutter/material.dart';
@@ -19,45 +18,14 @@ class _PaddockViewState extends State<PaddockView> {
   List<(String, double)> tilesData = List.empty(growable: true);
 
   Future<void> createDashboard() async {
-    DateTime now = DateTime.now();
-    String endDate = stringifyDateTime(DateTime(now.year, now.month, now.day, 23, 59, 59));
-    String startDate = stringifyDateTime(now.subtract(const Duration(days: 7)));
-    nodesData.clear();
-    tilesData.clear();
-    for (int i = 0; i < nodes.length; i++) {
-      nodesData.add(await DFDataProvider().getDeviceData(
-        nodes[i].nodeId,
-        'Top Soil',
-        startDate,
-        endDate,
-      ));
-    }
+    final dashboardValues =
+        await DFDataProvider().getControllerDashboard(widget.controller.controllerId);
 
-    // ph
-    double total = 0;
-    int cnt = 0;
-    for (var nodeData in nodesData) {
-      cnt += nodeData.ph.length;
-      for (List entry in nodeData.ph) {
-        total += entry[1] as double;
-      }
-    }
-
-    tilesData.add(('pH', total / ((cnt > 0) ? cnt : 1)));
-    // moisture
-    total = 0;
-    cnt = 0;
-    for (var nodeData in nodesData) {
-      cnt += nodeData.moisture.length;
-      for (List entry in nodeData.moisture) {
-        total += entry[1] as double;
-      }
-    }
-    tilesData.add(('Moisture', total / ((cnt > 0) ? cnt : 1.0)));
-    // dummy tiles data
-    tilesData.add(('Nitrogen', 18.0));
-    tilesData.add(('Phosphorus', 25.0));
-    tilesData.add(('Potassium', 34.0));
+    tilesData.add(('pH', dashboardValues[0]));
+    tilesData.add(('Moisture', dashboardValues[1]));
+    tilesData.add(('Nitrogen', dashboardValues[2]));
+    tilesData.add(('Phosphorus', dashboardValues[3]));
+    tilesData.add(('Potassium', dashboardValues[4]));
   }
 
   Future<bool> refresh() async {

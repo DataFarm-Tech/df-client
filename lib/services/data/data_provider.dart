@@ -29,6 +29,8 @@ abstract class DataProvider {
 
   Future<List<Node>> getControllerNodes(String paddockId);
 
+  Future<List<double>> getControllerDashboard(String controllerId);
+
   Future<String> updateNodeName(String nodeId, String newNodeName);
 
   Future<http.Response> deleteNode(String nodeId);
