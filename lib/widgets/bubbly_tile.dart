@@ -9,6 +9,7 @@ class BubblyTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 8,
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         // color: Colors.greenAccent[100], // Adjust color as needed

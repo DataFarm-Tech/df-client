@@ -50,8 +50,8 @@ class _PaddockViewState extends State<PaddockView> {
               if (snapshot.hasData && snapshot.data!) {
                 return Column(
                   children: [
-                    bubblyTileCluster(tilesData.sublist(0, 3)),
-                    bubblyTileCluster(tilesData.sublist(3)),
+                    bubblyTileCluster(tilesData.sublist(0, 2)),
+                    bubblyTileCluster(tilesData.sublist(2, 4)),
                     Flexible(
                       child: ListView.builder(
                         itemBuilder: (context, index) {
