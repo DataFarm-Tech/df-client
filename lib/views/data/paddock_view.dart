@@ -26,6 +26,7 @@ class _PaddockViewState extends State<PaddockView> {
     tilesData.add(('Nitrogen', dashboardValues[2]));
     tilesData.add(('Phosphorus', dashboardValues[3]));
     tilesData.add(('Potassium', dashboardValues[4]));
+    tilesData.add(('Temperature', dashboardValues[5]));
   }
 
   Future<bool> refresh() async {
@@ -49,8 +50,8 @@ class _PaddockViewState extends State<PaddockView> {
               if (snapshot.hasData && snapshot.data!) {
                 return Column(
                   children: [
-                    bubblyTileCluster(tilesData.sublist(0, 2)),
-                    bubblyTileCluster(tilesData.sublist(2)),
+                    bubblyTileCluster(tilesData.sublist(0, 3)),
+                    bubblyTileCluster(tilesData.sublist(3)),
                     Flexible(
                       child: ListView.builder(
                         itemBuilder: (context, index) {
