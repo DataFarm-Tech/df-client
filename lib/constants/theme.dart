@@ -70,10 +70,11 @@ ThemeData myLightTheme = ThemeData(
     secondary: lightThemeSecondary,
   ),
   inputDecorationTheme: inputDecorationTheme,
+  cardTheme: cardTheme,
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     foregroundColor: Colors.black,
   ),
-  cardTheme: cardTheme,
+  shadowColor: Colors.grey.withValues(alpha: 0.9),
 );
 
 // Dark Theme
@@ -93,6 +94,7 @@ ThemeData myDarkTheme = ThemeData(
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     foregroundColor: Colors.white,
   ),
+  shadowColor: Colors.grey.withValues(alpha: 0.1),
 );
 
 // Decorations

@@ -34,6 +34,7 @@ const loginUserEndPoint = 'user/login';
 
 // PADDOCK
 const getControllerNodesEndPoint = 'user/get/node'; // needs to be changes
+const getControllerDashboardEndPoint = 'user/get/controller/dashboard';
 const updatePaddockEndPoint = 'paddock/edit';
 
 // NODE

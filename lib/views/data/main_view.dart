@@ -245,6 +245,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
         ),
         children: [
           FloatingActionButton.extended(
+            heroTag: 'addSensorTag',
             onPressed: () {
               Navigator.push(
                 context,
@@ -253,7 +254,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
                     userPaddocks: userPaddocks,
                   ),
                 ),
-              );
+              ).then((_) => refresh());
               _key.currentState!.toggle();
             },
             label: const Row(
@@ -265,13 +266,14 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             ),
           ),
           FloatingActionButton.extended(
+            heroTag: 'addPaddockButton',
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => const AddPaddockView(),
                 ),
-              );
+              ).then((_) => refresh());
               _key.currentState!.toggle();
             },
             label: const Row(

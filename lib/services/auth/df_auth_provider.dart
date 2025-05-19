@@ -112,6 +112,7 @@ class DFAuthProvider implements AuthProvider {
 
   @override
   Future<bool> logIn({required String email, required String password}) async {
+    print('trying to login)');
     try {
       final response = await http
           .post(
@@ -123,6 +124,7 @@ class DFAuthProvider implements AuthProvider {
             }),
           )
           .timeout(timeoutSeconds);
+      print('request made');
 
       if (isRequestSuccessful(response.statusCode)) {
         await AppSettings().setEmail(email);
@@ -130,12 +132,15 @@ class DFAuthProvider implements AuthProvider {
         final responseContent = jsonDecode(response.body) as Map<String, dynamic>;
         final apiKey = responseContent['access_token'];
         await AppSettings().setApiKey(apiKey);
+      } else {
+        print('login unsuccessful');
       }
 
       return AppSettings().isLoggedIn();
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out');
     } catch (e) {
+      print(e.toString());
       rethrow;
     }
   }

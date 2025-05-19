@@ -201,6 +201,26 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
+  Future<List<double>> getControllerDashboard(String controllerId) async {
+    try {
+      var response = await makeRequest(
+        '${AppSettings().host}/$getControllerDashboardEndPoint?controller_id=$controllerId',
+      );
+      if (isRequestSuccessful(response.statusCode)) {
+        List<dynamic> responseValues = jsonDecode(response.body);
+        List<double> dashboardValues =
+            responseValues.map((e) => double.parse(e.toString())).toList();
+        return dashboardValues;
+      } else {
+        final responseJson = jsonDecode(response.body) as Map<String, dynamic>;
+        throw Exception(responseJson['detail']);
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
   Future<String> updatePaddock(String paddockId, String paddockName) async {
     try {
       final response = await http
