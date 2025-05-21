@@ -177,6 +177,30 @@ class DFDataProvider implements DataProvider {
   }
 
   @override
+  Future<List<UserNotification>> getUserNotifications(String email) async {
+    try {
+      var response =
+          await makeRequest('${AppSettings().host}/$getUserNotificationsEndPoint?email=$email')
+              .timeout(timeoutSeconds);
+      if (isRequestSuccessful(response.statusCode)) {
+        List<UserNotification> userNotifications = List.empty(growable: true);
+        print(response.body);
+        for (var notification in jsonDecode(response.body)) {
+          userNotifications.add(UserNotification.fromJson(notification));
+        }
+
+        return userNotifications;
+      } else {
+        throw Exception('${response.statusCode} Failed to fetch user notifications');
+      }
+    } on TimeoutException catch (_) {
+      throw TimeoutException('Request timed out'); // Throw or handle the timeout as needed
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
   Future<List<Node>> getControllerNodes(String controllerId) async {
     try {
       List<Node> nodes = List.empty(growable: true);

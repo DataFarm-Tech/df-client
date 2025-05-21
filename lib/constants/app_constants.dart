@@ -40,6 +40,9 @@ const updatePaddockEndPoint = 'paddock/edit';
 // NODE
 const updateNodeNameEndPoint = 'user/edit/node';
 
+// NOTIFICATION
+const getUserNotificationsEndPoint = 'notifications/get';
+
 // Date format
 const dateTimeFormat = 'yyyy-MM-dd HH:mm:ss';
 const dateFormat = 'yyyy-MM-dd';

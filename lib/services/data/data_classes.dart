@@ -91,3 +91,26 @@ class Bridge {
     );
   }
 }
+
+class UserNotification {
+  final String nodeId;
+  final String code;
+  final String message;
+  final String timestamp;
+
+  UserNotification({
+    required this.nodeId,
+    required this.code,
+    required this.message,
+    required this.timestamp,
+  });
+
+  factory UserNotification.fromJson(Map<String, dynamic> json) {
+    return UserNotification(
+      nodeId: json['device_id'],
+      code: json['code'],
+      message: json['message'],
+      timestamp: json['timestamp'],
+    );
+  }
+}

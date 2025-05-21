@@ -24,6 +24,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   late String userEmail;
   late List<Controller> userPaddocks;
   late Future<List<Controller>> userPaddocksFuture;
+  late List<UserNotification> userNotifications;
   late String _selectedTimezone;
   List<String> _timezones = [];
 
@@ -31,7 +32,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   @override
   void initState() {
     _initialise();
-    getUserControllers();
+    getControllers();
     getNotifications();
     super.initState();
   }
@@ -57,18 +58,19 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     ];
   }
 
-  Future<bool> getUserControllers() async {
+  Future<bool> getControllers() async {
     userPaddocksFuture = DFDataProvider().getUserControllers(userEmail);
     userPaddocks = await userPaddocksFuture;
     return true;
   }
 
   Future<bool> getNotifications() async {
+    userNotifications = await DFDataProvider().getUserNotifications(userEmail);
     return true;
   }
 
   Future<void> refresh() async {
-    await getUserControllers();
+    await getControllers();
     await getNotifications();
     setState(() {});
   }

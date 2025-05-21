@@ -23,6 +23,8 @@ abstract class DataProvider {
 
   Future<List<Controller>> getUserControllers(String email);
 
+  Future<List<UserNotification>> getUserNotifications(String email);
+
   Future<String> updatePaddock(String paddockId, String paddockName);
 
   Future<String> deletePaddock(String paddockId);
