@@ -93,13 +93,13 @@ class Bridge {
 }
 
 class UserNotification {
-  final String nodeId;
+  final String deviceId;
   final String code;
   final String message;
   final String timestamp;
 
   UserNotification({
-    required this.nodeId,
+    required this.deviceId,
     required this.code,
     required this.message,
     required this.timestamp,
@@ -107,7 +107,7 @@ class UserNotification {
 
   factory UserNotification.fromJson(Map<String, dynamic> json) {
     return UserNotification(
-      nodeId: json['device_id'],
+      deviceId: json['device_id'],
       code: json['code'],
       message: json['message'],
       timestamp: json['timestamp'],

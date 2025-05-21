@@ -6,6 +6,7 @@ import 'package:datafarm/services/data/df_data_provider.dart';
 import 'package:datafarm/utils/dialogs/logout_dialog.dart';
 import 'package:datafarm/views/data/add_paddock_view.dart';
 import 'package:datafarm/views/data/add_sensor_view.dart';
+import 'package:datafarm/views/data/notifications_view.dart';
 import 'package:datafarm/views/data/paddock_view.dart';
 import 'package:datafarm/views/other/dev_tools_view.dart';
 import 'package:flutter/material.dart';
@@ -95,7 +96,18 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             const Text('Paddocks'),
             const Spacer(),
             const Spacer(),
-            IconButton(onPressed: () {}, icon: const Icon(Icons.notifications)),
+            IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => NotificationsView(
+                        notifications: userNotifications,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.notifications)),
           ],
         ),
       ),
