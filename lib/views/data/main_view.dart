@@ -32,6 +32,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   void initState() {
     _initialise();
     getUserControllers();
+    getNotifications();
     super.initState();
   }
 
@@ -62,8 +63,13 @@ class _UserDevicesViewState extends State<UserDevicesView> {
     return true;
   }
 
+  Future<bool> getNotifications() async {
+    return true;
+  }
+
   Future<void> refresh() async {
     await getUserControllers();
+    await getNotifications();
     setState(() {});
   }
 
@@ -85,6 +91,9 @@ class _UserDevicesViewState extends State<UserDevicesView> {
             ),
             const SizedBox(width: 16),
             const Text('Paddocks'),
+            const Spacer(),
+            const Spacer(),
+            IconButton(onPressed: () {}, icon: const Icon(Icons.notifications)),
           ],
         ),
       ),
