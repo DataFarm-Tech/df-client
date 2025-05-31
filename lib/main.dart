@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/df_auth_provider.dart';
+import 'package:datafarm/services/notification/notification_service.dart';
 import 'package:datafarm/views/data/main_view.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:datafarm/constants/routes.dart';
@@ -18,8 +21,15 @@ import 'package:datafarm/views/auth/verify_email_view.dart';
 import 'package:provider/provider.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // TODO: Handle receive msg
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
   tz.initializeTimeZones();
   await AppSettings().initSession();
   runApp(
@@ -60,7 +70,9 @@ class _HomePageState extends State<HomePage> {
   late StreamSubscription<ConnectivityResult> subscription;
 
   @override
-  void initState() {
+  void initState() async {
+    super.initState();
+
     subscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
       if (result == ConnectivityResult.none) {
         LoadingScreen().show(context: context, text: 'Waiting for Internet');
@@ -68,7 +80,11 @@ class _HomePageState extends State<HomePage> {
         LoadingScreen().hide();
       }
     });
-    super.initState();
+
+    NotificationService.requestPermissions();
+    String token = await NotificationService.getToken();
+    // TODO: Send this token to netlink
+    NotificationService.setupMessageHandlers();
   }
 
   @override
