@@ -2,22 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CLIENT_ID</key>
-	<string>729677975895-9ptla04d4shra58crhs9d5o3ts9k2s46.apps.googleusercontent.com</string>
-	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.729677975895-9ptla04d4shra58crhs9d5o3ts9k2s46</string>
 	<key>API_KEY</key>
-	<string>AIzaSyBAqeO1nONW1SdSaeFj_Jiz_hRZeW4ihTA</string>
+	<string>AIzaSyCP92Hw0-mM_VWhh2hXLFSUJFB1x0jBYUY</string>
 	<key>GCM_SENDER_ID</key>
-	<string>729677975895</string>
+	<string>1022631959507</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.datafarmClient</string>
+	<string>com.datafarm.app</string>
 	<key>PROJECT_ID</key>
-	<string>datafarm-client</string>
+	<string>datafarm-notifications</string>
 	<key>STORAGE_BUCKET</key>
-	<string>datafarm-client.appspot.com</string>
+	<string>datafarm-notifications.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:729677975895:ios:ab1cc1a828a796e045ae12</string>
+	<string>1:1022631959507:ios:c7cf5a7750c6f17d76ad26</string>
 </dict>
 </plist>
