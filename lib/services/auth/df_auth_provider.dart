@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:datafarm/constants/app_constants.dart';
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
+import 'package:datafarm/services/notification/notification_service.dart';
 import 'package:datafarm/utils/helper.dart';
-import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
 class DFAuthProvider implements AuthProvider {
@@ -124,6 +124,7 @@ class DFAuthProvider implements AuthProvider {
   @override
   Future<bool> logIn({required String email, required String password}) async {
     print('trying to login)');
+    String fcmToken = await NotificationService.getToken();
     try {
       final response = await ioClient
           .post(
@@ -132,6 +133,7 @@ class DFAuthProvider implements AuthProvider {
             body: jsonEncode(<String, String>{
               'email': email,
               'password': password,
+              'fcm_token': fcmToken,
             }),
           )
           .timeout(timeoutSeconds);

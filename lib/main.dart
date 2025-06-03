@@ -86,8 +86,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> initNotificationService() async {
     NotificationService.requestPermissions();
-    String token = await NotificationService.getToken();
-    // TODO: Send this token to netlink
+
     NotificationService.setupMessageHandlers();
   }
 
