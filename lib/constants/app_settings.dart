@@ -11,7 +11,7 @@ class AppSettings extends ChangeNotifier {
   factory AppSettings() => _shared;
 
   // API URI
-  String _host = 'http://datafarmapi.duckdns.org';
+  String _host = 'https://45.79.239.100:80';
 
   String get host => _host;
 

@@ -70,7 +70,7 @@ class _HomePageState extends State<HomePage> {
   late StreamSubscription<ConnectivityResult> subscription;
 
   @override
-  void initState() async {
+  void initState() {
     super.initState();
 
     subscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
@@ -81,6 +81,10 @@ class _HomePageState extends State<HomePage> {
       }
     });
 
+    initNotificationService();
+  }
+
+  Future<void> initNotificationService() async {
     NotificationService.requestPermissions();
     String token = await NotificationService.getToken();
     // TODO: Send this token to netlink

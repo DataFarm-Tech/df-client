@@ -1,16 +1,27 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:datafarm/constants/app_constants.dart';
 import 'package:datafarm/constants/app_settings.dart';
 import 'package:datafarm/services/auth/auth_provider.dart';
 import 'package:datafarm/utils/helper.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 class DFAuthProvider implements AuthProvider {
+  // HTTPS Client
+  late final IOClient ioClient;
+
+  // Singleton Logic
   static final DFAuthProvider _shared = DFAuthProvider._internal();
   factory DFAuthProvider() => _shared;
-  DFAuthProvider._internal();
+  DFAuthProvider._internal() {
+    final client = HttpClient()
+      ..badCertificateCallback = (X509Certificate cert, String host, int port) =>
+          true; // Allow all self-signed certificates (INSECURE)
+    ioClient = IOClient(client);
+  }
 
   @override
   Future<void> initialise() async {}
@@ -23,7 +34,7 @@ class DFAuthProvider implements AuthProvider {
     required String lastName,
   }) async {
     try {
-      final response = await http
+      final response = await ioClient
           .post(
             Uri.parse('${AppSettings().host}/$createUserEndPoint'),
             headers: AppSettings().dfHeaders,
@@ -46,7 +57,7 @@ class DFAuthProvider implements AuthProvider {
   @override
   Future<bool> deleteUser(String email) async {
     try {
-      final response = await http
+      final response = await ioClient
           .delete(
             Uri.parse('${AppSettings().host}/$deleteUserEndPoint/?email=$email'),
             headers: AppSettings().dfHeaders,
@@ -64,7 +75,7 @@ class DFAuthProvider implements AuthProvider {
   Future<String> getUserDisplayName(String email) async {
     String displayName = 'DataFarm User';
     try {
-      var response = await http.get(
+      var response = await ioClient.get(
         Uri.parse('${AppSettings().host}/$getUserDisplayNameEndPoint/?email=$email'),
         headers: AppSettings().dfHeaders,
       );
@@ -85,7 +96,7 @@ class DFAuthProvider implements AuthProvider {
   Future<String> updateUserDetails(
       String currEmail, String newFirstName, String newLastName) async {
     try {
-      final response = await http
+      final response = await ioClient
           .put(
             Uri.parse('${AppSettings().host}/$updateUserFullNameEndPoint'),
             headers: AppSettings().dfHeaders,
@@ -114,7 +125,7 @@ class DFAuthProvider implements AuthProvider {
   Future<bool> logIn({required String email, required String password}) async {
     print('trying to login)');
     try {
-      final response = await http
+      final response = await ioClient
           .post(
             Uri.parse('${AppSettings().host}/$loginUserEndPoint'),
             headers: AppSettings().dfHeaders,
