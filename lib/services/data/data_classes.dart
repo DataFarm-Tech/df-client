@@ -95,13 +95,11 @@ class Bridge {
 class UserNotification {
   final String deviceId;
   final String code;
-  final String message;
   final String timestamp;
 
   UserNotification({
     required this.deviceId,
     required this.code,
-    required this.message,
     required this.timestamp,
   });
 
@@ -109,7 +107,6 @@ class UserNotification {
     return UserNotification(
       deviceId: json['device_id'],
       code: json['code'],
-      message: json['message'],
       timestamp: json['timestamp'],
     );
   }

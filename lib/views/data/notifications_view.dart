@@ -19,7 +19,7 @@ class _NotificationsViewState extends State<NotificationsView> {
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
           child: Card(
             child: ListTile(
-              title: Text('${notifications[index].deviceId}: ${notifications[index].message}'),
+              title: Text('${notifications[index].deviceId}: ${notifications[index].code}'),
             ),
           ),
         );

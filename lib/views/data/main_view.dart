@@ -32,10 +32,10 @@ class _UserDevicesViewState extends State<UserDevicesView> {
   // MUST BE BLOCed
   @override
   void initState() {
+    super.initState();
     _initialise();
     getControllers();
     getNotifications();
-    super.initState();
   }
 
   Future<void> _initialise() async {
@@ -67,6 +67,7 @@ class _UserDevicesViewState extends State<UserDevicesView> {
 
   Future<bool> getNotifications() async {
     userNotifications = await DFDataProvider().getUserNotifications(userEmail);
+    print('got notifications');
     return true;
   }
 
