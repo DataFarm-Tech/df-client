@@ -1,4 +1,5 @@
 import 'package:datafarm/constants/theme.dart';
+import 'package:datafarm/services/notification/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -78,5 +79,21 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setApiKey(String apiKey) async {
     await session.setString('apiKey', apiKey);
+  }
+
+  // FCM Token
+  Future<String> getFCMToken() async {
+    String? fcmToken = session.getString('fcmToken');
+    if (fcmToken == null || fcmToken == 'fcm-token-not-set') {
+      String newToken = await NotificationService.getToken();
+      await session.setString('fcmToken', newToken);
+    }
+
+    return session.getString('fcmToken') ?? 'fcm-token-not-found';
+  }
+
+  Future<void> deleteFCMToken() async {
+    await NotificationService.deleteToken();
+    session.setString('fcmToken', 'fcm-token-not-set');
   }
 }

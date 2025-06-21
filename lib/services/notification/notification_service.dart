@@ -30,6 +30,10 @@ class NotificationService {
     return '';
   }
 
+  static Future<void> deleteToken() async {
+    await FirebaseMessaging.instance.deleteToken();
+  }
+
   static void setupMessageHandlers() {
     // Foreground message handler
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {

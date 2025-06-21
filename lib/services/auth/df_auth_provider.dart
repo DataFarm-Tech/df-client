@@ -34,6 +34,7 @@ class DFAuthProvider implements AuthProvider {
     required String lastName,
   }) async {
     try {
+      print('Creating user');
       final response = await ioClient
           .post(
             Uri.parse('${AppSettings().host}/$createUserEndPoint'),
@@ -47,6 +48,7 @@ class DFAuthProvider implements AuthProvider {
           )
           .timeout(timeoutSeconds);
       return isRequestSuccessful(response.statusCode);
+      print('Request successful');
     } on TimeoutException catch (_) {
       throw TimeoutException('Request timed out');
     } catch (e) {
@@ -124,7 +126,7 @@ class DFAuthProvider implements AuthProvider {
   @override
   Future<bool> logIn({required String email, required String password}) async {
     print('trying to login)');
-    String fcmToken = await NotificationService.getToken();
+    String fcmToken = await AppSettings().getFCMToken();
     try {
       final response = await ioClient
           .post(
@@ -160,6 +162,7 @@ class DFAuthProvider implements AuthProvider {
 
   @override
   Future<void> logOut() async {
+    await AppSettings().deleteFCMToken();
     await AppSettings().setEmail('');
     await AppSettings().setLogIn(false);
   }
